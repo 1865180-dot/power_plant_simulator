@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>九州 電気のたび</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* 夜の中央制御室。暗い画面に、流れるものだけが光る。左に図、右に工程 */
+  --ink:#071824; --panel:#0e2738; --panel2:#153548; --line:#2a5068;
+  --text:#e9f2f3; --mute:#9db6c2; --amber:#ffbf3c; --land:#3d6b5c; --land2:#4b7d6b;
+  --display:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;
+  --body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:16px;line-height:1.65}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+
+/* ---------- 地図画面 ---------- */
+#mapScreen{min-height:100%;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:24px;padding:20px 24px;max-width:1280px;margin:0 auto;align-items:start}
+.mapWrap{position:relative;background:radial-gradient(120% 90% at 40% 30%,#12405a,#08202f);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#map{display:block;width:100%;height:auto;max-height:calc(100vh - 40px)}
+.side h1{font-family:var(--display);font-weight:400;font-size:clamp(24px,2.9vw,36px);line-height:1.25;margin:6px 0 8px;text-wrap:balance}
+.side h1 b{font-weight:400;display:inline-block}.side h1 span{color:var(--amber)}
+.side p.lead{color:var(--mute);margin:0 0 16px;max-width:34em}
+.plist{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.pbtn{width:100%;display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.pbtn:hover{background:var(--panel2);border-color:var(--c)}
+.pbtn i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.pbtn b{display:block;font-weight:700;line-height:1.3}
+.pbtn small{color:var(--mute);font-size:13px}
+.pbtn em{font-style:normal;font-size:13px;color:var(--c);font-weight:700;white-space:nowrap}
+.land{fill:var(--land);stroke:#9cc9b6;stroke-width:.9;stroke-linejoin:round}
+.land.far{fill:#24493f;stroke:#4d7a6b}
+.pref{fill:#cfe6dc;font-size:15px;font-weight:700;opacity:.55;text-anchor:middle}
+.seaname{fill:#7fb3cc;font-size:14px;opacity:.7;text-anchor:middle;letter-spacing:.3em}
+.mk{cursor:pointer}
+.mk circle.dot{fill:var(--c);stroke:#fff;stroke-width:2}
+.mk circle.ring{fill:none;stroke:var(--c);stroke-width:2;transform-origin:0 0;animation:ping 2.2s ease-out infinite}
+.mk text{fill:#fff;font-size:15px;font-weight:700;paint-order:stroke;stroke:#071824;stroke-width:4px}
+.mk:hover circle.dot,.mk:focus circle.dot{r:11}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.note{font-size:12.5px;color:var(--mute);margin-top:14px}
+.note a{color:#bfe0ee}
+
+/* ---------- 発電所画面 ---------- */
+#plantScreen{min-height:100%;display:flex;flex-direction:column;max-width:1400px;margin:0 auto;padding:12px 16px 20px;gap:12px}
+.top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.back{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:700}
+.back:hover{background:var(--panel2)}
+.top h2{font-family:var(--display);font-weight:400;font-size:clamp(20px,2.6vw,30px);margin:0;line-height:1.2}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;background:var(--c);color:#06131c}
+.top .where{color:var(--mute);font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.scroll{overflow-x:auto}
+#scene{display:block;width:100%;min-width:760px;height:auto;background:#0a1d2b}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.peek{background:var(--amber);color:#1a1200;border:0;border-radius:10px;padding:9px 16px;font-weight:900}
+.peek[aria-pressed="false"]{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.sl{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+.sl label{font-weight:700;white-space:nowrap}
+.sl input{flex:1;accent-color:var(--amber);min-width:120px}
+.sl output{min-width:5.2em;text-align:right;font-weight:700;color:var(--amber)}
+.gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.g{background:var(--panel);padding:8px 14px}
+.g small{display:block;color:var(--mute);font-size:12.5px}
+.g b{font-size:19px}
+.hint{padding:8px 14px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--line)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.chain span{padding:3px 10px;border-radius:6px;background:var(--panel2);color:var(--mute);font-weight:700}
+.chain span.on{background:var(--amber);color:#1a1200}
+.chain i{color:var(--mute);font-style:normal}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{width:100%;text-align:left;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 8px;line-height:1.35}
+.steps button:hover{background:var(--panel2)}
+.steps button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel2);font-size:13px}
+.steps button[aria-current="true"]{background:var(--panel2);border-color:var(--amber)}
+.steps button[aria-current="true"] b{background:var(--amber);color:#1a1200}
+.detail{border-top:1px solid var(--line);padding-top:10px}
+.detail h3{margin:0 0 4px;font-size:18px;line-height:1.35}
+.detail p{margin:0 0 8px;font-size:15px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.facts li{font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:#cfe3ea}
+.nav{display:flex;gap:8px}
+.nav button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px}
+.nav button:hover{border-color:var(--amber)}
+.spec{font-size:13px;color:var(--mute);margin:0}
+.sum{margin:0;font-size:15.5px;line-height:1.7;background:var(--panel2);border-left:4px solid var(--c,var(--amber));border-radius:6px;padding:8px 12px}
+.sum b{display:block;font-size:12.5px;color:var(--mute)}
+.gist{color:var(--amber);font-weight:700;font-size:16px!important}
+.facts li.fl{border:0;padding-left:0;color:var(--mute)}
+.anim{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1d2b}
+.anim .at{font-size:13px;font-weight:700;color:var(--amber);padding:6px 10px;border-bottom:1px solid var(--line)}
+.anim canvas{display:block;width:100%;height:auto;aspect-ratio:340/200}
+.actl{display:flex;gap:10px;align-items:center;padding:0 10px}
+.actl:not(:empty){padding:8px 10px;border-top:1px solid var(--line)}
+.actl label{font-size:13.5px;font-weight:700;white-space:nowrap}.actl input{flex:1;accent-color:var(--amber)}
+.actl button{background:var(--amber);color:#1a1200;border:0;border-radius:8px;padding:6px 14px;font-weight:900}
+.anim .acap{font-size:13.5px!important;line-height:1.8!important;color:#cfe3ea;margin:0!important;padding:8px 10px;border-top:1px solid var(--line)}
+.mv{font-style:normal;font-size:11px;font-weight:900;margin-left:6px;padding:1px 5px;border-radius:4px;background:#24506a;color:var(--amber)}
+rt{font-size:.55em;color:var(--mute);font-weight:500}
+.detail p{line-height:1.95}
+
+/* ---------- 図の部品 ---------- */
+.lbl{font-family:var(--body);font-size:14px;font-weight:700;fill:#eaf4f5;paint-order:stroke;stroke:#06131c;stroke-width:4px;stroke-linejoin:round}
+.lbl.s{font-size:12px;font-weight:500;fill:#bcd3dc}
+.pipe{fill:none;stroke:#04101a;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+.flow{fill:none;stroke-width:7;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:11 11;animation:dash calc(1s / var(--k,1)) linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.f-steam{stroke:#f4f7fb}.f-water{stroke:#3fa3ff}.f-sea{stroke:#27c4b0}.f-gas{stroke:#b7a48c}.f-fuel{stroke:#ffd166}
+.f-coal{stroke:#6b7480}.f-prim{stroke:#ff6fa5}.f-air{stroke:#a9dcf5}.f-hot{stroke:#ff8a4c}.f-lp{stroke:#c7d6e6}
+.f-elec{stroke:var(--amber);stroke-width:4;stroke-dasharray:5 9;animation-duration:.35s;filter:drop-shadow(0 0 4px #ffbf3c)}
+.wire{fill:none;stroke:#04101a;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.spin{animation:spin var(--rot,1s) linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stopped .flow,.stopped .spin,.stopped .flame,.stopped .puff{animation-play-state:paused}
+.stopped .flame,.stopped .puff,.stopped .f-elec{opacity:0}
+.casing{fill:#22485e;stroke:#6fa3bd;stroke-width:2}
+.vessel{fill:#1b3a4d;stroke:#6fa3bd;stroke-width:2}
+.box{fill:#2a4d5f;stroke:#86b4c9;stroke-width:2}
+.rotor-bg{fill:#0b2231;stroke:#5f8ea6;stroke-width:1.5}
+.blades path{fill:#cfe2ea}
+.hub{fill:#86b4c9}
+.shaft{stroke:#a9c4d0;stroke-width:6;stroke-linecap:round}
+.steel{stroke:#9fb8c4;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.flame{transform-origin:0 0;animation:flick .5s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.88,1.18)}}
+.puff{fill:#e9f2f3;opacity:0;transform-box:fill-box;transform-origin:center;animation:rise 4s linear infinite}
+@keyframes rise{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.5}100%{opacity:0;transform:translate(18px,-70px) scale(1.6)}}
+.part{cursor:pointer;transition:opacity .3s}
+.has-sel .part:not(.on){opacity:.22}
+.part.on .casing,.part.on .vessel,.part.on .box{stroke:var(--amber);stroke-width:3}
+.shell{transition:opacity .9s;pointer-events:none}
+.peeking .shell{opacity:0}
+.wall{fill:#51697a;stroke:#8aa3b2;stroke-width:2}
+.win{fill:#c7dce6;opacity:.5}
+@media (prefers-reduced-motion:reduce){.flow,.spin,.flame,.puff,.mk circle.ring{animation:none}.puff{opacity:.35}}
+
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.mbtn{background:var(--panel2);border:1px solid var(--amber);border-radius:10px;padding:9px 8px;text-align:left;line-height:1.35}
+.mbtn:hover{background:#1d4660}
+.mbtn small{display:block;color:var(--amber);font-size:12px;font-weight:700}
+.mbtn b{font-size:15px}
+.flowh{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 6px}
+.scr{min-height:100%;max-width:1400px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.scr .lead2{margin:0;color:#cfe3ea;max-width:60em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pad{padding:12px 14px}
+/* 送電ラボ */
+#labSvg{display:block;width:100%;min-width:1040px;height:auto;background:linear-gradient(#0d2a3d,#16465c 76%,#2b3b33 76%)}
+.lwire{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.lglow{fill:none;stroke:#ff4d2e;stroke-width:22;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .3s;filter:blur(5px)}
+.lglow.hot{animation:throb .7s ease-in-out infinite alternate}
+@keyframes throb{from{stroke-width:18}to{stroke-width:28}}
+.ldanger{opacity:0;transition:opacity .2s}.ldanger.on{opacity:1;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.lr{font-family:var(--body);font-size:14px;fill:#cfe3ea;text-anchor:middle;font-variant-numeric:tabular-nums}
+.lr.b{font-weight:700;fill:#fff}.lr.bad{fill:#ff8a6b;font-weight:700}.lr.good{fill:#7fe0a3;font-weight:700}
+.lnode{cursor:pointer}.lnode:hover rect.yard{stroke:var(--amber)}
+.yard{fill:#2a4d5f;stroke:#86b4c9;stroke-width:2}.yard.off{fill:#1a2c38;stroke-dasharray:5 4;opacity:.7}
+.badge{fill:var(--amber)}.badget{font-size:15px;font-weight:900;fill:#1a1200;text-anchor:middle;font-family:var(--body)}
+.trow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+.tc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.tc.off{opacity:.8;border-style:dashed}
+.tc h4{margin:0;font-size:14px;line-height:1.3;display:flex;gap:6px;align-items:center}
+.tc h4 i{font-style:normal;display:grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--amber);color:#1a1200;font-size:13px;font-weight:900}
+.tc .io{font-size:13px;color:#cfe3ea;font-variant-numeric:tabular-nums;min-height:3.1em}
+.tc .io b{color:var(--amber);font-size:16px}
+.tc .bt{display:flex;gap:4px}
+.tc button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 2px;font-size:13px;font-weight:700}
+.tc button:hover:not(:disabled){border-color:var(--amber)}.tc button:disabled{opacity:.35;cursor:default}
+.tc button.tg{background:var(--amber);color:#1a1200;border:0}
+.labgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.mission{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mission li{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:center;font-size:15px}
+.mission li i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);font-size:14px;font-weight:900;color:transparent}
+.mission li.ok i{background:#57c27a;border-color:#57c27a;color:#06301a}.mission li.ok{color:#bff0cf}
+.msg{font-size:15px;line-height:1.75;margin:0}
+.msg b{color:var(--amber)}
+.clear{border:2px solid #57c27a;background:#12382a;border-radius:10px;padding:10px 12px;margin-top:10px}
+.clear h4{margin:0 0 4px;color:#7fe0a3;font-size:17px}
+.clear ul{margin:0;padding-left:1.2em;font-size:14.5px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:7px 14px;font-weight:700}
+.btn:hover{border-color:var(--amber)}.btn.pri{background:var(--amber);color:#1a1200;border:0;font-weight:900}
+h3.h{margin:0 0 8px;font-size:16px}
+#grand{position:fixed;inset:0;z-index:50;background:#02080e}
+#grandCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grandCap{position:absolute;left:24px;top:18px;margin:0;font-family:var(--display);font-size:clamp(18px,2.6vw,30px);color:#ffe2a6;text-shadow:0 0 18px #000,0 0 6px #000;max-width:46%}
+#grandClose{position:absolute;right:20px;top:18px}
+#grandNote{position:absolute;right:20px;bottom:12px;margin:0;font-size:12px;color:#6f8a97}
+#grandEnd{position:absolute;left:24px;bottom:28px;max-width:min(360px,44%);background:rgba(8,24,36,.88);border:1px solid #ffbf3c;border-radius:14px;padding:14px 16px;opacity:0;transform:translateY(12px);transition:opacity .8s,transform .8s;pointer-events:none}
+#grandEnd.show{opacity:1;transform:none;pointer-events:auto}
+#grandEnd h2{margin:0 0 4px;font-family:var(--display);font-weight:400;color:var(--amber);font-size:26px}
+#grandEnd p{margin:0 0 10px;font-size:15px}
+@media (max-width:700px){#grandCap{max-width:70%}#grandEnd{max-width:calc(100% - 48px)}}
+.story{background:var(--panel);border:1px solid var(--amber);border-radius:12px;padding:12px;margin:0 0 14px}
+.steaser{margin:0 0 10px;font-size:15.5px;line-height:1.8}
+.chap{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+.chap:last-of-type{border-bottom:0}
+.chap i{font-style:normal;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel2);color:var(--amber);font-size:12px;font-weight:900}
+.chap.done i{background:#57c27a;color:#06301a}
+.chap b{display:block;font-size:15px;line-height:1.3}.chap small{color:var(--mute);font-size:12.5px}
+.chap.lock{opacity:.5}.chap .btn{padding:5px 12px;font-size:14px}.chap .btn:disabled{cursor:default}
+.chapnote{font-size:12.5px;color:var(--amber);font-weight:700}
+.btn.sm{font-size:12px;padding:3px 10px;font-weight:500;color:var(--mute)}
+.cert{margin-top:10px;border:2px solid var(--amber);border-radius:10px;padding:10px 12px;background:linear-gradient(135deg,#2a2208,#14303f);display:grid;gap:2px}
+.cert b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--amber)}.cert span{font-size:13.5px}
+.mk.sleep circle.dot{fill:#3b4a55;stroke:var(--c)}.mk.sleep circle.ring{animation:none;opacity:.25}
+.pbtn.sleep i{background:#3b4a55;box-shadow:none;outline:2px solid var(--c)}.stt{font-weight:700}.pbtn.sleep .stt{color:#ff8a6b}.pbtn:not(.sleep) .stt{color:#7fe0a3}
+.boot{border:2px solid var(--amber);border-radius:10px;padding:10px 12px;display:grid;gap:6px;background:#1c2a1a}
+.boot b{color:var(--amber)}.boot span{font-size:13px;color:var(--mute)}.boot p{margin:0;font-weight:700;font-size:15.5px;line-height:1.7}
+.boot .qc button{padding:7px 12px;font-size:15px}
+.boot.ok{border-color:#57c27a;background:#12382a;display:block;font-size:14px}.boot.ok b{color:#7fe0a3}
+.bootmsg{color:#ff8a6b!important;font-size:14px!important;font-weight:500!important}
+#talk{position:fixed;inset:0;z-index:60;background:rgba(2,8,14,.72);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#talk[hidden]{display:none}
+.tbox{width:min(860px,100%);background:var(--panel);border:2px solid var(--amber);border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start;box-shadow:0 10px 40px #000}
+#talkAva svg{width:76px;height:76px;display:block}
+.tmain b{color:var(--amber);font-size:14px}.tmain p{margin:2px 0 0;font-size:18px;line-height:1.9;min-height:3.8em}
+#talkNext{grid-column:1/-1;justify-self:end}
+#talk.narr .tbox{grid-template-columns:1fr;border-color:var(--line);text-align:center}#talk.narr .tmain p{font-family:var(--display);font-size:20px;color:#ffe2a6}
+/* 電力指令ゲーム */
+.ggrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:12px;align-items:start}
+#gChart{display:block;width:100%;height:auto;aspect-ratio:760/300;background:#0a1d2b}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px;font-size:12.5px;border-top:1px solid var(--line)}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--k);margin-right:5px;vertical-align:-1px}
+.freq{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.freq .hz{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.freq .st{font-weight:700}
+.fbar{grid-column:1/-1;position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0 20%,#d98c2b 20% 40%,#2f8f5b 40% 60%,#d98c2b 60% 80%,#c0392b 80%)}
+.fbar i{position:absolute;top:-4px;width:6px;height:24px;border-radius:3px;background:#fff;transform:translateX(-3px);box-shadow:0 0 6px #000}
+.fl{grid-column:1/-1;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.gs{display:grid;gap:9px}
+.gsl{display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center}
+.gsl label{font-weight:700;font-size:14.5px}.gsl label small{font-weight:500;color:var(--mute);font-size:12px;margin-left:4px}
+.gsl output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--amber);font-size:14px}
+.gsl input{grid-column:1/-1;width:100%;accent-color:var(--k,var(--amber))}
+.gsl .meter{grid-column:1/-1;height:6px;border-radius:3px;background:#0a1d2b;overflow:hidden}.gsl .meter i{display:block;height:100%;background:var(--k)}
+.fixed{font-size:13.5px;color:#cfe3ea;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.fixed b{font-variant-numeric:tabular-nums}
+.gtop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.clock{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:4.2em}
+.ghint{flex:1 1 260px;font-size:14.5px;color:#fff}
+.res h3{margin:0 0 6px;font-size:20px}.res .rank{font-family:var(--display);font-size:54px;color:var(--amber);line-height:1}
+.res table{border-collapse:collapse;font-size:15px}.res td{padding:3px 14px 3px 0}.res td:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.res ul{margin:8px 0 0;padding-left:1.2em;font-size:14.5px}
+/* クイズ */
+.quiz{max-width:760px;margin:0 auto;width:100%}
+.qn{color:var(--amber);font-weight:700;font-size:14px;margin:0}
+.qq{font-size:19px;font-weight:700;margin:4px 0 12px;line-height:1.6}
+.qc{display:grid;gap:8px}
+.qc button{text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:16px;line-height:1.5}
+.qc button:hover:not(:disabled){border-color:var(--amber)}
+.qc button.right{background:#12382a;border-color:#57c27a}.qc button.wrong{background:#3b1c1c;border-color:#c0392b}
+.qc button:disabled{cursor:default}
+.qe{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:15px;line-height:1.8}
+.qe b.o{color:#7fe0a3}.qe b.x{color:#ff8a6b}
+.qprog{height:6px;background:var(--panel2);border-radius:3px;overflow:hidden}.qprog i{display:block;height:100%;background:var(--amber)}
+@media (max-width:900px){.labgrid,.ggrid{grid-template-columns:1fr}.trow{grid-template-columns:repeat(2,minmax(0,1fr))}.modes{grid-template-columns:1fr}}
+@media (max-width:900px){
+  #mapScreen{grid-template-columns:1fr;padding:16px}
+  #map{max-height:none}
+  .main{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="mapScreen">
+  <div class="mapWrap"><svg id="map" viewBox="0 0 690 850" role="group" aria-label="九州の地図。発電所を選べます"></svg></div>
+  <div class="side">
+    <h1><b>九州 <span>電気のたび</span></b> <b style="font-size:.55em;font-family:var(--body);font-weight:700;color:var(--mute)">発電所から家まで</b></h1>
+    <p class="lead">発電所の中を探検し、電気を家までとどけ、九州の電気を自分で動かす物語。</p>
+    <div class="story" id="storyBox"></div>
+    <p class="flowh">九州の発電所(地図か下のリストからえらぶ)</p>
+    <ul class="plist" id="plist"></ul>
+    <p class="note">出力などの数値は、九州電力の発電所パンフレットや各事業者・自治体の公表資料にもとづきます。地図の海岸線と県境は実際の地形データ(dataofjapan/land)から作成しています。図は仕組みを表す模式図で、機器の配置や大きさは実物と同じではありません。物語(停電や指令員のやりとり)はフィクションです。<br>© Irie Kanji</p>
+  </div>
+</div>
+
+<div id="plantScreen" hidden>
+  <div class="top">
+    <button class="back" id="back">← 九州の地図へ</button>
+    <h2 id="pName"></h2><span class="chip" id="pType"></span><span class="where" id="pWhere"></span>
+  </div>
+  <div class="main">
+    <div class="stage">
+      <div class="scroll"><svg id="scene" viewBox="0 0 1000 560" role="img"></svg></div>
+      <div class="ctrl">
+        <button class="peek" id="peek" aria-pressed="true">中を見ている</button>
+        <div class="sl"><label for="sl" id="slLabel"></label><input type="range" id="sl"><output id="slOut" class="num" for="sl"></output></div>
+      </div>
+      <div class="gauges" id="gauges"></div>
+      <div class="hint" id="hint"></div>
+      <div class="chain" id="chain"></div>
+    </div>
+    <div class="panel">
+      <div id="bootBox"></div>
+      <p class="sum" id="pSum"></p>
+      <p class="spec" id="pSpec"></p>
+      <ol class="steps" id="steps"></ol>
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <div class="nav"><button id="prev">← 前の工程</button><button id="next">次の工程 →</button></div>
+    </div>
+  </div>
+</div>
+<div id="labScreen" class="scr" hidden>
+  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>送電ラボ</h2><span class="chip" style="--c:var(--amber)">実験</span><span class="where">発電所から家まで、電気をとどけよう</span></div>
+  <p class="lead2">発電所でつくった電気は、まだ家にとどいていません。①〜⑤の変圧器を取りつけ、出す電圧を自分で決めて、電気を家までとどけよう。変圧器がないとどうなるかも、外して確かめられます。</p>
+  <div class="card">
+    <div class="scroll"><svg id="labSvg" viewBox="0 0 1300 430" role="img" aria-label="発電所から家までの送電のようす"></svg></div>
+    <div class="trow" id="trow"></div>
+  </div>
+  <div class="labgrid">
+    <div class="card pad"><h3 class="h">いま起きていること</h3><p class="msg" id="labMsg" aria-live="polite"></p><div id="labClear"></div>
+      <div class="btnrow" style="margin-top:10px"><button class="btn" id="labOff">変圧器をぜんぶ外す</button><button class="btn" id="labHint">ヒントを見る</button></div>
+      <p class="note" id="labHintTxt"></p></div>
+    <div class="card pad"><h3 class="h">ミッション</h3><ul class="mission" id="mission"></ul><p class="note" id="labInfo">図の①〜⑤をおすと、その設備の説明が出ます。</p></div>
+  </div>
+  <p class="note">電圧の段階は九州電力の資料(50万V・22万V・6万6千V・6,600V・100V/200V)にもとづきます。電流とロスは、それぞれの電線1本で決まった量の電気を送ると考えた、かんたんな計算モデルの値です。</p>
+</div>
+
+<div id="gameScreen" class="scr" hidden>
+  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>電力指令ゲーム</h2><span class="chip" style="--c:var(--amber)">ゲーム</span><span class="where">九州の1日の電気を、きみがコントロール</span></div>
+  <p class="lead2">電気はためておけないので、「使う量」と「発電する量」をいつも同じにしないといけません。ずれると周波数が60Hzからはなれ、停電の危険があります。発電所の出力を動かして、24時間、60Hzを守ろう。</p>
+  <div class="ggrid">
+    <div class="card">
+      <div class="gtop"><span class="clock" id="gClock">0:00</span><button class="btn pri" id="gStart">スタート</button><button class="btn" id="gSpeed">速さ：ふつう</button><button class="btn" id="gReset">最初から</button><span class="ghint" id="gHint" aria-live="polite"></span></div>
+      <canvas id="gChart" role="img" aria-label="1日の使う量と発電量のグラフ"></canvas>
+      <div class="legend"><span style="--k:#c79bff">原子力</span><span style="--k:#b5683a">石炭火力</span><span style="--k:#ffb347">LNG火力</span><span style="--k:#58b9f5">水力</span><span style="--k:#2fd0c0">揚水(発電)</span><span style="--k:#7fe0c3">風力</span><span style="--k:#ffe45c">太陽光</span><span style="--k:#fff">使う量(くみ上げをふくむ)</span></div>
+      <div class="pad" id="gResult" style="border-top:1px solid var(--line)" hidden></div>
+    </div>
+    <div class="card pad gs">
+      <div class="freq"><span class="hz" id="gHz">60.00</span><span class="st" id="gSt">Hz</span><div class="fbar"><i id="gNeedle" style="left:50%"></i></div><div class="fl"><span>発電が足りない</span><span>60Hz</span><span>発電しすぎ</span></div></div>
+      <div class="fixed"><span>使う量</span><b id="gD"></b><span>発電する量</span><b id="gS"></b><span>原子力(いつも一定)</span><b>400 万kW</b><span>太陽光・風力(天気まかせ)</span><b id="gSun"></b></div>
+      <div class="gsl" style="--k:#b5683a"><label for="gCoal">石炭火力<small>ゆっくりしか変えられない</small></label><output id="oCoal"></output><input type="range" id="gCoal" min="120" max="350" step="5"></div>
+      <div class="gsl" style="--k:#ffb347"><label for="gLng">LNG火力<small>すばやく変えられる</small></label><output id="oLng"></output><input type="range" id="gLng" min="0" max="250" step="5"></div>
+      <div class="gsl" style="--k:#58b9f5"><label for="gHyd">水力<small>すばやい。ダムの水に限りあり</small></label><output id="oHyd"></output><input type="range" id="gHyd" min="0" max="90" step="5"><div class="meter"><i id="mWater"></i></div></div>
+      <div class="gsl" style="--k:#2fd0c0"><label for="gPump">揚水発電<small>左：水をくみ上げる(電気を使う)／右：発電</small></label><output id="oPump"></output><input type="range" id="gPump" min="-230" max="230" step="10"><div class="meter"><i id="mRes"></i></div></div>
+      <div class="gsl" style="--k:#ffe45c"><label for="gCut">太陽光をおさえる<small>最後の手段。もったいない</small></label><output id="oCut"></output><input type="range" id="gCut" min="0" max="100" step="5"></div>
+    </div>
+  </div>
+  <p class="note">使う量や各発電の大きさは、九州の春の晴れた日をイメージしたゲーム用の目安で、実際の数値ではありません。CO₂は石炭火力とLNG火力の発電量から求めた目安です。</p>
+</div>
+
+<div id="quizScreen" class="scr" hidden>
+  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>確認クイズ</h2><span class="chip" style="--c:var(--amber)">まとめ</span><span class="where">発電と送電、どれだけわかったかな</span></div>
+  <div class="card pad quiz" id="quizBox"></div>
+</div>
+
+<div id="grand" hidden role="dialog" aria-label="九州じゅうに電気がとどくアニメーション">
+  <canvas id="grandCv"></canvas>
+  <p id="grandCap" aria-live="polite"></p>
+  <div id="grandEnd"><h2>送電成功</h2><p>発電所でつくった電気が、変電所で電圧を変えながら、九州じゅうの家や学校、工場にとどきました。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div></div>
+  <button class="btn" id="grandClose">とじる</button>
+  <p id="grandNote">送電線の通り道と明かりの位置はイメージです</p>
+</div>
+
+<div id="talk" hidden role="dialog" aria-label="物語">
+  <div class="tbox"><div id="talkAva"></div><div class="tmain"><b id="talkName"></b><p id="talkText" aria-live="polite"></p></div><button class="btn pri" id="talkNext">次へ ▶</button></div>
+</div>
+
+<script>
+/* ============ 図を描くための小さな部品 ============ */
+const P=(d,k,w)=>`<path class="pipe" d="${d}"${w?` style="stroke-width:${w+6}"`:''}/><path class="flow f-${k}" d="${d}"${w?` style="stroke-width:${w}"`:''}/>`;
+const F=(d,k,w)=>`<path class="flow f-${k}" d="${d}" style="stroke-width:${w}"/>`;
+const E=d=>`<path class="wire" d="${d}"/><path class="flow f-elec" d="${d}"/>`;
+const T=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" class="lbl ${c}" text-anchor="${a}">${s}</text>`;
+const part=(id,inner)=>`<g class="part" data-part="${id}">${inner}</g>`;
+function rotor(cx,cy,r,n=8,extra=''){let b='';for(let i=0;i<n;i++)b+=`<path d="M0,0 L${(r*.3).toFixed(1)},${(-r*.88).toFixed(1)} L${(-r*.08).toFixed(1)},${(-r*.94).toFixed(1)} Z" transform="rotate(${i*360/n})"/>`;
+  return `<g transform="translate(${cx},${cy})"><circle r="${r}" class="rotor-bg"/><g class="spin" ${extra}><g class="blades">${b}</g></g><circle r="${(r*.16).toFixed(1)}" class="hub"/></g>`}
+function turb(x,y,w,h1,h2,n){let s=`<polygon class="casing" points="${x},${y-h1} ${x+w},${y-h2} ${x+w},${y+h2} ${x},${y+h1}"/>`;
+  for(let i=0;i<n;i++){const t=(i+.5)/n;s+=rotor(x+w*t,y,(h1+(h2-h1)*t)*.74,8)}return s}
+function gen(x,y,w,h){const cx=x+w/2,r=h*.36;let c='';for(let i=0;i<8;i++){const a=i*Math.PI/4;c+=`<circle cx="${(Math.cos(a)*r*1.18).toFixed(1)}" cy="${(Math.sin(a)*r*1.18).toFixed(1)}" r="3.2" fill="#ffbf3c"/>`}
+  return `<rect class="casing" x="${x}" y="${y-h/2}" width="${w}" height="${h}" rx="8"/><g transform="translate(${cx},${y})"><circle r="${r*1.4}" class="rotor-bg"/>${c}<g class="spin"><rect x="${-r}" y="${-r*.3}" width="${r}" height="${r*.6}" fill="#e5484d"/><rect x="0" y="${-r*.3}" width="${r}" height="${r*.6}" fill="#3b82f6"/></g></g>`}
+function pylon(x,top,base){const w=16;return `<path class="steel" d="M${x-w} ${base} L${x-5} ${top} L${x+5} ${top} L${x+w} ${base} M${x-26} ${top+14} L${x+26} ${top+14} M${x-20} ${top+40} L${x+20} ${top+40} M${x-w+3} ${base-40} L${x+w-6} ${base-90} M${x+w-3} ${base-40} L${x-w+6} ${base-90}"/>`}
+function trans(x,y){return `<rect class="box" x="${x}" y="${y}" width="46" height="60" rx="4"/><path class="steel" d="M${x+10} ${y} v-14 M${x+23} ${y} v-14 M${x+36} ${y} v-14"/><path d="M${x+8} ${y+20} q7 -12 15 0 q7 12 15 0" class="steel" style="stroke:#ffbf3c"/><path d="M${x+8} ${y+42} q4 -9 7.5 0 q4 9 7.5 0 q4 -9 7.5 0 q4 9 7.5 0" class="steel" style="stroke:#ffbf3c"/>`}
+function flame(x,y,s=1){return `<g transform="translate(${x},${y}) scale(${s})"><g class="flame"><path d="M0 0 C-26 -18 -16 -48 0 -72 C16 -48 26 -18 0 0Z" fill="#ff7a1a"/><path d="M0 -4 C-13 -16 -8 -34 0 -48 C8 -34 13 -16 0 -4Z" fill="#ffe08a"/></g></g>`}
+function puffs(x,y,n=3){let s='';for(let i=0;i<n;i++)s+=`<circle class="puff" cx="${x}" cy="${y}" r="13" style="animation-delay:${-i*4/n}s"/>`;return s}
+const sky=(c1='#0d2a3d',c2='#16465c')=>`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="1000" height="560" fill="url(#sky)"/>`;
+const ground=(y,x=0,w=1000,c='#2b3b33')=>`<rect x="${x}" y="${y}" width="${w}" height="${560-y}" fill="${c}"/>`;
+const sea=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${560-y}" fill="#0f4a66"/><path d="M${x} ${y} h${w}" stroke="#58b8d6" stroke-width="3"/>`;
+function wall(x,y,w,h,name){let win='';for(let i=x+18;i<x+w-24;i+=44)win+=`<rect class="win" x="${i}" y="${y+22}" width="22" height="12"/>`;
+  return `<rect class="wall" x="${x}" y="${y}" width="${w}" height="${h}"/>${win}${name?T(x+w/2,y+h/2+6,name):''}`}
+
+/* ============ 発電所データ ============ */
+const PLANTS=[
+{id:'matsuura',name:'松浦発電所',type:'火力(石炭)',c:'#f08a4b',lon:129.69,lat:33.36,lab:[-12,-12,'end'],
+ where:'長崎県松浦市／九州電力',out:'170万kW',
+ spec:'1号機70万kW(1989年)、2号機100万kW(2019年)。図は新しい2号機をモデルにしています。',
+ chain:['化学エネルギー(石炭)','熱エネルギー','運動エネルギー','電気エネルギー'],
+ ctrl:{label:'出力',min:0,max:100,val:100,step:5},
+ calc(v){const p=v/100;return{k:p,out:v+'%',run:p>0,g:[['発電出力',(100*p).toFixed(0)+' 万kW'],['蒸気の量',Math.round(2950*p).toLocaleString()+' t/時'],['蒸気',p>0?'600℃・約240気圧':'—'],['タービンの回転',p>0?'1秒に60回':'0']],
+  hint:'出力を下げても、タービンの回る速さは変わりません。西日本の電気は1秒に60回向きが変わる(60Hz)ので、いつも1秒に60回転で回し続けます。出力は蒸気の量で調節します。(蒸気の量は目安です)'}},
+ sum:'石炭を燃やしてお湯をわかし、その蒸気の力で羽根車(タービン)を回して発電します。巨大な「やかん」と「風車」の組み合わせです。',
+ steps:[
+  {p:'coal',e:0,t:'石炭を船で運んでくる',g:'燃料の石炭は、海外から船でとどく',d:'発電所が海のそばにあるのは、大きな船で石炭を運びこめるからです。岸壁のクレーン(揚炭機)で石炭を陸にあげ、貯炭場に山のように積んでおきます。',f:['クレーン4機','1機で1時間に1,800t']},
+  {p:'mill',e:0,t:'石炭を粉にする',g:'細かいほど、よく燃える',d:'石炭をかたまりのまま燃やすと、時間がかかります。そこで微粉炭機という機械で、小麦粉のように細かい粉にします。粉は空気とよくまざり、ガスのように一気に燃えます。',f:['小麦粉くらいの細かさに']},
+  {p:'boiler',a:'expand',e:1,t:'燃やして、水を蒸気にする',g:'巨大なやかんでお湯をわかす',d:'ボイラーは、ビルのように大きな「やかん」です。中には水の通る管がびっしり並んでいます。石炭を燃やした熱で、管の中の水が600℃の蒸気になります。家のやかんの湯気は約100℃。それよりはるかに熱い蒸気です。',f:['蒸気 600℃','圧力 約240気圧','1時間に2,950tの蒸気']},
+  {p:'turbine',e:2,t:'蒸気でタービンを回す',g:'湯気の勢いで羽根車を回す',d:'やかんの口から出る湯気に風車を近づけると、くるくる回ります。タービンはこれと同じしくみです。高温・高圧の蒸気が羽根に当たり、1秒間に60回転という速さで軸を回します。',f:['1秒に60回転(1分に3,600回転)','燃料のエネルギーの約46%が電気に']},
+  {p:'gen',a:'induction',e:3,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'コイルのそばで磁石を動かすと、電流が流れます(電磁誘導)。自転車のライトの発電機と同じです。発電機はタービンと同じ軸につながっていて、中の大きな電磁石が回ることで電気が生まれます。',f:['出力 100万kW','60Hzの電気']},
+  {p:'cond',a:'hx:cond',e:2,t:'使った蒸気を水にもどす',g:'蒸気を冷やして、もう一度使う',d:'タービンを回し終えた蒸気は、復水器で冷たい海水に冷やされて水にもどります。この水をポンプでボイラーへ送り、また蒸気にします。蒸気と海水は管で分けられていて、まざりません。',f:['冷やすのは海水','水はくり返し使う']},
+  {p:'flue',e:1,t:'けむりをきれいにする',g:'空気をよごす物質を取りのぞく',d:'石炭を燃やすと、空気をよごす物質が出ます。そこで3つの装置を通します。脱硝装置でちっ素酸化物、集じん装置で細かいすす、脱硫装置で硫黄酸化物を取りのぞきます。きれいにしたガスを、高さ200mの煙突から出します。',f:['煙突 高さ200m','二酸化炭素が出ることは課題']},
+  {p:'trans',a:'volt',e:3,t:'電圧を上げて送り出す',g:'電圧が高いほど、むだなく遠くへ送れる',d:'発電した電気は、変圧器で50万ボルトという高い電圧に変えてから送電線に流します。電圧が高いほど、送るとちゅうで熱になって失われる電気が少なくなるからです。家にとどくまでに、変電所で少しずつ100ボルトまで下げます。',f:['送電線 50万V','家庭 100V・200V']}],
+ draw(){return sky()+sea(0,470,150)+ground(470,150)
+  +`<path d="M495 185 H765 M520 185 V470 M740 185 V470" class="steel" style="opacity:.35"/>`
+  +part('coal',`<polygon points="8,452 128,452 112,474 22,474" fill="#7a2f2f" stroke="#c98" stroke-width="2"/><rect x="30" y="438" width="60" height="14" fill="#1a1a1a"/><path class="steel" d="M140 470 V380 M110 388 H185 M118 388 V440 M140 380 L118 388 M140 380 L185 388"/><polygon points="160,470 218,410 276,470" fill="#15181c" stroke="#555" stroke-width="2"/>${P('M186 392 L218 404','coal',5)}${T(70,425,'石炭船','s')}${T(240,398,'貯炭場','','start')}`)
+  +part('mill',`${P('M262 452 L292 452','coal',6)}<rect class="box" x="288" y="424" width="42" height="44" rx="6"/>${rotor(309,446,15,6)}${P('M330 440 L352 440 L352 420','coal',6)}${T(300,415,'微粉炭機')}`)
+  +part('boiler',`<rect class="vessel" x="340" y="105" width="132" height="362"/>${flame(378,425,1.1)}${flame(420,425,.9)}${P('M560 446 L452 446 L452 335 L362 335 L362 295 L452 295','water')}${P('M452 295 L452 255 L362 255 L362 215 L500 215 L500 330 L540 330','steam')}${T(406,128,'ボイラー')}${T(520,205,'蒸気','s')}`)
+  +part('turbine',`<line class="shaft" x1="540" y1="330" x2="790" y2="330"/>${turb(540,330,160,20,52,3)}${T(620,268,'蒸気タービン')}`)
+  +part('gen',`${gen(715,330,72,64)}${T(751,286,'発電機')}`)
+  +part('cond',`${P('M660 380 L660 400','lp',10)}<rect class="vessel" x="560" y="395" width="122" height="60" rx="6"/>${P('M20 500 L590 500 L590 425 L650 425 L650 524 L20 524','sea')}${T(621,448,'復水器')}${T(300,517,'海水','s')}`)
+  +part('flue',`${P('M472 142 L500 142','gas',9)}<rect class="box" x="500" y="115" width="56" height="54"/>${P('M556 142 L586 142','gas',9)}<rect class="box" x="586" y="110" width="66" height="64"/>${P('M652 142 L682 142','gas',9)}<rect class="box" x="682" y="104" width="72" height="76"/>${P('M754 142 L896 142','gas',9)}<polygon points="884,470 890,40 904,40 912,470" class="vessel"/>${puffs(897,36)}${T(528,100,'脱硝','s')}${T(619,97,'集じん','s')}${T(718,92,'脱硫','s')}${T(897,24,'煙突 200m','s')}`)
+  +part('trans',`${E('M787 330 L828 330 L828 386')}${trans(805,400)}${E('M828 386 L828 300 L962 244')}${pylon(962,230,470)}${E('M962 244 L1000 232')}${T(828,480,'変圧器','s')}${T(950,215,'50万V','s')}`)
+  +`<g class="shell">${wall(332,96,148,374,'ボイラー建屋')}${wall(528,258,268,212,'タービン建屋')}</g>`}
+},
+{id:'genkai',name:'玄海原子力発電所',type:'原子力',c:'#c79bff',lon:129.84,lat:33.515,lab:[12,-10,'start'],
+ where:'佐賀県玄海町／九州電力',out:'236万kW',
+ spec:'3号機・4号機が各118万kW。1号機・2号機は運転を終えて廃止措置中です。図は3号機と同じ加圧水型(PWR)のしくみです。',
+ chain:['核エネルギー(ウラン)','熱エネルギー','運動エネルギー','電気エネルギー'],
+ ctrl:{label:'出力',min:0,max:100,val:100,step:5},
+ calc(v){const p=v/100;return{k:p,out:v+'%',run:p>0,g:[['電気出力',(118*p).toFixed(0)+' 万kW'],['原子炉の熱出力',(342.3*p).toFixed(0)+' 万kW'],['電気になる割合',p>0?'約3分の1':'—'],['海へ出る熱など',p>0?(224.3*p).toFixed(0)+' 万kW':'—']],
+  hint:'実際の原子力発電所は、出力を上げ下げせず、いつも同じ出力で運転します。約13か月に1回、止めて点検(定期検査)をします。'}},
+ sum:'ウランが核分裂するときの熱でお湯をわかし、蒸気でタービンを回します。火力発電の「燃やす」が「核分裂」に変わっただけで、そのあとは同じです。',
+ steps:[
+  {p:'reactor',a:'fission',e:0,t:'核分裂で熱を出す',g:'ウランの原子が割れると、大きな熱が出る',d:'燃料はウランです。ウランの原子に中性子というつぶが当たると、原子が2つに割れて大きな熱が出ます。これが核分裂です。割れるときにまた中性子が飛び出し、次々に核分裂が続きます。制御棒は中性子を吸いとる棒で、出し入れして核分裂の数を調節します。',f:['燃料のウラン 約89トン','発電するときにCO₂を出さない']},
+  {p:'primary',a:'pressure',e:1,t:'熱いお湯が熱を運ぶ',g:'圧力なべと同じ。圧力をかけて沸とうさせない',d:'原子炉の熱は、まわりを流れる水が受け取ります。圧力なべと同じで、水は強い圧力をかけると100℃をこえても沸とうしません。加圧器で圧力をかけ、300℃前後の熱いお湯のまま、ポンプでぐるぐる回します。',f:['加圧水型(PWR)という方式','この水は格納容器の外に出ない']},
+  {p:'sg',a:'hx:sg',e:1,t:'別の水を蒸気にする',g:'熱だけをわたす。水はまざらない',d:'蒸気発生器の中には細い管がたくさんあります。管の中を原子炉からの熱いお湯が通り、管の外にある別の水を温めて蒸気にします。2つの水はまざりません。だから、タービンへ行く蒸気に放射性物質は入りません。',f:['2つの水を管で分ける']},
+  {p:'turbine',e:2,t:'蒸気でタービンを回す',g:'ここから先は火力発電と同じ',d:'蒸気がタービンの羽根に当たって軸を回します。原子炉で出た熱のうち、電気になるのは約3分の1です。残りの熱は、海水を温めて海へ出ていきます。',f:['熱 342.3万kW → 電気 118万kW']},
+  {p:'gen',a:'induction',e:3,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'タービンと同じ軸の発電機が回り、電磁誘導で電気が生まれます。1基で118万kW。3号機と4号機を合わせると236万kWになります。',f:['1基 118万kW']},
+  {p:'cond',a:'hx:cond',e:2,t:'蒸気を海水で冷やす',g:'蒸気を冷やして、もう一度使う',d:'タービンを出た蒸気は、復水器で海水に冷やされて水にもどり、また蒸気発生器へ送られます。冷やすのに大量の海水を使うので、日本の原子力発電所は海ぞいにあります。',f:['冷やすのは海水']},
+  {p:'cv',e:1,t:'格納容器で閉じこめる',g:'放射性物質を外に出さない入れ物',d:'原子炉や蒸気発生器は、原子炉格納容器というぶあつい入れ物の中にあります。事故のときも放射性物質を閉じこめるためです。使い終わった燃料は強い放射線を出すので、長い間、安全に管理する必要があります。',f:['使い終わった燃料の管理が課題']},
+  {p:'trans',a:'volt',e:3,t:'電圧を上げて送り出す',g:'電圧が高いほど、むだなく遠くへ送れる',d:'発電した電気は、変圧器で高い電圧に変えてから、送電線で九州各地へ送られます。',f:['3号機 1994年、4号機 1997年に運転開始']}],
+ draw(){return sky()+ground(470,0,930)+sea(930,470,70)
+  +part('cv',`<path d="M110 470 V210 A160 160 0 0 1 430 210 V470 Z" fill="#12303f" stroke="#9fb8c4" stroke-width="5"/>${T(270,82,'原子炉格納容器')}`)
+  +part('reactor',`<rect class="vessel" x="160" y="250" width="84" height="190" rx="30"/>${[178,192,206,220].map(x=>`<rect x="${x}" y="320" width="8" height="90" fill="#ffbf3c"/>`).join('')}${[185,199,213].map(x=>`<rect x="${x}" y="225" width="5" height="110" fill="#8e9aa3"/>`).join('')}<circle cx="202" cy="365" r="46" fill="#ff9d3c" opacity=".22"/>${T(202,460,'原子炉容器','s')}${T(202,214,'制御棒','s')}${T(202,430,'燃料','s')}`)
+  +part('primary',`${P('M244 300 L304 300 L304 418 L338 418 L338 385','prim')}${P('M372 385 L372 446 L262 446 L262 345 L244 345','prim')}<circle cx="318" cy="446" r="14" class="box"/>${rotor(318,446,11,4)}<rect class="vessel" x="266" y="172" width="34" height="92" rx="14"/><path class="pipe" d="M283 264 V300" style="stroke-width:7"/>${T(283,162,'加圧器','s')}${T(318,478,'ポンプ','s')}`)
+  +part('sg',`<rect class="vessel" x="322" y="140" width="68" height="250" rx="28"/>${P('M338 385 L338 235 Q355 200 372 235 L372 385','prim',5)}<rect x="326" y="250" width="60" height="110" fill="#3fa3ff" opacity=".25"/>${T(346,130,'蒸気発生器','','end')}`)
+  +part('turbine',`${P('M356 140 L356 100 L520 100 L520 310 L560 310','steam')}<line class="shaft" x1="560" y1="310" x2="820" y2="310"/>${turb(560,310,165,20,54,3)}${T(642,246,'蒸気タービン')}${T(470,90,'蒸気(二次系)','s')}`)
+  +part('gen',`${gen(742,310,74,66)}${T(779,264,'発電機')}`)
+  +part('cond',`${P('M690 362 L690 384','lp',10)}<rect class="vessel" x="580" y="380" width="128" height="62" rx="6"/>${P('M990 500 L672 500 L672 410 L620 410 L620 524 L990 524','sea')}${P('M580 425 L470 425 L470 300 L390 300','water')}${T(644,435,'復水器')}${T(820,517,'海水','s')}${T(470,445,'給水','s')}`)
+  +part('trans',`${E('M816 310 L862 310 L862 386')}${trans(840,400)}${E('M862 386 L862 320 L904 244')}${pylon(904,230,470)}${E('M904 244 L1000 215')}${T(862,480,'変圧器','s')}`)
+  +`<g class="shell"><path d="M110 470 V210 A160 160 0 0 1 430 210 V470 Z" class="wall"/>${T(270,300,'原子炉建屋')}${wall(540,236,292,234,'タービン建屋')}</g>`}
+},
+{id:'hibiki',name:'北九州響灘洋上ウインドファーム',type:'風力(洋上)',c:'#7fe0c3',lon:130.72,lat:33.99,lab:[0,-16,'middle'],
+ where:'福岡県北九州市若松区沖／ひびきウインドエナジー',out:'22万kW',
+ spec:'9,600kWの風車25基。2026年3月に営業運転を始めた、完成時点で国内最大の洋上風力発電所です。',
+ chain:['運動エネルギー(風)','運動エネルギー(回転)','電気エネルギー'],
+ ctrl:{label:'風速',min:0,max:30,val:12,step:1},
+ calc(v){let f=0;if(v>=3&&v<=25)f=Math.min(1,Math.pow((v-3)/9,3)*.97+.03);const run=f>0;const sp=Math.min(v,12)/12;
+  return{k:f,out:v+' m/秒',run,rot:run?(5/Math.max(sp,.25)).toFixed(2)+'s':null,g:[['風車1基',(9600*f).toFixed(0).replace(/\B(?=(\d{3})+$)/g,',')+' kW'],['25基の合計',(22*f).toFixed(1)+' 万kW'],['状態',v<3?'風が弱く停止':v>25?'強風のため停止':f>=1?'定格出力':'発電中']],
+  hint:'風速が2倍になると、風のエネルギーは8倍(2×2×2)になります。風が弱すぎると回らず、台風のような強風のときは、こわれないように止めます。スライダーで風速を変えて確かめよう。(動き出す風速 約3m/秒、止める風速 約25m/秒は一般的な目安)'}},
+ sum:'風の力で大きな羽根を回し、その回転で発電機を回します。「扇風機の逆」だと考えるとわかりやすいです。',
+ steps:[
+  {p:'blade',a:'lift',e:0,t:'羽根が風を受ける',g:'扇風機の逆。風が羽根を回す',d:'扇風機は、電気で羽根を回して風を起こします。風車はその逆で、風が羽根(ブレード)を回して電気を起こします。海の上は、山や建物にじゃまされないので、強い風が安定してふきます。',f:['風車 25基','高さ 最大約200m(ビル約50階分)']},
+  {p:'gear',e:1,t:'歯車で回転を速くする',g:'自転車のギアと同じ考え方',d:'タワーの上の箱をナセルといいます。大きな羽根は、ゆっくりしか回りません。そこで、自転車のギアのように歯車を組み合わせた増速機で、発電機に合った速い回転に変えます。(図は大型風車の一般的なつくりです)',f:['ナセル＝機械の入った箱']},
+  {p:'gen',a:'induction',e:2,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'速くなった回転が発電機に伝わり、電磁誘導で電気が生まれます。燃料を使わないので、発電するときに二酸化炭素を出しません。',f:['1基 9,600kW']},
+  {p:'jacket',e:1,t:'海底の土台で支える',g:'海の中にも、大きな土台がかくれている',d:'風車は高さが最大約200mもあり、強い風や波を受けます。たおれないように、鉄骨を組んだ土台(ジャケット式基礎)を海底に固定して支えています。',f:['ジャケット式基礎']},
+  {p:'cable',e:2,t:'海底ケーブルで陸へ送る',g:'電気は海の底を通って陸へ',d:'つくった電気は、タワーの中を通って海底まで下り、海の底にしいたケーブルで陸へ送られます。',f:['海底ケーブル 66,000V']},
+  {p:'trans',e:2,t:'陸から送電線へ',g:'風まかせなので、ほかの発電と組み合わせる',d:'陸に上がった電気は、変電設備で電圧を整えて送電線へ。風力発電は、風が弱いと発電できません。そこで、出力を変えやすい火力発電や水力発電と組み合わせて使います。',f:['最大 22万kW','2026年3月に運転開始']}],
+ draw(){const far=x=>`<g opacity=".5"><path class="steel" d="M${x} 400 V330"/>${rotor(x,330,26,3)}</g>`;
+  return sky('#0d2a3d','#1c5a70')+far(560)+far(650)+far(740)+ground(380,830,170)+`<rect x="0" y="500" width="830" height="60" fill="#3a3528"/>`
+  +part('jacket',`<path class="steel" d="M278 500 L292 400 M322 500 L308 400 M280 480 H320 M284 450 H316 M288 420 H312 M280 480 L316 450 M320 480 L284 450 M284 450 L312 420 M316 450 L288 420" style="stroke:#ffd166"/><polygon points="294,400 306,400 303,160 297,160" fill="#dfe9ee" stroke="#8aa" stroke-width="1.5"/>${T(300,535,'ジャケット式基礎')}`)
+  +part('blade',`<g transform="translate(300,150)"><g class="spin">${[0,120,240].map(a=>`<path d="M-5 0 C-14 -50 -6 -120 2 -140 C8 -110 8 -40 5 0Z" fill="#f2f6f8" stroke="#8aa" transform="rotate(${a})"/>`).join('')}</g><circle r="9" fill="#dfe9ee"/></g>${T(165,60,'ブレード')}${F('M50 120 L150 120','air',5)}${F('M30 170 L140 170','air',5)}${F('M50 220 L150 220','air',5)}${T(95,105,'風','s')}`)
+  +`<path d="M312 148 L500 70 M312 156 L500 250" stroke="#9fb8c4" stroke-dasharray="4 5" fill="none"/><rect x="500" y="62" width="390" height="196" rx="14" fill="#0b2231" stroke="#9fb8c4" stroke-width="2"/>${T(695,54,'ナセルの中(拡大)','s')}`
+  +part('gear',`<line class="shaft" x1="520" y1="160" x2="760" y2="160"/>${rotor(545,160,30,3)}<rect class="casing" x="620" y="118" width="80" height="84" rx="6"/><g transform="translate(646,160)"><g class="spin"><circle r="22" fill="none" stroke="#cfe2ea" stroke-width="6" stroke-dasharray="6 5"/></g></g><g transform="translate(681,160)"><g class="spin" style="animation-duration:calc(var(--rot,1s) / 3);animation-direction:reverse"><circle r="11" fill="none" stroke="#ffd166" stroke-width="5" stroke-dasharray="4 4"/></g></g>${T(580,140,'主軸','s')}${T(660,108,'増速機')}`)
+  +part('gen',`<g style="--rot:calc(var(--rot0,1s) / 3)">${gen(770,160,84,78)}</g>${T(812,108,'発電機')}`)
+  +part('cable',`${E('M812 199 L812 240 L330 240 Q300 240 300 262 L300 492 L560 492 L700 492 L820 492 L846 440')}${T(560,484,'海底ケーブル 66kV')}`)
+  +part('trans',`${trans(840,320)}${E('M846 440 L863 380')}${E('M863 306 L863 250 L950 200')}${pylon(950,186,380)}${E('M950 200 L1000 190')}${T(900,400,'変電設備','s')}`)
+  +`<g class="shell"><rect x="0" y="400" width="830" height="160" fill="#0f4a66"/><path d="M0 400 H830" stroke="#58b8d6" stroke-width="3"/><rect x="506" y="100" width="378" height="120" rx="30" class="wall"/>${T(695,166,'ナセル(外側)')}</g>`
+  +`<g style="pointer-events:none" opacity=".55"><rect x="0" y="400" width="830" height="100" fill="#0f4a66" opacity=".45"/><path d="M0 400 H830" stroke="#58b8d6" stroke-width="2"/></g>`}
+},
+{id:'shinoita',name:'新大分発電所',type:'火力(LNG)',c:'#ffd166',lon:131.72,lat:33.26,lab:[10,-12,'start'],
+ where:'大分県大分市／九州電力',out:'287.5万kW',
+ spec:'ガスタービンと蒸気タービンを組み合わせたコンバインドサイクル発電。全系列で287.5万kW、九州最大の発電所です。図は3号系列(第4軸、約50万kW)のイメージです。',
+ chain:['化学エネルギー(天然ガス)','熱エネルギー','運動エネルギー','電気エネルギー'],
+ ctrl:{label:'出力',min:0,max:100,val:100,step:5},
+ calc(v){const p=v/100;return{k:p,out:v+'%',run:p>0,g:[['発電出力',(50*p).toFixed(0)+' 万kW'],['高圧の蒸気',Math.round(320*p)+' t/時'],['回す順番',p>0?'ガス → 蒸気':'停止'],['タービンの回転',p>0?'1秒に60回':'0']],
+  hint:'同じ燃料を、ガスタービンと蒸気タービンで2回使います。熱をむだにしないので、少ない燃料でたくさん発電できます。(蒸気の量は目安です)'}},
+ sum:'天然ガスを燃やした勢いでガスタービンを回し、さらに残った熱でお湯をわかして蒸気タービンも回します。1つの燃料で2回発電する、むだの少ない方法です。',
+ steps:[
+  {p:'tank',a:'shrink',e:0,t:'LNGをタンクにためる',g:'ガスを冷やして液体にすると、たくさん運べる',d:'天然ガスは、約マイナス162℃まで冷やすと液体になります。これがLNG(液化天然ガス)です。液体にすると体積が約600分の1になるので、船で一度にたくさん運べます。オーストラリアなどから運び、冷たいままタンクにためておきます。',f:['約−162℃','体積が約600分の1に']},
+  {p:'vap',e:0,t:'温めてガスにもどす',g:'液体を気体にもどして発電所へ',d:'使うときは、気化器でLNGを温めて気体にもどし、配管で発電所へ送ります。天然ガスは、石炭にくらべて空気をよごす物質や二酸化炭素が少ない燃料です。',f:['液体 → 気体']},
+  {p:'comp',e:2,t:'空気を押し縮める',g:'自転車の空気入れのように、ぎゅっと圧縮',d:'外から吸いこんだ空気を、圧縮機で強く押し縮めます。空気をたくさんつめこむほど、燃やしたときの勢いが強くなります。圧縮機は、ガスタービンと同じ軸で回っています。',f:['空気を吸う → 押し縮める']},
+  {p:'comb',e:1,t:'ガスを燃やす',g:'高温のガスを勢いよくふき出す',d:'押し縮めた空気に天然ガスを吹きこんで燃やします。1,000℃をこえる高温のガスが、勢いよくふき出します。',f:['1,000℃以上の高温ガス']},
+  {p:'gt',e:2,t:'ガスタービンを回す(1回目)',g:'ジェットエンジンと同じしくみ',d:'ふき出した高温のガスが、ガスタービンの羽根を回します。飛行機のジェットエンジンと同じしくみです。お湯をわかさず、燃やしたガスで直接回すところが、石炭火力とのちがいです。',f:['1秒に60回転']},
+  {p:'hrsg',e:1,t:'残った熱でお湯をわかす',g:'捨てるはずの熱を、もう一度使う',d:'ガスタービンを出たガスは、まだ数百℃もあります。そのまま捨てるのはもったいないので、排熱回収ボイラーに通して、管の中の水を蒸気に変えます。',f:['排熱回収ボイラー','煙突 高さ200m']},
+  {p:'st',e:2,t:'蒸気タービンを回す(2回目)',g:'同じ燃料で、もう1回発電',d:'排ガスの熱でつくった蒸気で、蒸気タービンを回します。同じ量の燃料から、より多くの電気をつくれます。この方法をコンバインドサイクル発電といいます。',f:['コンバインド＝組み合わせた']},
+  {p:'gen',a:'induction',e:3,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'ガスタービンと蒸気タービンの回転が発電機に伝わり、電磁誘導で電気が生まれます。',f:['60Hzの電気']},
+  {p:'cond',a:'hx:cond',e:2,t:'蒸気を海水で冷やす',g:'蒸気を冷やして、もう一度使う',d:'蒸気タービンを出た蒸気は、復水器で海水に冷やされて水にもどり、また排熱回収ボイラーへ送られます。使った海水は、もとの温度との差が7℃以下になるようにして海にもどします。',f:['海水の温度差 7℃以下']},
+  {p:'trans',e:3,t:'電圧を上げて送り出す',g:'出力をすばやく変えられる調整役',d:'変圧器で電圧を上げて送電線へ。LNG火力は、出力を上げ下げしやすいのが特長です。太陽光の発電がへる夕方などに出力を上げて、電気が足りなくならないようにしています。',f:['全体で287.5万kW(九州最大)']}],
+ draw(){return sky()+sea(0,470,50)+ground(470,50)
+  +part('tank',`<path d="M62 470 V360 Q117 318 172 360 V470Z" class="vessel"/><rect x="66" y="392" width="102" height="76" fill="#bfe6ff" opacity=".55"/>${T(117,440,'LNG')}${T(117,310,'LNGタンク')}${T(117,344,'−162℃','s')}`)
+  +part('vap',`${P('M172 452 L190 452','water',5)}<rect class="box" x="188" y="420" width="44" height="46" rx="5"/><path d="M196 458 q7 -14 14 0 q7 14 14 0" class="steel"/>${P('M232 452 L524 452 L524 232','fuel',5)}${T(210,410,'気化器')}${T(455,444,'天然ガス','s')}`)
+  +part('comp',`<rect class="box" x="440" y="118" width="64" height="42"/>${P('M462 160 L462 222','air',8)}${turb(440,260,62,44,24,3)}${T(472,108,'空気取入口','s')}${T(470,326,'圧縮機')}`)
+  +part('comb',`<rect class="vessel" x="506" y="196" width="36" height="44" rx="8"/>${flame(524,238,.5)}${T(524,186,'燃焼器')}`)
+  +part('gt',`${turb(544,260,70,24,46,3)}${T(580,326,'ガスタービン')}`)
+  +part('hrsg',`${P('M614 260 L656 260','hot',14)}<path d="M650 260 L680 150 H800 V330 H680Z" class="vessel"/>${P('M720 400 L720 320 L700 320 L700 180 L730 180 L730 320 L760 320 L760 180 L785 180 L785 130','water',5)}<polygon points="818,470 824,40 840,40 846,470" class="vessel"/>${P('M800 240 L832 240 L832 50','gas',9)}${puffs(832,40)}${T(735,352,'排熱回収ボイラー')}${T(890,56,'煙突 200m','s')}`)
+  +part('st',`${P('M785 130 L785 84 L262 84 L262 222','steam')}${turb(250,260,72,22,44,3)}${T(240,215,'蒸気タービン','','end')}${T(360,74,'蒸気','s')}`)
+  +part('gen',`<line class="shaft" x1="250" y1="260" x2="614" y2="260" style="opacity:.6"/>${gen(336,260,90,70)}${T(381,210,'発電機')}`)
+  +part('cond',`${P('M300 304 L300 336','lp',10)}<rect class="vessel" x="252" y="334" width="96" height="50" rx="6"/>${P('M10 500 L275 500 L275 360 L325 360 L325 524 L10 524','sea')}${P('M348 372 L370 372 L370 400 L720 400','water',5)}${T(300,379,'復水器','s')}${T(150,517,'海水','s')}`)
+  +part('trans',`${E('M381 295 L381 420 M381 420 L381 540 L903 540 L903 462')}${trans(880,400)}${E('M903 386 L903 320 L962 244')}${pylon(962,230,470)}${E('M962 244 L1000 232')}${T(640,534,'地下ケーブル','s')}`)
+  +`<g class="shell"><path d="M62 470 V360 Q117 318 172 360 V470Z" class="wall"/>${T(117,420,'LNGタンク')}${wall(238,170,386,300,'タービン建屋')}</g>`}
+},
+{id:'hatchobaru',name:'八丁原発電所',type:'地熱',c:'#ff7b93',lon:131.19,lat:33.105,lab:[-12,6,'end'],
+ where:'大分県九重町／九州電力',out:'11万kW',
+ spec:'5万5千kW×2基で、日本最大の地熱発電所。1号機1977年、2号機1990年。阿蘇くじゅう国立公園の中にあります。',
+ chain:['熱エネルギー(地下の熱)','運動エネルギー','電気エネルギー'],
+ ctrl:{label:'蒸気の量',min:0,max:100,val:100,step:5},
+ calc(v){const p=v/100;return{k:p,out:v+'%',run:p>0,g:[['発電出力(1基)',(5.5*p).toFixed(1)+' 万kW'],['2基の合計',(11*p).toFixed(1)+' 万kW'],['燃料','使わない'],['発電できる時間',p>0?'昼も夜も':'—']],
+  hint:'地熱発電は、天気や時刻に関係なく、昼も夜も同じように発電できます。使った熱水を地下にもどして、地下の蒸気や熱水がなくならないようにしています。'}},
+ sum:'火山の地下にある天然の蒸気を取り出して、タービンを回します。地球が「ボイラー」の代わりをしてくれる発電です。',
+ steps:[
+  {p:'res',e:0,t:'地下にたまった熱',g:'地下は、マグマで熱せられた天然のボイラー',d:'火山の地下深くには、どろどろにとけた岩(マグマ)があります。地面にしみこんだ雨水は、この熱で温められて熱水や蒸気になり、岩のすきまにたまります。温泉がわくのも同じ理由です。',f:['熱のもとはマグマ','水のもとは雨']},
+  {p:'well',e:0,t:'井戸をほって取り出す',g:'深い井戸から、蒸気と熱水がふき上がる',d:'蒸気や熱水がたまった場所まで、深い井戸(生産井)をほります。すると、蒸気と熱水がまざって勢いよくふき上がってきます。',f:['深さ 1,000〜3,000m(一般的な目安)']},
+  {p:'sep',e:0,t:'蒸気と熱水を分ける',g:'タービンに使えるのは蒸気だけ',d:'タービンを回すのに使えるのは蒸気だけです。気水分離器で、軽い蒸気と重い熱水に分けます。蒸気はそのままタービンへ送ります。',f:['気＝蒸気、水＝熱水']},
+  {p:'flash',a:'pressure',e:0,t:'熱水からも蒸気を取る',g:'圧力を下げると、また沸とうする',d:'高い山の上では気圧が低く、水は100℃より低い温度で沸とうします。同じように、熱水の圧力を下げると、また沸とうして蒸気が出ます。フラッシャーでこの蒸気を取り出して、タービンに送ります。熱水を2回利用するくふうです。',f:['ダブルフラッシュ方式']},
+  {p:'turbine',e:1,t:'蒸気でタービンを回す',g:'地下の蒸気を、そのまま使う',d:'火力発電では燃料を燃やして蒸気をつくりますが、地熱発電では地下から来た蒸気をそのまま使います。燃料がいらず、二酸化炭素もほとんど出しません。',f:['ボイラーも燃料もいらない']},
+  {p:'gen',a:'induction',e:2,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'タービンと同じ軸の発電機が回り、電磁誘導で電気が生まれます。',f:['5万5千kW×2基']},
+  {p:'cool',e:1,t:'蒸気を冷やして水にもどす',g:'白いものは、けむりではなく湯気',d:'タービンを出た蒸気は、復水器で冷やして水にもどします。山の中で海水が使えないので、温まった水は冷却塔で風に当てて冷まし、くり返し使います。冷却塔から上がる白いものは湯気です。',f:['海がないので冷却塔を使う']},
+  {p:'rein',e:0,t:'熱水を地下にもどす',g:'長く使い続けるためのくふう',d:'使い終わった熱水は、別の井戸(還元井)から地下にもどします。地下の水がへらないようにして、長く発電を続けるためです。',f:['もどすための井戸＝還元井']},
+  {p:'trans',e:2,t:'電圧を上げて送り出す',g:'天気に関係なく、昼も夜も発電できる',d:'変圧器で電圧を上げて送電線へ。地熱発電は、太陽光や風力とちがって、天気や時刻に関係なく発電できます。日本は火山が多く、地熱にめぐまれた国です。',f:['日本最大の地熱発電所','合計 11万kW']}],
+ draw(){return sky()+`<path d="M0 300 L120 210 L210 260 L330 190 L470 250 L560 220 L700 270 L1000 240 V300Z" fill="#1f4a3f"/>`+ground(300,0,1000,'#3b332b')
+  +`<rect x="0" y="380" width="1000" height="70" fill="#4a3a2c"/><rect x="0" y="450" width="1000" height="110" fill="#5a3526"/>`
+  +part('res',`<ellipse cx="500" cy="590" rx="430" ry="70" fill="#ff5a1f" opacity=".7"/><ellipse cx="500" cy="600" rx="300" ry="50" fill="#ffb347" opacity=".7"/><path d="M70 480 Q200 430 330 470 Q380 500 300 520 Q150 540 70 510Z" fill="#ff8a4c" opacity=".45" stroke="#ffb38a" stroke-dasharray="5 4"/>${T(200,496,'地熱貯留層')}${T(640,548,'マグマだまり')}${F('M720 310 L680 400 L560 475 L340 492','water',4)}${T(770,372,'雨水がしみこむ','s')}`)
+  +part('well',`${P('M200 478 L200 300 L200 268 L290 268','hot',8)}<path class="steel" d="M186 300 L200 262 L214 300 M190 288 H210"/>${T(150,250,'生産井')}`)
+  +part('sep',`<rect class="vessel" x="290" y="212" width="42" height="86" rx="18"/>${rotor(311,262,13,3)}${T(284,205,'気水分離器','','end')}`)
+  +part('flash',`${P('M320 298 L320 318 L390 318 L390 290','hot',5)}<rect class="vessel" x="386" y="238" width="54" height="58" rx="14"/>${P('M413 238 L413 168 L610 168 L610 200','lp',6)}${T(413,318,'フラッシャー','s')}`)
+  +part('turbine',`${P('M311 212 L311 132 L556 132 L556 210','steam')}<line class="shaft" x1="540" y1="235" x2="752" y2="235"/>${turb(540,235,134,20,44,3)}${T(690,182,'タービン')}${T(440,122,'蒸気')}${T(606,286,'','s')}`)
+  +part('gen',`${gen(688,235,66,58)}${T(721,292,'発電機','s')}`)
+  +part('cool',`<rect class="vessel" x="560" y="272" width="96" height="28" rx="5"/>${T(608,292,'復水器','s')}${P('M656 286 L672 286 L672 318 L812 318 L812 290','water',5)}<polygon points="792,300 800,180 880,180 888,300" class="vessel"/>${rotor(840,172,22,4)}${puffs(826,160)}${puffs(856,160)}${P('M868 300 L868 336 L580 336 L580 300','sea',5)}${T(840,244,'冷却塔')}`)
+  +part('rein',`${P('M440 284 L486 284 L486 300 L486 430','water',6)}<path class="steel" d="M474 300 L486 268 L498 300"/>${T(500,420,'還元井','','start')}`)
+  +part('trans',`${E('M754 235 L772 235 L772 102 L917 102 L917 226')}${trans(894,240)}${E('M917 226 L917 190 L968 138')}${pylon(968,124,300)}${E('M968 138 L1000 130')}`)
+  +`<g class="shell"><rect x="0" y="300" width="1000" height="260" fill="#33402e"/><path d="M0 300 H1000" stroke="#6f8f5a" stroke-width="4"/>${T(500,440,'地面の下は、外からは見えない')}${wall(524,176,240,124,'タービン建屋')}</g>`}
+},
+{id:'kamishiiba',name:'上椎葉発電所',type:'水力',c:'#58b9f5',lon:131.16,lat:32.47,lab:[12,5,'start'],
+ where:'宮崎県椎葉村／九州電力',out:'9万3,200kW',
+ spec:'上椎葉ダムは1955年完成、高さ110m。日本で最初の大規模なアーチ式ダムです。ダム湖の水を水路で発電所へ導く貯水池式の発電所です。',
+ chain:['位置エネルギー(高い所の水)','運動エネルギー','電気エネルギー'],
+ ctrl:{label:'使う水の量',min:0,max:73,val:73,step:1},
+ calc(v){const kw=9.8*v*144*0.905;return{k:v/73,out:v+' m³/秒',run:v>0,g:[['発電出力',Math.round(kw).toLocaleString()+' kW'],['落ちる高さ','144 m'],['計算式','9.8×'+v+'×144×0.905'],['水車の回転',v>0?'1分に300回':'0']],
+  hint:'発電出力(kW)＝9.8×水の量×落ちる高さ×効率。水の量が多いほど、落ちる高さが高いほど、たくさん発電できます。スライダーで水の量を変えて確かめよう。(効率0.905は最大出力から逆算した値)'}},
+ sum:'高いところにためた水を落とし、その勢いで水車を回します。水が落ちる高さと水の量で、つくれる電気の大きさが決まります。',
+ steps:[
+  {p:'dam',e:0,t:'ダム湖に水をためる',g:'高いところの水は、エネルギーをもっている',d:'川をダムでせき止めて、水をためます。高いところにあるものは、落ちるときに仕事ができます。これを位置エネルギーといいます。上椎葉ダムは弓のように曲がったアーチ式。水の押す力を両側の岩山に伝えるので、うすいかべでも支えられます。',f:['高さ 110m','1955年完成、日本初の大きなアーチ式ダム']},
+  {p:'tunnel',e:0,t:'トンネルで水を運ぶ',g:'山の中を通って、発電所の上へ',d:'ダム湖の取水口から入った水は、山の中にほったトンネル(導水路)を通って、発電所の上まで運ばれます。',f:['山の中のトンネル']},
+  {p:'penstock',a:'energy',e:1,t:'鉄の管をいっきに落ちる',g:'すべり台と同じ。下に行くほど速くなる',d:'水は太い鉄の管(水圧鉄管)の中を、高さ144m分いっきに流れ落ちます。すべり台で下に行くほど速くなるのと同じで、位置エネルギーが運動エネルギーに変わります。',f:['落ちる高さ 144m(ビル約40階分)','管の長さ 約230m']},
+  {p:'turbine',e:1,t:'水車を回す',g:'水の勢いで羽根を回す',d:'勢いのついた水が水車の羽根に当たり、水車を回します。昔の水車小屋と同じ考え方ですが、羽根はケースの中にあり、水の力をむだなく受け止めます。この形をフランシス水車といいます。',f:['フランシス水車','1台で1秒に36.5m³の水']},
+  {p:'gen',a:'induction',e:2,t:'発電機で電気をつくる',g:'磁石を回すと電気が生まれる',d:'水車の真上に発電機がつながっています。水車が回ると発電機も回り、電磁誘導で電気が生まれます。',f:['46,600kW×2台','1分に300回転']},
+  {p:'tail',e:1,t:'水を川にもどす',g:'水はへらない。下流でまた使える',d:'水車を回し終えた水は、川にもどります。水はへらないし、よごれません。耳川には8つの発電所が並んでいて、同じ川の水で何度も発電しています。',f:['耳川に8つの発電所','合計 約34万kW']},
+  {p:'trans',e:2,t:'電圧を上げて送り出す',g:'すぐ動かせて、すぐ止められる',d:'変圧器で電圧を上げて送電線へ。水力発電は、水を流せばすぐに発電を始められます。電気がたくさん使われる時間に合わせて動かす、たよれる調整役です。',f:['発電するときにCO₂を出さない']}],
+ draw(){return sky()
+  +`<polygon points="0,330 335,400 335,560 0,560" fill="#3b332b"/><polygon points="385,165 560,200 765,405 1000,430 1000,560 330,560 330,400 385,400" fill="#33402e"/>`
+  +part('dam',`<polygon points="0,172 338,172 338,400 0,330" fill="#1f7fb5" opacity=".9"/><path d="M0 172 H338" stroke="#8fd3f0" stroke-width="3"/><path d="M330 150 H348 Q360 280 388 400 H330 Q336 280 330 150Z" fill="#cfd6d8" stroke="#8a9a9f" stroke-width="2"/>${T(160,160,'ダム湖(日向椎葉湖)')}${T(372,140,'上椎葉ダム')}<path d="M400 160 V400 M394 160 H406 M394 400 H406" class="steel"/>${T(436,340,'110m','s')}`)
+  +part('tunnel',`<rect class="box" x="246" y="252" width="22" height="36"/>${P('M262 270 L640 283','water',9)}${T(257,242,'取水口','s')}${T(470,262,'導水路(山の中のトンネル)','s')}`)
+  +part('penstock',`${P('M640 283 L660 290 L772 402 L796 440','water',9)}${T(650,360,'水圧鉄管','','end')}<path d="M930 172 V499 M924 172 H936 M924 499 H936" class="steel"/><path d="M345 172 H924" stroke="#9fb8c4" stroke-dasharray="3 6" opacity=".5"/>${T(920,160,'落差 144m','s','end')}`)
+  +part('turbine',`<rect class="vessel" x="776" y="428" width="76" height="62" rx="8"/>${rotor(814,460,24,9)}${T(814,512,'フランシス水車')}`)
+  +part('gen',`<line class="shaft" x1="814" y1="436" x2="814" y2="402"/>${gen(782,378,64,50)}${T(814,340,'発電機')}`)
+  +part('tail',`${P('M838 474 L880 500 L1000 506','water',9)}${T(940,532,'放水路→川へ','s')}`)
+  +part('trans',`${E('M846 378 L886 378 L886 366')}${trans(866,300)}${E('M889 286 L889 240 L968 150')}${pylon(968,136,430)}${E('M968 150 L1000 142')}`)
+  +`<g class="shell"><polygon points="385,165 560,200 640,278 640,330 385,330" fill="#33402e"/><polygon points="0,330 335,400 335,560 0,560" fill="#3b332b"/><path d="M385 165 L560 200 L765 405" stroke="#6f8f5a" stroke-width="4" fill="none"/>${[420,470,520,560,470,520].map((x,i)=>`<polygon points="${x},${i<4?250:300} ${x+14},${i<4?214:264} ${x+28},${i<4?250:300}" fill="#24553f"/>`).join('')}${wall(768,352,92,142,'発電所')}</g>`}
+},
+{id:'nanatsujima',name:'鹿児島七ツ島メガソーラー発電所',type:'太陽光',c:'#ffe45c',lon:130.53,lat:31.48,lab:[-12,5,'end'],
+ where:'鹿児島県鹿児島市／鹿児島メガソーラー発電',out:'7万kW',
+ spec:'錦江湾に面した約102万m²の敷地に、太陽電池パネル290,080枚。2013年11月運転開始。対岸に桜島が見えます。',
+ chain:['光エネルギー(太陽)','電気エネルギー(直流)','電気エネルギー(交流)'],
+ ctrl:{label:'時刻',min:4,max:20,val:12,step:1},
+ calc(v){const irr=Math.max(0,Math.sin(Math.PI*(v-6)/12));return{k:irr,out:v+' 時',run:irr>0.01,irr,hour:v,g:[['発電出力',(7*irr).toFixed(1)+' 万kW'],['太陽光の強さ',Math.round(irr*100)+' %'],['パネル1枚',Math.round(242*irr)+' W'],['状態',irr<=0.01?'夜は発電しない':'発電中']],
+  hint:'晴れた日の目安です。太陽が高い昼にいちばん多く発電し、夜はゼロになります。くもりや雨の日も少なくなります。スライダーで時刻を変えて確かめよう。'}},
+ sum:'太陽の光を、パネルで直接電気に変えます。タービンも発電機も使わない、ほかとはまったくちがう発電のしかたです。',
+ steps:[
+  {p:'sun',e:0,t:'太陽の光がパネルに当たる',g:'光を受けるだけ。動く部分がない',d:'広い敷地に並べた太陽電池パネルが、太陽の光を受けます。ほかの発電所のように回る部分がなく、音もしません。敷地は東京ドーム約27個分の広さです。',f:['パネル 290,080枚','東京ドーム約27個分']},
+  {p:'cell',a:'pv',e:0,t:'光が電気に変わる',g:'光が当たると電子が動き、電流が流れる',d:'パネルの中身は、シリコンという半導体です。性質のちがう2種類(n型とp型)を重ねてあります。光が当たると、中の電子が動き出し、電流が流れます。電卓についている太陽電池と同じしくみです。できるのは、乾電池と同じ直流の電気です。',f:['1枚で最大242W']},
+  {p:'jbox',e:1,t:'電気を集める',g:'小さな電気を集めて大きくする',d:'パネル1枚の電気は小さいので、何枚もつないで接続箱でまとめます。乾電池を直列につなぐと電圧が高くなるのと同じ考え方です。',f:['直流のまま集める']},
+  {p:'pcs',a:'dcac',e:2,t:'直流を交流に変える',g:'コンセントと同じ種類の電気にする',d:'パネルの電気は、向きが変わらない直流です。でも、コンセントの電気は、向きが1秒間に何十回も入れかわる交流です。そこで、パワーコンディショナ(パワコン)という装置で直流を交流に変えます。',f:['パワコン 140台','直流 → 交流(60Hz)']},
+  {p:'trans',e:2,t:'電圧を上げて送り出す',g:'天気と時刻で、発電量が変わる',d:'変圧器で電圧を上げて送電線へ。1年間に、一般の家およそ2万2,000軒分の電気をつくる計画です。ただし夜は発電できず、くもりや雨の日は少なくなります。',f:['約22,000軒分(計画)','2013年11月に運転開始']}],
+ draw(){const rows=[];for(let i=0;i<5;i++){const x=40+i*88;rows.push(`<polygon points="${x},470 ${x+62},430 ${x+70},436 ${x+8},476" fill="#1c3f8f" stroke="#9cc0ff" stroke-width="1.5"/><path class="steel" d="M${x+58} 440 V470" style="stroke-width:2"/>`)}
+  return sky('#0b2238','#2a6a8a')+`<rect id="night" width="1000" height="560" fill="#030a12" opacity="0" style="pointer-events:none"/>`
+  +`<path d="M560 380 L640 300 L668 296 L690 310 L720 290 L760 318 L860 380Z" fill="#35505c"/>${T(700,280,'桜島','s')}<rect x="0" y="380" width="1000" height="60" fill="#135a78"/>${T(120,414,'錦江湾','s')}`+ground(440,0,1000,'#3a4a3a')
+  +part('sun',`<g id="sun"><circle r="30" fill="#ffd84a"/><circle r="42" fill="#ffd84a" opacity=".25"/></g><g id="rays">${F('M250 150 L170 400','fuel',5)}${F('M330 150 L260 400','fuel',5)}${F('M410 150 L350 400','fuel',5)}</g>${rows.join('')}${T(230,500,'太陽電池パネル')}`)
+  +`<path d="M420 440 L540 250 M440 452 L560 400" stroke="#9fb8c4" stroke-dasharray="4 5" fill="none"/><rect x="520" y="60" width="300" height="200" rx="14" fill="#0b2231" stroke="#9fb8c4" stroke-width="2"/>${T(670,52,'セルの断面(拡大)','s')}`
+  +part('cell',`<rect x="540" y="96" width="260" height="14" fill="#bfe6ff" opacity=".6"/><rect x="540" y="110" width="260" height="46" fill="#3a66c9"/><rect x="540" y="156" width="260" height="56" fill="#22407f"/><rect x="540" y="212" width="260" height="10" fill="#9fb8c4"/>${T(596,104,'ガラス','s')}${T(600,138,'n型シリコン','s')}${T(600,190,'p型シリコン','s')}${T(600,238,'電極','s')}${F('M690 66 L690 150','fuel',5)}${F('M740 66 L740 150','fuel',5)}<g>${[660,700,740,780].map((x,i)=>`<circle cx="${x}" cy="150" r="5" fill="#ffbf3c" class="puff" style="animation-duration:1.6s;animation-delay:${-i*.4}s"/>`).join('')}</g>${E('M800 133 L812 133 L812 248 L530 248')}${T(770,84,'光','s')}`)
+  +part('jbox',`${E('M70 474 L70 520 L560 520 L560 478')}<rect class="box" x="540" y="440" width="40" height="40" rx="4"/>${T(560,430,'接続箱','s')}${T(300,512,'直流','s')}`)
+  +part('pcs',`${E('M580 462 L640 462')}<rect class="box" x="640" y="400" width="110" height="80" rx="6"/><path d="M652 430 H690" class="steel" style="stroke:#ffbf3c"/><path d="M700 430 q6 -20 12 0 q6 20 12 0 q6 -20 12 0" class="steel" style="stroke:#ffbf3c"/><path d="M688 424 l8 6 l-8 6" class="steel"/>${T(671,456,'直流','s')}${T(720,456,'交流','s')}${T(695,392,'パワーコンディショナ')}`)
+  +part('trans',`${E('M750 462 L820 462')}${trans(820,420)}${E('M843 406 L843 360 L940 280')}${pylon(940,266,470)}${E('M940 280 L1000 268')}${T(843,496,'変圧器','s')}`)
+  +`<g class="shell"><rect x="520" y="60" width="300" height="200" rx="14" fill="#1c3f8f" stroke="#9cc0ff" stroke-width="2"/><path d="M520 126 H820 M520 192 H820 M620 60 V260 M720 60 V260" stroke="#9cc0ff" stroke-width="1.5"/>${T(670,166,'パネルの表面')}${wall(634,394,122,90,'')}</g>`},
+ fx(r,svg){const t=(r.hour-6)/12,sun=svg.querySelector('#sun'),x=80+t*460,y=330-Math.sin(Math.PI*t)*270;
+  sun.setAttribute('transform',`translate(${x},${y})`);sun.style.opacity=r.irr>0.01?1:0;
+  svg.querySelector('#night').setAttribute('opacity',(.75*(1-r.irr)).toFixed(2));svg.querySelector('#rays').style.opacity=r.irr}
+}];
+
+/* ============ 九州の地図 ============ */
+const PRJ=([lon,lat])=>[((lon-129.2)*220).toFixed(1),((34.15-lat)*261).toFixed(1)];
+const poly=a=>'M'+a.map(p=>PRJ(p).join(' ')).join(' L')+'Z';
+const PREFD={"佐賀県":{"d":"M183.8 178.9L209.0 175.5L214.5 178.5L219.6 174.6L230.3 177.3L236.9 175.3L254.2 187.0L263.0 188.6L267.2 193.1L266.2 197.1L272.2 195.6L273.7 191.2L285.2 184.1L288.6 182.9L294.0 185.8L293.7 210.7L288.2 210.4L285.4 215.1L281.4 213.8L283.0 218.6L276.2 221.4L278.7 224.8L275.6 226.3L274.8 231.0L272.7 231.0L270.8 223.8L267.2 234.1L264.2 235.2L262.0 232.3L260.5 237.4L257.7 236.7L258.9 242.6L250.5 247.1L253.5 253.1L254.1 263.5L239.3 261.8L238.7 258.0L230.0 247.2L230.2 250.0L223.3 248.1L226.7 250.9L224.8 257.0L208.8 270.7L202.8 267.6L204.1 271.8L200.7 273.8L204.6 272.9L205.5 274.6L203.6 275.8L206.8 275.5L207.6 281.1L213.0 286.7L217.9 302.5L224.5 306.6L224.4 310.7L194.9 306.7L192.5 303.5L187.1 302.0L181.4 294.7L177.9 295.2L174.6 287.7L162.6 281.2L161.1 277.2L158.7 276.6L159.6 272.1L166.0 269.7L163.4 257.3L151.3 259.4L136.0 252.3L133.5 245.3L134.9 237.0L122.9 224.4L126.6 213.4L129.8 211.3L135.2 216.0L134.8 218.0L136.3 217.8L134.8 219.5L139.9 225.3L143.6 223.9L138.0 218.6L139.5 218.9L142.6 214.4L138.0 212.1L142.4 212.2L142.2 205.7L146.6 202.6L147.0 193.8L137.0 192.7L138.8 190.1L128.2 181.6L133.4 180.8L130.6 177.1L133.2 173.6L137.7 175.3L137.7 178.0L140.4 179.5L139.7 184.4L144.7 181.7L142.9 176.2L140.8 177.5L138.9 175.9L141.7 175.2L138.0 165.1L144.4 168.2L140.7 163.9L144.4 164.7L141.9 155.2L148.5 160.0L148.4 165.4L150.7 164.0L150.1 159.3L152.6 159.8L153.1 156.8L157.5 158.7L160.1 156.4L160.3 160.0L166.3 162.0L168.7 167.4L165.6 168.8L162.0 175.2L166.0 177.7L167.7 173.9L169.4 175.8L166.9 178.9L168.8 181.3L180.3 183.7L184.8 181.2Z","k":true},"熊本県":{"d":"M421.3 253.2L431.1 263.4L434.2 278.4L443.2 285.8L446.0 297.3L450.3 301.4L450.3 304.8L453.8 306.4L449.9 311.0L452.1 328.4L468.3 343.8L454.3 345.5L447.6 357.3L449.8 359.8L447.5 366.9L435.3 375.5L434.4 385.6L427.4 384.7L421.6 393.4L422.2 403.1L419.6 409.0L407.1 408.1L404.6 415.9L399.8 418.8L401.5 425.2L398.2 426.6L397.4 432.6L400.2 446.4L405.3 454.4L410.6 454.8L413.2 463.7L412.2 467.9L416.5 469.8L420.3 475.4L413.1 487.7L407.1 486.4L407.5 491.7L405.1 495.8L411.6 499.4L411.0 502.4L414.2 507.1L417.9 508.6L419.8 519.4L417.2 521.3L408.8 520.6L398.8 515.8L389.9 526.3L389.9 529.5L381.2 530.8L375.0 526.4L364.4 535.2L360.5 533.3L356.4 536.4L342.8 535.9L337.5 532.8L334.3 534.9L330.3 533.6L319.9 525.8L319.2 521.7L312.8 520.5L308.9 512.4L306.0 512.6L307.0 515.0L303.9 520.8L295.1 522.2L294.5 525.4L280.7 524.9L280.5 529.3L275.7 531.6L264.8 529.9L255.2 517.4L256.7 516.0L255.1 514.1L259.4 515.2L257.8 508.3L264.4 499.7L268.8 499.0L271.2 501.3L272.7 499.4L269.3 495.8L271.7 495.1L270.0 492.2L274.7 490.2L274.8 485.9L276.6 485.5L278.2 488.9L278.1 483.9L279.8 486.5L283.6 483.9L279.7 482.6L278.1 476.0L281.6 475.9L282.1 471.2L287.2 468.8L283.1 467.2L283.6 465.7L296.2 451.0L302.1 447.9L300.1 442.2L301.2 437.1L296.4 436.6L295.1 431.9L300.5 429.8L297.8 428.0L297.9 427.7L302.0 428.2L294.0 424.1L294.5 422.0L298.2 419.5L299.5 420.8L308.1 408.1L309.8 406.3L311.5 407.8L315.3 403.7L311.6 400.0L316.6 398.4L319.7 401.2L321.1 396.4L319.2 393.5L306.5 398.7L295.4 398.1L288.4 401.5L277.0 402.8L277.4 400.6L275.1 398.5L277.0 395.9L293.8 387.7L300.6 378.8L309.6 375.1L309.6 366.5L307.9 361.6L305.8 361.8L307.8 361.5L307.3 358.8L311.0 354.3L305.6 345.6L303.1 344.9L304.3 341.5L291.0 338.8L291.0 331.1L280.6 325.0L277.6 325.9L277.2 321.2L275.2 323.9L273.5 322.5L270.4 301.1L267.6 301.8L266.9 299.4L287.2 299.3L289.3 297.0L285.3 286.5L292.8 283.4L295.0 278.7L300.3 277.4L299.4 273.0L303.5 270.0L320.9 271.4L322.7 259.2L325.4 255.5L327.9 260.5L336.7 259.8L345.6 267.7L360.6 273.0L361.9 276.1L371.0 277.6L373.5 283.3L378.3 286.4L384.8 286.9L389.2 294.0L393.4 294.0L398.3 289.0L399.7 283.7L398.3 281.4L401.1 277.3L391.1 263.5L394.2 252.3L398.9 253.9L404.4 249.4L408.7 249.3ZM254.3 454.2L252.8 451.2L248.3 457.1L243.7 457.7L233.4 454.0L231.4 460.0L227.4 460.7L230.0 457.9L229.8 454.7L226.2 451.6L225.6 453.7L222.4 448.7L223.6 451.2L221.2 451.6L218.4 459.8L224.2 458.9L225.2 465.6L222.4 467.9L220.8 476.2L213.8 480.2L212.7 476.4L214.6 472.6L211.7 475.3L210.7 473.5L210.3 479.7L207.2 478.4L206.6 483.5L212.4 483.7L207.7 487.7L206.0 485.2L199.6 492.1L199.4 494.9L196.2 494.6L198.2 496.2L197.4 501.4L195.8 501.8L194.5 498.6L195.9 497.7L194.0 497.6L194.1 500.8L191.7 502.5L194.8 503.8L193.0 505.7L188.6 506.1L185.7 509.2L185.3 506.6L182.1 505.3L182.9 509.9L180.9 511.9L178.7 511.8L178.5 508.6L176.0 511.5L173.9 509.9L175.1 504.6L177.0 503.3L176.9 506.1L178.8 503.6L178.2 499.2L173.3 498.3L175.7 495.1L172.9 498.0L168.8 497.8L174.2 487.0L181.4 482.6L183.0 489.5L182.1 483.2L186.6 481.8L185.9 485.0L189.3 488.7L189.3 483.9L191.4 483.0L185.0 479.1L182.8 482.1L181.3 478.7L174.7 481.1L174.4 477.4L173.2 478.5L170.8 475.1L170.6 467.7L174.2 463.4L173.3 461.2L176.5 456.1L177.3 449.5L186.1 433.6L182.8 425.2L178.6 423.1L180.3 421.6L183.9 421.2L185.2 423.2L183.2 422.6L183.3 425.1L185.5 427.4L201.9 418.1L216.7 418.2L217.9 420.8L219.5 421.3L218.3 431.5L221.6 437.7L219.2 440.3L219.9 444.3L232.7 436.2L239.5 434.9L245.7 426.1L249.2 425.1L250.7 426.9L255.2 423.3L257.9 426.3L260.2 424.4L259.2 427.2L261.5 427.0L262.2 430.8L267.9 424.3L270.1 426.4L272.1 423.6L275.8 425.2L277.2 422.8L270.1 442.3L265.7 447.5L268.8 448.3L266.8 451.1L264.4 450.1L266.2 453.0L264.6 458.2L262.1 458.1L259.5 461.3L256.2 459.6L253.8 462.7L252.0 457.9ZM268.4 418.5L264.7 417.0L267.3 409.4L262.5 408.1L266.2 400.8L269.3 403.6L268.2 400.0L270.5 401.1L272.9 397.9L276.6 400.9L272.9 405.8L276.7 407.7L273.2 412.6L275.5 416.6Z","k":true},"長崎県":{"d":"M93.4 205.8L100.6 204.0L103.7 195.9L106.6 199.7L104.4 199.6L102.8 205.5L105.1 208.0L109.1 205.9L108.5 208.5L113.2 209.4L119.8 204.3L125.4 207.6L126.4 203.3L129.8 203.8L129.8 211.3L126.6 213.4L122.9 224.4L134.9 237.0L133.5 245.3L136.0 252.3L151.3 259.4L163.4 257.3L166.0 269.7L159.6 272.1L158.7 276.6L161.1 277.2L162.6 281.2L172.1 285.4L176.2 293.5L182.2 295.3L189.4 303.8L192.5 303.5L194.9 306.7L220.4 311.1L220.1 318.5L216.3 322.5L212.3 322.6L209.6 326.2L200.1 329.9L195.6 334.8L196.1 336.6L202.2 333.1L206.5 338.4L204.1 341.6L207.4 339.2L216.8 341.8L229.1 332.8L240.2 331.8L250.5 337.7L259.0 358.0L257.0 361.7L258.3 368.3L251.8 376.2L254.4 379.7L252.8 384.4L242.2 391.1L233.0 390.8L234.3 392.0L232.9 395.5L228.8 397.2L227.0 401.4L221.6 403.4L217.3 401.6L219.3 404.0L212.9 407.0L214.3 402.7L212.6 399.0L204.6 394.3L203.7 381.3L207.1 384.2L210.9 380.1L213.6 380.3L213.4 378.1L220.2 373.1L221.5 364.6L216.5 362.1L218.4 357.1L215.4 354.0L207.5 353.4L203.3 355.5L194.4 353.8L180.9 363.2L175.0 362.3L174.0 364.5L171.5 361.9L166.8 361.6L164.7 362.7L166.1 367.6L161.3 373.9L160.5 372.4L159.3 376.4L156.8 375.2L157.0 379.8L152.4 388.8L147.7 392.9L139.9 394.3L138.9 400.4L127.4 409.0L127.8 411.9L124.3 409.0L118.5 412.6L117.7 409.8L120.7 406.7L121.3 409.4L121.7 406.5L127.1 403.8L132.7 391.9L135.6 390.1L136.1 382.5L132.6 384.3L130.4 380.0L132.7 380.9L138.1 376.6L136.3 379.6L139.9 381.5L139.3 379.0L141.8 379.0L141.2 377.0L145.2 372.8L144.7 371.4L147.4 368.2L147.4 365.3L141.9 373.1L140.7 371.1L136.1 373.2L138.3 367.1L133.1 367.0L134.8 363.1L130.2 361.4L132.2 358.5L124.4 352.4L126.3 347.6L120.1 346.5L118.1 350.9L113.4 343.5L110.4 344.3L99.2 318.1L97.2 317.8L96.5 321.4L95.4 319.6L95.3 316.7L96.8 317.2L96.2 313.9L93.3 312.6L95.3 313.0L93.9 305.6L97.2 301.6L98.0 303.4L99.2 303.6L99.1 300.4L101.4 300.0L98.2 290.8L100.7 289.8L102.3 283.6L105.3 283.9L101.0 281.9L105.1 279.6L101.4 280.3L105.2 277.6L104.7 274.5L109.8 276.4L111.2 279.5L111.9 277.2L114.6 279.7L112.9 281.5L116.2 280.5L117.7 284.1L115.7 288.0L120.7 284.5L123.4 287.3L117.1 295.7L118.3 303.1L124.4 300.4L121.2 299.3L123.8 294.6L128.7 298.7L132.0 298.2L135.1 301.4L134.3 304.3L136.5 304.3L137.0 307.5L133.3 310.1L135.8 314.4L133.8 321.9L131.4 320.4L132.0 316.2L130.7 317.8L131.5 312.2L128.7 313.7L128.6 321.3L130.4 322.5L128.3 324.0L129.4 326.4L133.3 323.9L134.1 327.5L132.0 331.5L129.8 330.1L129.3 334.9L130.6 333.3L131.7 335.6L135.4 335.8L142.3 344.3L143.3 336.6L146.9 340.8L149.6 330.9L152.2 334.6L153.1 331.5L161.1 337.3L164.9 335.9L166.6 340.2L170.2 339.4L171.1 342.9L176.8 342.4L177.7 340.3L168.5 333.4L169.4 329.2L164.8 327.6L166.0 325.0L160.6 320.2L160.0 308.3L164.8 304.0L163.9 296.5L158.6 291.3L147.8 283.2L143.8 283.9L141.4 287.7L140.3 285.7L138.9 289.8L136.3 290.3L136.7 285.6L140.0 284.6L131.7 282.9L133.4 280.1L130.7 278.4L124.2 279.8L125.0 273.8L122.5 278.8L127.7 284.2L123.9 285.2L124.1 287.0L122.3 283.0L119.3 284.1L118.5 281.6L120.8 280.3L119.6 278.3L118.5 279.7L116.3 274.3L121.5 274.0L119.4 268.4L123.1 270.5L122.6 266.8L126.0 267.2L122.8 265.7L124.3 262.8L128.6 262.9L121.9 261.7L119.0 265.7L116.8 264.5L116.8 267.7L114.4 264.4L115.8 258.0L110.2 257.6L112.1 267.6L109.8 267.5L112.1 270.0L103.4 269.3L102.3 273.7L100.7 265.6L105.5 267.3L109.4 263.0L106.0 262.1L104.0 256.5L102.9 256.5L102.7 257.9L98.5 254.9L95.9 256.5L100.5 251.7L97.9 249.2L98.7 245.9L96.0 241.4L96.4 248.2L93.7 250.9L91.9 248.5L92.6 243.7L90.9 247.2L88.1 246.5L91.0 241.7L86.9 245.6L87.2 243.4L84.6 245.2L84.8 243.4L80.4 242.3L78.0 243.8L79.1 241.2L77.7 239.8L80.9 240.3L80.4 236.2L78.3 236.1L80.2 235.5L80.7 231.7L82.4 231.4L81.2 229.5L83.5 227.1L83.2 230.7L85.8 228.0L84.1 224.6L89.3 218.8L91.2 219.7L92.7 219.2L89.6 218.0L84.5 220.3L79.5 215.5L79.6 213.3L82.5 213.5L82.9 205.6L80.9 201.7L87.3 200.8L86.3 203.8L91.6 202.0ZM133.8 208.8L132.7 204.6L134.8 204.5L134.8 194.9L131.1 192.1L138.4 194.0L139.9 200.5L141.1 199.1L144.9 201.3L142.3 204.1L140.1 203.3L139.9 205.4L136.0 204.7ZM113.1 115.8L108.0 114.0L108.8 110.5L104.9 110.2L107.8 105.6L106.2 106.2L104.0 102.0L100.4 107.4L98.2 103.9L99.9 101.4L97.4 99.8L98.8 98.2L106.7 101.9L104.6 97.1L100.3 96.6L101.2 94.5L99.1 91.3L102.6 91.4L98.9 89.6L101.2 87.9L104.5 92.2L104.8 90.0L107.6 90.1L103.9 86.3L103.6 81.6L107.4 76.4L110.9 77.0L109.0 76.4L110.5 75.0L115.3 78.3L125.8 80.2L123.9 88.4L119.6 89.2L131.6 94.4L130.9 96.7L125.3 95.2L122.6 97.7L131.4 101.1L129.3 106.6L117.7 107.3ZM119.7 193.8L114.1 190.6L119.5 188.2L118.5 186.2L122.8 181.2L121.3 177.6L125.3 179.8L124.6 185.1L130.2 187.8L123.9 187.0L122.6 191.8L120.3 190.2ZM76.1 177.1L72.2 173.2L68.7 174.7L70.5 177.0L65.3 176.8L76.1 167.4L78.0 167.1L77.4 172.1L78.8 172.7L80.0 169.4L84.1 170.7L82.5 174.3ZM37.8 255.8L32.5 252.6L34.7 250.1L33.2 247.6L34.1 246.1L36.5 251.4L43.8 253.2L45.3 248.7L39.8 246.2L39.9 241.1L45.5 237.6L49.3 241.5L48.2 237.7L50.0 239.5L51.6 238.2L46.3 235.3L44.6 230.9L45.3 227.6L49.7 227.0L49.1 224.4L54.1 224.1L51.0 218.2L53.3 214.0L52.0 209.6L65.7 207.3L68.2 200.6L70.7 202.1L68.8 207.1L71.3 207.5L72.7 204.3L71.2 201.0L74.8 202.8L77.1 200.8L75.1 198.2L70.9 199.1L69.8 198.2L71.7 196.9L69.8 195.9L77.6 193.3L79.5 200.4L77.5 203.9L81.2 206.5L75.9 209.1L75.6 213.8L69.0 213.8L72.8 218.6L71.7 220.9L66.1 221.8L68.5 224.4L67.1 225.5L62.7 225.9L66.8 229.3L66.2 232.4L51.3 250.3ZM40.0 -72.5L37.4 -75.5L36.0 -74.1L36.4 -69.9L38.2 -72.0L39.3 -68.4L33.2 -61.8L40.8 -64.5L43.3 -68.3L41.9 -60.9L38.2 -62.5L40.1 -58.0L37.8 -57.3L42.5 -55.3L41.2 -52.4L36.2 -50.9L41.1 -51.3L40.9 -49.9L42.7 -48.3L41.6 -46.7L36.2 -49.2L38.8 -46.2L39.1 -42.2L35.7 -44.4L37.4 -42.0L33.4 -38.1L34.1 -41.4L31.7 -39.1L30.8 -41.9L29.5 -40.8L30.4 -42.5L29.2 -43.9L33.5 -44.2L31.4 -46.2L32.9 -48.7L31.3 -48.7L34.7 -49.1L32.3 -50.3L32.8 -52.9L30.8 -53.8L33.9 -58.6L29.3 -55.7L30.1 -60.2L28.2 -56.0L26.8 -57.3L27.4 -52.7L26.4 -54.0L23.7 -48.8L24.3 -51.1L22.5 -49.9L22.0 -52.4L24.0 -53.3L24.5 -54.9L23.2 -53.4L21.6 -57.5L24.8 -61.0L24.2 -62.3L20.5 -58.8L19.1 -61.9L18.1 -60.8L20.2 -58.2L19.4 -56.6L17.9 -57.0L17.3 -55.6L21.4 -53.3L19.3 -53.7L19.2 -49.4L17.5 -53.3L18.2 -50.7L15.7 -54.1L11.7 -52.2L5.9 -55.3L9.3 -57.2L10.9 -53.5L11.5 -56.5L16.6 -58.2L15.0 -61.4L15.7 -69.3L18.4 -69.3L15.6 -71.6L17.6 -72.4L16.2 -75.8L18.5 -76.6L20.4 -73.9L20.1 -77.0L22.3 -79.7L24.2 -78.3L24.8 -82.3L18.0 -77.8L16.1 -82.9L20.1 -87.6L23.5 -98.2L24.9 -95.2L26.2 -101.1L27.7 -98.7L31.6 -100.0L28.3 -99.9L27.7 -104.7L25.0 -104.1L23.1 -109.1L21.0 -106.2L18.9 -107.0L22.9 -117.5L59.9 -117.5L60.0 -106.0L56.4 -105.5L57.6 -102.9L53.7 -99.1L55.0 -97.6L43.3 -86.4L40.8 -80.5L37.0 -79.1L40.2 -75.5ZM51.5 207.5L43.3 206.1L48.7 192.5L48.5 187.3L51.2 184.7ZM2.6 16.6L2.6 9.6L0.6 12.0L-4.0 8.3L-7.4 12.2L0.8 -47.2L5.9 -45.0L4.8 -37.5L12.2 -42.1L11.2 -38.8L13.0 -39.2L13.2 -36.7L14.6 -40.5L17.4 -40.7L17.9 -35.2L19.7 -33.1L19.4 -40.3L16.2 -41.7L14.3 -44.4L14.5 -46.4L19.0 -42.7L20.6 -44.3L21.2 -39.3L23.9 -41.2L22.0 -38.3L21.6 -34.6L23.0 -33.2L23.8 -36.2L24.1 -34.8L25.7 -33.1L25.6 -38.4L29.2 -38.5L29.3 -36.5L32.4 -38.4L32.0 -35.5L33.4 -33.3L28.3 -32.9L27.5 -29.3L25.5 -29.3L27.0 -28.4L25.8 -21.3L27.5 -19.8L23.1 -17.2L21.6 -19.0L21.6 -11.5L19.2 -13.0L18.3 -9.8L21.1 -9.6L19.3 -6.7L21.0 -6.2L20.8 -2.8L18.0 -3.7L18.5 1.2L16.2 1.1L17.8 5.1L11.7 6.2L13.2 9.2L8.4 12.5L7.2 9.4L6.4 14.2ZM-31.6 347.5L-34.8 345.9L-32.9 345.2L-34.3 344.7L-33.1 342.3L-35.0 336.7L-34.1 336.7L-33.9 334.5L-35.3 332.9L-35.2 331.3L-32.7 332.2L-34.6 330.2L-31.7 331.8L-31.1 329.3L-34.5 328.2L-35.7 324.2L-32.4 326.4L-31.5 324.7L-30.5 327.6L-29.3 325.1L-32.3 323.9L-32.9 320.8L-38.3 321.3L-37.1 317.7L-35.4 318.4L-36.6 313.7L-39.2 317.9L-41.3 313.5L-43.5 315.8L-45.7 314.3L-43.4 314.4L-45.0 309.2L-41.5 306.3L-37.6 310.5L-37.1 307.6L-33.8 306.4L-33.6 311.5L-32.5 305.9L-29.6 305.1L-34.2 304.0L-34.6 292.6L-33.2 289.5L-29.7 288.8L-29.0 294.9L-24.8 293.5L-27.7 285.6L-25.5 280.7L-20.7 277.5L-20.2 273.7L-22.6 272.7L-21.4 270.2L-23.4 268.6L-18.9 257.4L-21.6 267.7L-17.7 272.1L-19.1 283.8L-23.9 289.9L-23.1 299.5L-26.0 303.7L-19.8 304.9L-15.4 302.6L-14.6 299.6L-9.9 300.1L-7.9 297.9L-3.9 299.6L-5.7 302.6L-4.0 306.9L-11.5 311.8L-13.5 316.6L-15.4 314.6L-18.3 316.1L-21.8 310.2L-20.5 319.7L-25.6 319.4L-23.3 321.3L-23.3 325.4L-26.2 327.2L-23.9 328.7L-26.1 331.1L-23.4 331.1L-22.4 336.7L-29.4 335.8L-31.6 339.6L-29.1 345.0ZM-18.5 235.9L-22.8 235.4L-25.8 231.1L-28.0 232.5L-28.7 229.6L-24.0 225.1L-17.5 224.8L-16.9 221.5L-14.4 221.3L-13.3 227.3L-9.9 229.1ZM-38.9 339.9L-41.4 338.6L-39.3 338.1L-41.6 337.5L-39.4 336.3L-41.2 334.6L-42.5 336.7L-44.9 334.2L-49.1 336.9L-48.4 333.7L-51.5 333.7L-49.7 332.1L-52.7 325.4L-48.0 327.6L-47.2 331.5L-45.9 327.9L-43.5 332.3L-43.9 325.7L-46.6 326.8L-48.6 324.5L-47.0 324.4L-48.8 321.1L-46.3 319.7L-47.8 318.2L-44.0 321.1L-41.2 319.8L-37.0 327.4L-39.3 329.1L-37.2 329.7L-39.6 333.3L-38.0 333.9ZM-57.5 351.7L-58.4 345.2L-59.1 347.8L-62.9 347.0L-59.8 345.3L-62.0 341.1L-63.4 342.0L-67.9 335.7L-68.2 338.7L-72.2 336.3L-68.6 335.1L-68.8 332.2L-62.9 334.0L-59.2 343.1L-58.2 339.3L-60.6 333.3L-57.5 339.6L-55.6 333.5L-57.2 330.4L-53.9 333.5L-53.0 343.9L-57.2 345.7L-54.8 347.9ZM-74.7 361.2L-80.4 357.0L-79.5 344.4L-81.0 344.8L-80.0 342.4L-77.7 344.6L-74.6 343.7L-72.6 350.5L-74.6 351.3L-71.6 352.9L-71.0 347.9L-73.2 346.9L-74.2 340.9L-66.2 346.7L-63.9 353.1L-70.0 361.4ZM-95.1 411.1L-98.5 410.2L-101.7 403.1L-117.4 402.4L-120.6 406.9L-132.0 401.3L-129.8 392.4L-127.3 395.5L-129.7 397.6L-128.9 399.9L-128.1 396.7L-126.4 397.4L-126.7 399.8L-121.9 401.7L-122.2 403.7L-120.1 401.4L-121.0 399.6L-117.5 397.0L-122.9 399.6L-124.2 395.8L-120.3 393.7L-122.6 390.5L-117.3 392.5L-121.1 389.7L-116.4 391.1L-118.3 387.1L-115.4 385.8L-121.3 383.6L-121.7 379.2L-118.4 378.3L-122.1 373.0L-120.8 366.5L-123.1 362.6L-118.1 356.5L-110.9 361.1L-112.0 368.3L-102.3 363.6L-104.7 366.2L-101.2 365.2L-102.6 368.5L-101.7 368.4L-97.6 360.5L-94.1 369.5L-93.1 369.4L-94.0 365.2L-88.8 363.8L-89.7 361.5L-95.8 362.8L-93.5 358.1L-89.5 358.1L-90.3 355.3L-86.4 352.9L-86.9 359.2L-82.5 362.6L-87.2 364.8L-85.4 366.0L-80.8 362.6L-82.4 367.9L-81.2 365.0L-76.0 366.8L-79.0 368.0L-79.6 375.0L-77.4 381.3L-66.9 390.8L-67.8 393.7L-83.5 395.1L-86.2 390.2L-95.1 393.3L-96.6 399.3L-90.2 402.2L-89.7 406.4Z","k":true},"福岡県":{"d":"M320.4 62.8L325.9 55.7L329.6 55.2L338.2 58.4L340.2 56.9L340.4 59.2L341.6 53.4L345.2 52.9L343.2 56.4L345.2 57.7L341.2 59.3L346.1 58.2L346.9 56.3L353.4 57.3L355.9 59.3L353.2 61.9L355.5 61.5L355.2 64.4L341.6 71.0L339.5 68.3L338.9 71.8L345.7 71.8L352.4 67.5L351.7 72.1L356.8 64.2L357.1 60.1L364.4 57.7L362.9 61.4L367.1 60.5L362.4 63.8L367.8 61.2L370.3 63.9L366.6 65.1L365.9 66.4L371.1 64.7L372.3 66.3L370.3 66.3L368.9 67.8L372.0 68.5L380.5 63.4L383.9 55.4L387.9 53.2L387.7 49.1L393.7 49.8L396.0 47.1L400.2 48.8L400.6 54.1L396.2 58.7L399.2 60.1L397.2 63.9L393.2 65.2L393.4 67.2L396.9 67.5L395.7 72.2L393.9 69.0L391.9 73.8L395.5 73.9L394.4 78.1L393.0 77.0L390.7 82.3L387.1 81.2L386.5 83.5L388.5 88.9L395.9 87.3L396.9 89.7L395.2 88.7L395.8 91.2L393.1 92.3L392.0 95.4L395.3 92.3L396.6 95.7L394.1 98.3L398.3 97.2L399.7 99.7L395.9 102.5L396.7 104.5L397.6 106.0L399.3 104.2L399.2 109.1L404.6 119.8L408.2 120.1L406.9 121.1L416.5 137.4L420.7 138.9L421.1 135.6L424.8 137.5L423.8 135.4L424.2 135.4L436.6 139.3L433.8 147.1L437.6 153.5L437.2 157.6L432.5 162.2L434.8 167.6L422.8 169.1L402.5 164.8L390.2 168.2L379.6 175.4L379.6 180.8L372.8 183.7L370.8 201.0L366.0 201.7L365.4 205.5L359.6 210.5L364.4 214.8L366.4 223.7L363.4 227.5L366.7 230.3L358.4 232.9L357.6 238.2L364.7 240.2L359.9 245.0L371.0 251.4L368.2 256.0L369.3 260.3L363.5 271.6L356.3 272.4L355.7 270.4L345.6 267.7L336.7 259.8L327.9 260.5L325.4 255.5L322.7 259.2L320.9 271.4L303.5 270.0L299.4 273.0L300.3 277.4L295.0 278.7L292.8 283.4L285.3 286.5L289.3 297.0L287.2 299.3L263.1 300.0L268.7 297.0L265.5 296.0L270.1 290.9L268.1 290.9L269.3 286.4L265.9 277.2L261.2 275.3L263.1 272.0L257.8 268.6L258.2 263.8L254.1 263.5L253.5 253.1L250.5 247.1L258.9 242.6L257.7 236.7L260.5 237.4L262.0 232.3L264.2 235.2L267.2 234.1L270.8 223.8L272.7 231.0L274.8 231.0L275.6 226.3L278.7 224.8L276.2 221.4L283.0 218.6L281.4 213.8L285.4 215.1L288.2 210.4L293.7 210.7L294.0 185.8L288.6 182.9L285.2 184.1L273.7 191.2L272.2 195.6L266.2 197.1L267.2 193.1L263.0 188.6L254.2 187.0L236.9 175.3L230.3 177.3L219.6 174.6L214.5 178.5L209.0 175.5L185.9 178.1L184.5 177.5L185.8 170.6L195.2 168.4L197.9 165.5L202.8 167.4L205.2 164.0L203.2 163.1L209.5 160.0L212.0 153.8L207.1 156.9L203.7 154.8L201.5 157.4L205.3 151.9L202.1 150.2L197.5 152.9L195.5 147.8L199.8 147.1L199.4 144.5L202.8 146.2L208.1 144.8L211.1 141.5L210.3 136.2L219.8 132.9L221.9 126.0L227.7 130.6L225.3 134.4L226.8 139.2L235.9 140.5L234.2 145.6L236.0 148.1L242.2 148.0L244.5 144.0L253.4 144.9L258.0 142.2L260.7 145.1L262.3 144.3L260.4 143.6L261.6 141.0L263.7 143.4L262.9 140.9L265.6 140.7L264.1 138.7L267.0 138.8L264.5 137.4L265.4 132.5L267.1 133.6L266.3 132.2L268.6 131.4L264.9 130.0L271.5 127.2L269.4 124.0L270.3 120.8L257.1 126.5L254.3 132.2L241.0 127.1L239.6 121.0L242.7 120.7L246.8 127.8L263.0 121.4L268.4 112.6L274.2 110.9L278.6 103.6L278.8 95.7L276.7 93.7L274.9 95.3L273.5 87.5L277.8 88.6L279.9 86.6L280.8 76.3L285.3 77.7L289.6 75.7L291.7 73.0L291.2 68.0L300.0 67.7L301.1 70.5L305.0 71.0L315.7 69.1L322.6 66.0Z","k":true},"大分県":{"d":"M510.8 121.6L519.1 120.9L520.3 124.1L522.4 124.0L522.0 121.2L524.6 119.4L533.9 125.3L535.7 122.1L538.9 124.7L538.1 126.9L542.2 125.7L546.0 133.2L548.1 132.9L550.1 140.2L556.5 147.1L558.8 153.7L559.7 158.5L556.3 170.8L557.2 172.7L558.2 170.9L558.4 178.8L557.5 177.4L555.5 179.5L550.5 193.9L541.1 193.2L543.9 191.3L540.4 189.7L534.1 190.6L535.5 191.6L533.6 193.1L538.7 199.8L537.6 202.1L527.2 203.4L526.3 209.5L517.2 208.9L514.3 204.2L505.7 206.1L504.9 214.1L508.4 230.0L525.4 236.1L534.8 229.2L534.0 231.0L541.0 228.8L543.7 232.3L542.5 228.5L544.6 227.7L546.4 230.6L545.6 227.3L548.0 227.3L547.8 230.2L550.9 228.5L553.2 230.1L552.6 232.4L553.9 230.7L557.5 233.4L556.5 234.8L559.6 234.2L560.3 236.6L562.7 237.5L561.9 234.3L565.9 236.3L567.2 234.1L565.5 237.2L584.2 233.5L587.8 235.2L586.6 232.7L594.3 230.2L591.6 236.4L587.7 238.5L588.7 241.9L585.2 246.7L587.0 247.4L579.4 252.6L576.5 259.6L577.9 258.6L578.1 261.0L571.5 267.0L578.5 267.4L581.8 270.2L587.1 266.0L590.3 268.3L593.9 265.1L597.2 267.6L592.8 272.2L588.7 272.5L587.1 276.5L583.5 277.0L586.5 278.4L585.8 280.5L596.2 278.7L596.6 282.8L600.1 282.7L599.0 281.2L601.5 277.6L600.2 276.3L602.9 275.0L603.2 281.8L608.3 281.1L610.0 284.0L613.3 282.4L613.1 276.5L616.3 275.0L614.8 279.0L619.3 285.0L610.9 288.0L600.4 286.5L598.8 293.2L594.2 297.5L595.7 300.1L594.5 302.3L593.6 298.6L591.6 302.3L593.1 305.4L599.6 307.4L599.1 309.5L602.1 312.6L604.4 310.8L606.8 314.3L607.0 310.6L608.7 312.5L610.3 309.7L609.9 314.5L611.8 316.0L616.6 310.9L615.1 316.1L616.6 317.8L623.3 316.0L623.1 312.2L631.8 313.9L634.6 317.7L627.9 315.9L625.8 319.3L622.0 316.9L617.8 320.0L617.7 324.7L614.5 320.6L610.9 320.3L613.0 329.3L614.8 326.5L619.3 328.8L612.4 336.0L609.9 335.0L610.5 337.4L607.2 340.2L604.9 337.9L606.3 341.5L603.3 343.1L606.5 342.8L607.8 347.5L607.9 342.3L611.6 345.9L612.9 343.9L610.3 340.8L612.5 340.4L617.6 342.8L617.7 344.9L609.7 351.4L609.6 354.5L606.0 350.4L601.9 356.2L598.3 352.3L598.3 356.1L595.5 354.0L594.5 356.2L592.8 355.4L593.8 351.8L591.7 351.1L590.5 354.8L593.0 361.5L588.3 354.8L586.9 359.1L589.3 361.5L587.7 364.8L590.4 365.4L590.7 366.5L587.8 367.9L582.4 369.0L581.6 366.3L584.7 346.8L579.5 347.3L577.2 344.6L570.5 346.6L569.0 343.6L564.8 342.3L558.1 343.8L556.3 352.5L551.7 359.8L543.0 361.1L526.2 358.8L520.6 364.3L508.9 360.4L507.8 356.5L509.7 352.3L500.4 342.7L492.3 344.9L488.5 349.3L475.0 351.3L470.7 343.7L455.9 333.6L456.0 331.1L453.9 331.7L449.9 311.0L453.8 306.4L450.3 304.8L450.3 301.4L446.0 297.3L443.2 285.8L434.2 278.4L431.1 263.4L417.8 251.1L404.4 249.4L398.9 253.9L394.2 252.3L391.1 263.5L401.1 277.3L398.3 281.4L399.7 283.7L398.3 289.0L393.4 294.0L389.2 294.0L384.8 286.9L378.3 286.4L373.5 283.3L371.0 277.6L361.9 276.1L360.6 273.8L365.3 269.3L371.0 251.4L359.9 245.0L364.7 240.2L357.6 238.2L358.4 232.9L366.7 230.3L363.4 227.5L366.4 223.7L364.4 214.8L359.6 210.5L365.4 205.5L366.0 201.7L370.8 201.0L372.8 183.7L379.6 180.8L379.6 175.4L390.2 168.2L402.5 164.8L422.8 169.1L434.8 167.6L432.5 162.2L437.2 157.6L437.6 153.5L433.8 147.1L436.6 139.3L439.7 139.0L441.8 139.5L442.9 142.2L446.6 143.1L449.8 140.7L454.5 146.8L459.4 149.2L490.6 150.4L489.1 145.7L497.5 138.6L499.1 140.4L501.5 132.7L506.9 128.8L505.6 125.3L512.4 124.4Z","k":true},"広島県":{"d":"M812.8 -46.0L807.0 -42.2L808.1 -39.8L802.3 -37.1L799.5 -43.3L791.3 -42.0L789.4 -33.5L781.8 -34.5L781.6 -28.8L785.9 -26.9L783.2 -23.7L770.5 -22.8L766.5 -15.9L761.3 -17.8L760.9 -14.8L755.7 -13.5L751.5 -16.4L751.5 -19.3L747.1 -21.1L740.9 -12.6L734.3 -11.4L735.6 -15.3L732.9 -18.6L737.5 -20.5L738.5 -24.0L734.6 -25.5L732.8 -23.8L731.2 -25.0L732.2 -27.6L729.1 -27.9L730.0 -34.2L724.8 -42.7L726.8 -48.7L724.0 -48.7L725.3 -51.9L727.6 -49.4L729.5 -50.8L727.8 -52.8L732.3 -53.7L730.8 -55.6L716.5 -52.7L716.8 -55.8L714.8 -51.7L703.7 -56.1L698.7 -55.7L698.8 -52.8L698.2 -55.1L695.8 -52.1L695.2 -55.1L689.3 -51.3L692.3 -50.0L687.7 -50.7L685.1 -44.1L675.6 -33.2L667.1 -28.0L664.4 -21.8L669.9 -15.8L659.1 -14.2L660.9 -20.5L653.5 -19.7L653.2 -21.9L647.8 -22.6L647.9 -28.2L645.4 -31.5L646.7 -35.2L643.4 -36.9L643.9 -47.7L639.6 -46.4L636.9 -52.2L631.2 -53.8L632.9 -62.3L631.0 -69.2L633.6 -76.3L628.8 -89.5L623.9 -91.9L627.6 -99.1L634.4 -101.3L640.4 -107.5L644.6 -116.9L642.8 -117.5L814.0 -117.5ZM808.9 -14.8L803.0 -16.3L800.2 -24.0L810.0 -25.6L811.7 -29.1L814.0 -25.4L814.0 -16.4ZM802.3 -2.8L791.8 -2.1L792.6 -5.7L796.6 -9.4L802.7 -12.0L806.7 -7.8ZM777.7 -2.4L778.5 -6.0L774.6 -5.2L772.9 -8.0L766.8 -8.5L766.9 -12.1L771.8 -14.2L782.9 -11.0L783.0 -5.0ZM738.3 18.1L735.7 13.7L732.8 12.2L728.6 15.4L726.4 12.2L725.6 15.3L717.2 17.7L714.5 14.7L716.1 9.1L726.7 4.4L725.0 -5.2L731.7 -13.0L734.0 -13.0L733.6 -9.8L738.3 -7.7L738.5 -5.4L736.6 -7.0L730.6 -1.3L732.8 0.8L736.5 -0.3L736.5 2.2L738.5 -0.2L734.2 7.5L734.7 11.2L742.5 5.8L744.1 9.6L746.1 9.2L744.7 11.3L741.4 9.0ZM711.7 3.4L714.5 -4.0L713.8 -7.3L716.5 -6.7L712.4 -11.8L710.1 -6.0L708.5 -12.1L700.7 -19.6L701.3 -23.3L697.8 -28.4L708.8 -27.8L712.8 -19.4L716.5 -20.9L720.0 -15.2L721.3 -21.2L719.0 -25.2L716.2 -27.8L713.2 -24.9L711.0 -26.9L713.9 -30.3L711.5 -35.3L720.1 -34.9L721.1 -38.2L725.4 -31.0L723.7 -14.1L720.3 -11.9L719.7 -7.9L723.1 -2.8L723.6 2.1L710.2 5.6ZM676.2 -21.2L673.9 -27.8L679.4 -35.6L686.0 -38.0L688.9 -42.0L690.8 -40.0L692.3 -37.6L690.7 -32.2L678.6 -22.4Z","k":false},"山口県":{"d":"M661.2 75.6L660.3 70.4L654.8 66.8L654.0 59.4L657.2 56.2L656.8 51.0L660.6 52.5L663.0 48.3L666.2 49.7L667.1 47.7L674.4 52.6L678.5 50.7L682.2 60.1L684.4 61.4L686.1 59.6L685.5 63.5L688.4 64.8L694.5 62.7L693.6 60.7L697.4 57.9L704.5 57.6L704.3 54.6L707.3 51.7L712.1 51.8L713.4 54.2L719.4 52.1L705.4 62.7L703.1 60.7L697.8 62.3L695.5 66.3L697.8 75.1L692.1 73.2L687.9 76.3L690.0 69.6L681.1 66.1L680.0 67.8L678.7 64.8L675.0 67.8L674.8 71.3L677.2 72.8L666.1 71.6ZM672.5 99.3L667.5 95.6L663.5 96.3L659.7 90.6L654.1 92.6L654.0 90.1L664.6 87.4L672.4 96.0L676.1 96.1ZM553.8 -116.8L555.6 -111.0L550.5 -108.4L551.1 -99.6L542.8 -92.4L545.9 -89.3L546.1 -85.7L549.8 -84.6L549.5 -74.4L558.3 -72.8L562.2 -75.7L570.5 -74.7L568.3 -65.1L564.0 -60.4L567.0 -53.1L566.3 -48.9L571.6 -43.5L576.2 -39.8L579.3 -42.1L587.4 -40.7L590.7 -42.3L591.2 -46.2L593.8 -44.1L598.2 -49.0L606.7 -40.8L610.4 -50.1L618.8 -57.9L613.7 -69.0L615.3 -72.5L619.0 -74.8L621.4 -81.5L630.5 -83.1L633.6 -76.3L631.0 -69.2L632.9 -62.3L631.2 -53.8L636.9 -52.2L639.6 -46.4L643.9 -47.7L643.4 -36.9L646.7 -35.2L645.4 -31.5L647.9 -28.2L647.8 -22.6L653.2 -21.9L653.5 -19.7L660.9 -20.5L659.1 -14.2L669.9 -15.8L667.1 -12.0L666.8 -9.7L668.5 -9.8L666.6 -9.3L670.7 -5.2L670.1 0.5L667.2 6.0L664.8 5.0L660.0 7.7L661.8 22.9L664.4 26.4L662.8 38.3L656.5 49.3L641.8 51.9L644.6 69.3L650.7 76.7L647.7 82.6L641.7 83.1L640.7 75.7L642.2 71.7L632.9 67.0L631.8 63.9L625.7 62.9L628.2 61.8L628.7 59.0L621.4 64.8L611.9 57.6L609.4 60.9L607.7 59.9L607.8 53.8L601.8 52.9L600.5 49.1L599.2 51.3L597.7 47.6L585.8 42.2L585.9 37.4L579.0 36.3L576.1 40.7L570.6 42.5L576.5 45.3L574.2 47.6L571.0 45.2L563.5 45.6L562.9 43.6L568.6 42.9L568.0 40.7L577.9 31.5L572.8 28.0L568.1 31.3L571.9 26.3L570.3 25.9L571.3 23.5L559.3 26.4L558.4 24.9L562.6 22.1L561.6 20.7L552.0 23.4L549.4 26.8L545.4 24.9L544.9 27.9L538.0 29.3L535.7 26.9L530.1 33.6L528.4 32.1L528.7 29.5L526.9 27.9L519.3 37.2L516.7 38.8L514.5 37.2L514.6 39.8L510.9 37.1L508.0 38.2L508.8 34.4L500.4 29.3L498.5 32.6L501.4 36.1L497.5 38.2L494.9 36.7L497.2 42.3L494.9 40.4L492.0 43.7L489.1 42.0L490.9 37.5L488.0 35.1L483.0 43.2L482.5 39.8L487.6 33.2L482.9 32.6L484.7 28.1L480.5 26.3L480.8 30.7L477.2 31.8L480.0 33.2L479.0 37.1L472.4 43.9L473.8 48.2L463.3 52.4L454.5 59.3L450.7 58.1L451.4 55.6L447.0 58.2L450.3 54.2L448.4 51.9L444.8 56.5L442.0 53.7L435.1 57.0L430.5 51.4L433.1 48.7L431.7 46.9L434.2 45.8L431.5 46.1L433.2 40.2L430.5 42.0L428.2 40.6L428.9 38.3L425.2 38.3L425.6 41.4L416.2 29.4L406.3 28.1L404.1 24.3L398.6 32.0L400.5 33.9L398.8 36.1L396.5 34.6L397.1 38.3L394.1 42.7L379.7 53.1L379.0 61.5L374.9 61.7L376.1 58.6L373.6 59.6L372.4 55.0L368.1 53.1L368.9 51.0L372.5 53.9L376.4 51.1L376.8 54.5L378.2 51.6L376.1 50.8L375.1 51.2L377.5 44.5L375.7 41.1L377.1 33.2L374.7 32.6L376.4 23.7L373.6 21.1L371.2 21.9L365.6 12.0L366.4 3.8L374.3 2.6L373.2 -1.1L379.6 -5.2L381.0 -9.8L380.5 -15.8L377.5 -17.3L378.6 -23.3L366.6 -35.8L373.3 -43.7L371.6 -50.5L374.0 -55.4L380.6 -50.1L381.5 -52.7L388.6 -54.3L396.0 -58.4L403.7 -58.0L398.8 -66.5L391.5 -65.2L386.8 -67.1L385.1 -66.5L386.0 -62.4L380.9 -63.4L386.7 -68.3L389.7 -76.2L400.2 -68.2L406.3 -68.2L412.0 -71.5L420.4 -67.7L424.8 -69.9L426.1 -62.9L430.0 -58.1L437.2 -60.2L439.4 -64.5L443.3 -57.6L445.3 -63.4L450.4 -60.4L455.6 -62.6L463.1 -60.8L467.0 -63.1L470.1 -70.0L474.7 -68.1L487.3 -72.1L486.3 -74.5L488.8 -76.0L483.3 -77.7L483.2 -81.0L487.3 -78.0L493.7 -85.0L492.8 -86.8L497.5 -87.7L498.5 -91.7L494.9 -93.1L496.2 -98.1L498.5 -101.4L506.7 -100.2L517.9 -112.4L518.2 -117.5ZM626.0 94.7L622.0 93.1L627.6 91.8L629.1 86.4L633.0 84.3L631.5 76.2L641.8 83.4L634.9 85.1L631.9 90.5ZM579.8 56.3L573.3 55.1L573.5 51.7L576.3 50.0L576.4 53.6L579.2 50.7L582.5 51.6L582.6 47.7L581.2 47.9L584.5 41.8L588.9 46.9L584.7 48.6L585.4 52.0ZM443.1 -65.5L434.0 -67.2L433.6 -73.4L444.0 -72.1L451.4 -75.2L453.3 -72.5L453.3 -69.8L450.3 -71.9L444.9 -69.6L445.8 -72.6L441.6 -68.4Z","k":false},"愛媛県":{"d":"M741.9 130.5L759.3 118.3L764.9 105.9L769.7 102.7L768.4 95.4L769.7 95.5L769.9 94.7L767.6 94.4L766.2 89.2L768.9 88.8L767.1 82.8L772.1 77.2L771.3 73.9L774.0 74.4L769.6 71.0L772.0 63.4L776.6 65.3L781.6 62.8L786.2 42.2L784.3 39.6L791.8 36.5L806.2 23.6L814.0 21.5L814.0 177.4L802.4 175.1L793.4 180.0L797.5 183.7L797.4 189.6L799.4 190.6L799.9 195.9L803.7 196.3L805.3 204.2L812.9 209.1L814.0 216.5L804.0 223.9L790.5 228.5L785.9 237.1L786.5 246.3L779.0 247.8L776.1 255.8L769.0 264.0L767.1 265.0L755.4 253.6L755.7 251.5L752.2 252.9L751.1 256.0L754.8 261.0L754.4 265.6L762.5 274.6L763.1 281.4L760.5 285.3L765.1 291.5L768.0 307.0L765.8 309.4L766.4 313.3L759.4 316.1L760.0 319.8L747.5 323.0L744.8 317.2L748.3 314.0L743.0 316.3L742.0 314.2L736.6 314.4L740.9 318.6L729.1 313.2L727.0 315.5L731.8 317.7L725.3 321.7L731.8 322.4L724.1 326.8L719.9 324.5L721.0 320.8L717.2 316.3L723.8 315.9L726.5 311.7L719.4 308.0L725.3 303.4L727.0 305.5L724.7 309.6L737.7 310.5L734.1 307.1L728.6 306.2L724.8 295.5L722.7 297.5L721.9 287.3L719.4 289.8L719.5 287.4L715.0 287.5L715.3 291.0L712.5 287.0L710.6 288.3L710.3 286.4L705.9 285.6L706.5 290.0L704.7 291.1L706.4 293.0L704.2 292.9L702.9 296.7L699.1 294.2L702.8 293.0L704.6 288.7L703.3 285.5L707.1 281.3L706.7 283.7L709.4 282.6L711.0 286.3L714.1 283.1L714.5 285.6L721.2 283.3L722.2 285.5L723.4 283.2L721.1 278.2L719.9 281.8L717.4 280.4L719.4 279.0L717.6 275.9L721.6 274.5L719.4 274.3L718.6 269.5L714.1 267.8L719.0 267.1L719.3 270.2L722.3 267.7L725.5 268.7L726.3 266.1L721.0 263.3L720.3 265.0L715.5 263.0L715.4 265.7L713.0 264.2L713.5 261.7L709.3 259.5L711.0 260.1L710.8 255.9L718.1 255.5L708.7 245.7L705.2 246.6L708.4 244.3L714.1 247.8L716.7 245.1L717.2 252.6L719.4 254.2L721.8 251.7L720.8 255.8L722.6 257.2L725.0 255.4L724.3 252.2L726.6 253.1L726.1 255.8L729.2 255.6L727.7 249.5L726.1 250.3L723.6 249.0L726.9 249.0L725.8 247.0L728.5 244.5L735.5 244.5L735.0 241.0L737.6 242.9L739.1 242.2L737.2 241.5L738.8 241.3L737.1 241.0L737.6 238.4L734.6 238.8L730.4 235.4L734.6 233.0L735.3 229.5L728.0 232.5L721.8 228.5L720.7 230.1L722.3 230.8L719.0 233.5L722.1 224.7L727.4 220.5L731.7 220.4L731.0 218.0L725.5 218.8L724.3 215.2L723.8 217.7L718.7 216.9L715.4 219.6L710.9 216.7L707.8 221.0L702.3 216.8L697.6 217.1L698.6 212.3L701.9 211.7L702.1 209.5L706.3 210.5L705.8 208.1L708.2 207.1L705.3 206.3L708.1 200.3L700.3 205.7L701.4 203.1L699.2 199.8L703.0 196.1L702.3 192.2L699.5 191.6L703.3 188.0L705.1 189.6L707.3 184.3L700.1 184.8L705.5 183.6L708.2 179.5L701.0 180.2L702.0 177.8L703.9 178.7L701.9 175.8L698.2 180.0L693.7 172.8L691.1 173.7L692.8 176.8L687.1 176.8L685.6 182.3L681.8 176.3L677.6 183.5L656.3 192.5L649.8 198.3L649.5 202.6L638.5 205.7L642.3 199.3L637.0 199.1L626.3 204.8L627.1 206.8L624.6 208.4L621.5 210.2L619.3 210.7L618.6 210.3L642.5 190.6L645.2 195.0L646.2 190.4L649.9 193.9L652.2 192.9L652.8 190.6L648.4 187.1L650.3 185.4L654.5 188.6L654.2 183.5L659.3 184.4L659.6 181.2L665.1 184.1L665.5 180.6L669.0 178.7L673.1 182.7L674.3 178.4L672.7 176.6L676.9 176.7L707.8 158.1L721.0 139.3ZM748.0 54.1L743.2 47.2L750.0 40.6L752.8 41.1L757.8 34.4L759.3 35.4L756.8 38.3L757.6 44.6L754.5 45.8L757.0 50.5L751.3 50.4Z","k":false},"島根県":{"d":"M553.9 -117.5L644.6 -116.9L640.4 -107.5L634.4 -101.3L627.6 -99.1L623.9 -91.9L628.8 -89.5L630.9 -82.9L621.4 -81.5L619.0 -74.8L615.3 -72.5L613.7 -69.0L618.8 -57.9L610.4 -50.1L606.7 -40.8L598.2 -49.0L593.8 -44.1L591.2 -46.2L590.7 -42.3L587.4 -40.7L579.3 -42.1L576.2 -39.8L571.6 -43.5L566.3 -48.9L567.0 -53.1L564.0 -60.4L568.3 -65.1L570.5 -74.7L562.2 -75.7L558.3 -72.8L549.5 -74.4L549.8 -84.6L546.1 -85.7L545.9 -89.3L542.8 -92.4L551.1 -99.6L550.5 -108.4L555.6 -111.0Z","k":false},"鹿児島県":{"d":"M308.9 512.4L312.8 520.5L319.2 521.7L319.9 525.8L334.3 534.9L330.8 540.7L330.5 546.0L337.7 548.6L347.0 557.5L351.9 574.4L366.5 578.6L373.4 590.7L376.9 591.0L372.6 593.4L371.4 599.9L368.4 602.1L370.4 612.0L377.3 612.2L380.8 617.2L393.1 618.8L393.7 621.6L391.0 625.6L399.1 626.8L398.8 636.4L402.0 640.4L401.5 648.3L407.7 656.7L413.2 650.0L424.1 658.7L432.1 655.4L437.3 659.4L436.7 663.1L440.8 671.2L437.4 676.7L439.7 687.9L433.2 691.7L431.1 701.7L427.7 700.1L426.5 701.8L420.0 697.9L416.7 703.0L414.9 701.6L408.3 706.9L400.1 720.0L399.8 729.1L419.6 735.8L418.8 740.8L412.1 746.1L413.2 751.1L422.8 747.3L424.8 748.7L423.9 750.3L410.5 762.6L399.6 762.7L396.5 772.8L392.5 775.2L394.8 777.9L390.1 778.6L391.2 782.3L387.2 786.3L367.8 797.4L354.8 799.0L343.2 807.8L340.3 806.4L333.7 810.4L333.5 815.2L326.2 816.0L325.9 821.3L323.1 819.9L321.3 823.7L320.2 820.8L325.1 808.4L324.1 805.1L319.6 804.0L332.9 792.3L336.8 791.5L340.3 785.7L344.4 775.3L341.6 767.3L349.6 756.1L349.7 742.7L352.4 734.3L342.5 712.2L336.0 704.2L329.5 701.3L327.9 694.7L331.3 681.7L329.4 677.2L325.5 680.1L324.6 677.9L315.9 679.7L305.9 669.1L313.9 660.1L325.0 657.9L326.5 660.0L328.9 659.1L333.5 664.8L331.8 670.2L334.2 675.6L331.3 676.8L344.1 675.4L349.0 669.1L352.0 657.3L356.8 650.9L350.7 639.0L338.1 637.7L336.3 633.0L335.1 634.8L333.6 632.2L327.1 630.3L314.0 636.0L310.0 644.0L312.0 650.8L299.4 666.7L301.4 669.9L298.7 679.6L296.3 678.9L294.3 685.9L292.0 685.6L293.9 686.6L293.1 689.9L289.9 690.8L293.2 691.4L292.7 695.8L289.0 693.3L288.7 697.5L293.0 699.5L292.9 701.5L288.6 701.2L291.4 714.2L294.4 720.2L296.6 718.7L298.6 721.5L296.3 723.1L295.0 721.5L301.5 740.2L312.8 750.2L322.7 752.5L318.7 759.1L320.1 765.3L314.6 767.0L314.0 769.1L315.8 767.4L317.9 769.4L316.6 772.2L306.6 775.6L305.2 777.8L307.0 779.8L305.0 781.5L297.9 775.7L290.3 779.1L287.3 775.8L289.1 770.7L287.7 766.5L277.7 756.9L253.7 756.9L245.3 755.1L243.6 752.6L240.6 754.4L241.1 752.4L240.0 752.0L236.9 757.8L228.1 754.6L223.1 757.1L224.0 752.5L226.2 752.3L223.0 750.8L226.3 748.9L222.8 746.5L220.2 748.5L219.8 744.7L224.3 744.2L225.1 741.1L221.9 738.1L221.1 740.2L214.1 737.7L221.2 734.3L222.0 731.6L219.9 728.7L217.6 729.6L217.4 726.2L212.0 724.5L204.7 714.8L199.2 714.7L200.9 711.7L205.8 714.4L210.7 707.4L213.2 712.6L215.6 711.8L217.3 715.1L216.9 711.4L218.3 710.2L218.0 715.2L225.4 718.1L235.8 711.0L244.7 694.1L249.0 677.2L248.8 661.2L245.2 650.3L241.5 649.4L236.2 637.9L234.8 638.0L231.6 637.0L233.7 635.7L231.4 631.4L222.7 625.0L216.8 626.7L216.5 621.3L212.5 615.0L225.1 584.3L220.0 564.8L214.0 563.4L216.0 562.3L215.4 557.1L218.2 557.0L217.4 553.2L220.6 550.5L221.3 546.0L218.3 539.3L215.7 540.4L216.3 542.5L213.8 540.9L214.4 533.9L225.1 527.8L233.8 530.1L234.4 527.6L238.6 532.8L243.8 533.0L253.3 525.7L255.7 521.7L255.2 517.4L264.8 529.9L275.7 531.6L280.5 529.3L280.7 524.9L294.5 525.4L295.1 522.2L303.9 520.8L307.0 515.0L306.0 512.6ZM385.4 928.0L382.7 908.3L391.3 893.8L394.3 893.9L393.9 889.7L397.6 883.6L396.5 878.6L408.1 864.2L413.9 878.6L411.6 883.9L413.0 901.3L408.1 908.3L407.9 925.1L403.0 930.1L403.5 935.3L402.0 938.3L396.0 940.0L387.6 957.9L389.0 962.3L386.7 963.2L391.2 969.5L389.0 972.4L388.9 974.0L391.6 979.3L388.6 980.3L388.7 985.9L382.3 985.2L367.7 993.3L364.5 986.7L366.3 978.6L362.8 961.1L367.8 961.6L380.4 941.2ZM265.6 1004.7L259.8 991.8L259.1 981.0L267.6 980.0L277.8 969.4L277.9 964.0L285.0 964.3L285.3 960.7L285.8 965.1L295.2 966.6L323.2 984.8L319.6 1004.8ZM222.9 495.1L224.2 485.0L227.5 485.4L226.2 483.4L231.6 481.1L234.5 483.9L234.9 488.0L227.5 492.7L229.1 495.1L226.5 492.7ZM226.3 972.7L218.5 969.0L217.4 965.2L218.8 963.0L213.2 963.9L207.7 955.2L212.8 955.4L212.2 957.3L215.5 956.9L217.7 959.9L219.8 957.3L233.9 966.2L233.3 970.2L230.3 968.9L227.4 969.7ZM210.2 537.6L200.4 528.3L201.3 520.3L195.8 514.2L196.6 512.1L199.8 512.3L197.7 510.4L202.8 508.9L198.9 507.8L200.4 507.2L199.4 505.1L206.1 505.4L210.4 510.2L207.8 504.6L210.0 504.7L209.8 501.6L211.8 505.7L214.3 501.3L217.9 509.5L219.9 509.6L217.0 511.4L216.6 518.3L220.7 516.9L221.9 520.5L214.9 527.8L213.6 526.2L214.9 530.4L213.0 536.4ZM158.2 870.0L154.8 864.3L159.3 861.6L162.3 861.1L167.7 865.2L162.2 871.1ZM147.8 611.8L147.8 608.0L144.4 607.7L146.3 604.8L141.9 605.6L141.0 600.4L146.1 598.0L142.3 598.9L141.2 595.2L139.7 603.5L136.5 601.9L135.7 597.4L139.6 591.9L145.3 592.8L156.1 602.2L158.0 600.0L155.6 595.1L159.7 595.5L160.8 596.4L159.1 597.1L160.8 600.3L158.2 602.8L160.7 603.8L159.9 607.8L154.7 606.9L153.9 609.7ZM112.3 659.2L111.3 656.0L107.4 659.9L102.3 656.6L100.6 650.3L105.9 649.0L108.2 641.8L107.3 638.7L110.0 637.9L109.2 635.4L111.4 633.4L126.2 628.9L126.4 624.3L129.4 621.4L127.8 615.8L131.7 617.1L130.3 619.3L132.0 623.4L127.1 627.9L125.1 635.9L122.8 636.9L121.2 634.8L118.3 638.3L119.3 642.9L115.3 647.3L118.2 651.1Z","k":true},"高知県":{"d":"M813.2 355.6L808.5 355.5L809.2 360.3L807.1 361.3L807.6 356.2L800.9 357.1L799.2 361.1L792.5 366.1L785.5 362.4L782.4 364.6L772.4 352.8L766.4 353.8L769.3 356.4L760.0 357.4L759.0 361.2L754.2 361.8L756.6 360.6L755.4 356.8L757.6 355.8L753.7 353.5L760.3 352.1L756.8 350.1L757.7 347.1L760.7 345.7L761.5 341.8L764.0 341.6L760.3 338.6L769.0 329.8L771.2 329.3L771.3 332.6L774.6 331.3L770.9 327.7L774.4 327.0L772.3 326.3L773.4 323.5L771.7 319.5L770.4 319.8L769.8 321.7L769.0 318.9L767.0 321.1L760.0 319.8L759.4 316.1L765.1 315.0L768.0 307.0L764.6 289.8L760.5 285.3L763.1 281.4L761.8 271.7L754.4 265.6L754.8 261.0L751.1 256.0L755.7 251.5L755.4 253.6L767.1 265.0L769.0 264.0L776.1 255.8L779.0 247.8L786.5 246.3L785.9 237.1L790.5 228.5L804.0 223.9L812.9 218.7L814.0 215.0ZM814.0 211.2L805.3 204.2L803.7 196.3L799.9 195.9L797.5 183.7L793.5 180.7L796.6 176.8L802.4 175.1L814.0 177.4Z","k":false},"宮崎県":{"d":"M508.9 360.4L520.6 364.3L526.2 358.8L543.0 361.1L551.7 359.8L556.3 352.5L558.1 343.8L564.8 342.3L569.0 343.6L570.5 346.6L577.2 344.6L579.5 347.3L584.7 346.8L581.7 358.9L582.4 369.0L587.8 367.9L590.6 366.4L590.7 366.5L588.3 369.7L584.9 369.8L586.1 374.2L582.8 373.5L583.1 380.2L580.5 380.6L577.7 376.8L575.7 377.5L575.3 381.7L570.4 384.3L569.8 388.1L567.2 385.2L563.8 389.3L565.2 391.2L563.9 393.6L561.0 392.7L562.5 395.3L565.7 393.5L565.9 395.7L561.8 404.1L551.8 408.1L548.5 413.0L546.2 419.1L546.7 428.4L548.2 426.8L549.9 429.1L549.6 426.6L552.9 425.5L552.2 430.1L556.1 432.6L548.7 438.7L544.9 437.6L545.2 435.0L540.8 435.2L538.9 441.8L540.3 444.5L537.1 446.6L539.1 447.7L541.9 444.0L541.5 447.3L543.5 447.1L544.2 442.7L545.1 448.9L539.9 449.7L543.1 449.3L544.4 451.2L546.4 449.8L547.3 450.9L537.2 454.9L534.7 461.6L535.7 464.2L532.8 467.2L534.0 471.6L530.4 472.8L524.3 486.3L497.9 583.6L502.0 582.1L497.6 585.5L495.8 608.6L503.2 617.1L499.0 625.6L498.8 634.0L496.7 637.0L496.2 640.6L498.9 643.0L494.9 644.7L499.1 653.8L496.9 653.4L496.3 659.2L489.2 663.2L486.3 667.5L486.5 673.4L484.0 670.4L481.9 675.1L483.0 676.6L479.8 677.2L480.6 688.9L477.8 687.1L477.9 689.9L480.7 691.7L481.4 695.7L475.6 699.5L477.6 709.7L469.0 719.0L469.3 722.5L472.7 725.1L470.1 728.0L465.9 726.0L463.9 720.3L452.1 722.9L447.9 716.6L449.0 710.8L446.1 711.5L440.8 703.8L434.4 704.7L431.3 702.2L433.2 691.7L439.7 687.9L437.4 676.7L440.8 671.2L436.7 663.1L437.3 659.4L432.1 655.4L428.9 657.8L421.3 657.8L413.2 650.0L407.7 656.7L401.5 648.3L402.0 640.4L398.8 636.4L399.1 626.8L391.0 625.6L393.7 621.6L393.1 618.8L380.8 617.2L377.3 612.2L370.4 612.0L368.7 609.3L368.4 602.1L371.4 599.9L372.6 593.4L376.9 591.0L373.4 590.7L366.5 578.6L351.9 574.4L347.0 557.5L337.7 548.6L330.7 546.2L330.8 540.7L337.5 532.8L339.2 535.5L356.4 536.4L360.5 533.3L364.4 535.2L375.0 526.4L381.2 530.8L389.9 529.5L389.9 526.3L398.8 515.8L408.8 520.6L417.2 521.3L419.8 519.4L417.9 508.6L414.2 507.1L411.0 502.4L411.6 499.4L405.1 495.1L407.5 491.7L407.1 486.4L413.1 487.7L420.3 475.4L416.5 469.8L412.2 467.9L413.2 463.7L410.6 454.8L405.3 454.4L400.2 446.4L397.4 432.6L398.2 426.6L401.5 425.2L399.8 418.8L404.6 415.9L405.4 409.1L419.6 409.0L422.2 403.1L421.6 393.4L427.4 384.7L434.4 385.6L435.3 375.5L447.5 366.9L449.8 359.8L447.6 357.3L454.3 345.5L470.7 343.7L472.6 349.6L476.4 351.5L488.5 349.3L492.3 344.9L500.4 342.7L509.7 352.3L507.8 356.5Z","k":true}};
+const PREFS=[['福岡',130.68,33.55],['佐賀',130.15,33.28],['長崎',129.95,32.92],['大分',131.45,33.2],['熊本',130.85,32.65],['宮崎',131.3,32.1],['鹿児島',130.75,31.8]];
+const map=document.getElementById('map');
+function buildMap(){
+  let s=Object.values(PREFD).map(p=>`<path class="land${p.k?'':' far'}" d="${p.d}"/>`).join('');
+  s+=PREFS.map(([n,lo,la])=>{const[x,y]=PRJ([lo,la]);return `<text class="pref" x="${x}" y="${y}">${n}</text>`}).join('');
+  s+=`<text class="seaname" x="150" y="60">玄界灘</text><text class="seaname" x="610" y="620">日向灘</text><text class="seaname" x="110" y="640">東シナ海</text><text class="pref" x="470" y="22" style="opacity:.35">本州</text>`;
+  s+=`<g transform="translate(40,800)"><path d="M0 0 H117.5 M0 -5 V5 M117.5 -5 V5" stroke="#9db6c2" stroke-width="2" fill="none"/><text x="58" y="-8" class="seaname" style="letter-spacing:0">50 km</text></g>`;
+  s+=PLANTS.map(p=>{const[x,y]=PRJ([p.lon,p.lat]);const[dx,dy,an]=p.lab;const short=p.name.replace('北九州響灘洋上ウインドファーム','響灘洋上ウインドファーム').replace('鹿児島七ツ島メガソーラー発電所','七ツ島メガソーラー');
+    return `<g class="mk" tabindex="0" role="button" aria-label="${p.name}(${p.type})を見る" data-id="${p.id}" style="--c:${p.c}" transform="translate(${x},${y})"><circle class="ring" r="9"/><circle class="dot" r="9"/><text x="${dx}" y="${dy}" text-anchor="${an}">${short}</text></g>`}).join('');
+  map.innerHTML=s;
+  document.getElementById('plist').innerHTML=PLANTS.map(p=>`<li><button class="pbtn" data-id="${p.id}" style="--c:${p.c}"><i></i><span><b>${p.name}</b><small>${p.where.split('／')[0]}　<span class="stt"></span></small></span><em>${p.type}・${p.out}</em></button></li>`).join('');
+}
+buildMap();
+
+/* ============ むずかしい言葉にふりがな ============ */
+const RUBY=[['原子炉格納容器','げんしろかくのうようき'],['液化天然ガス','えきかてんねんガス'],['蒸気発生器','じょうきはっせいき'],['気水分離器','きすいぶんりき'],['硫黄酸化物','いおうさんかぶつ'],['放射性物質','ほうしゃせいぶっしつ'],['微粉炭機','びふんたんき'],['電磁誘導','でんじゆうどう'],['水圧鉄管','すいあつてっかん'],['排熱回収','はいねつかいしゅう'],['格納容器','かくのうようき'],['定期検査','ていきけんさ'],['揚炭機','ようたんき'],['貯炭場','ちょたんじょう'],['復水器','ふくすいき'],['変圧器','へんあつき'],['核分裂','かくぶんれつ'],['中性子','ちゅうせいし'],['制御棒','せいぎょぼう'],['加圧器','かあつき'],['還元井','かんげんせい'],['生産井','せいさんせい'],['導水路','どうすいろ'],['取水口','しゅすいこう'],['増速機','ぞうそくき'],['気化器','きかき'],['圧縮機','あっしゅくき'],['半導体','はんどうたい'],['冷却塔','れいきゃくとう'],['電磁石','でんじしゃく'],['脱硝','だっしょう'],['脱硫','だつりゅう'],['煙突','えんとつ'],['岸壁','がんぺき'],['基礎','きそ'],['沸とう','ふっとう']];
+function rb(s){RUBY.forEach(([w],i)=>{s=s.split(w).join('\u0001'+i+'\u0002')});return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>`<ruby>${RUBY[i][0]}<rt>${RUBY[i][1]}</rt></ruby>`)}
+
+/* ============ 見えないものを見るミニアニメーション ============ */
+const TAU=Math.PI*2,FONT='"Zen Kaku Gothic New",sans-serif';
+const dot=(c,x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()};
+const txt=(c,s,x,y,col='#e9f2f3',size=12,al='center')=>{c.font=`700 ${size}px ${FONT}`;c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y)};
+const line=(c,pts,col,w=2)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.stroke()};
+const arrow=(c,x1,y1,x2,y2,col,w=3)=>{const a=Math.atan2(y2-y1,x2-x1),h=5+w;line(c,[[x1,y1],[x2,y2]],col,w);c.beginPath();c.moveTo(x2+Math.cos(a)*h,y2+Math.sin(a)*h);c.lineTo(x2+Math.cos(a+2.4)*h,y2+Math.sin(a+2.4)*h);c.lineTo(x2+Math.cos(a-2.4)*h,y2+Math.sin(a-2.4)*h);c.fillStyle=col;c.fill()};
+const tri=x=>Math.abs(((x%2)+2)%2-1),frac=x=>x-Math.floor(x),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function along(pts,u){let L=0;const seg=pts.slice(1).map((p,i)=>{const d=Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1]);L+=d;return d});let s=u*L;for(let i=0;i<seg.length;i++){if(s<=seg[i]){const f=s/seg[i];return[pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f]}s-=seg[i]}return pts[pts.length-1]}
+const flameC=(c,x,y,t,s=1)=>{const k=1+Math.sin(t*14)*.12;c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x-12*s,y-8*s,x-7*s,y-22*s*k,x,y-32*s*k);c.bezierCurveTo(x+7*s,y-22*s*k,x+12*s,y-8*s,x,y);c.fill();c.fillStyle='#ffe08a';c.beginPath();c.moveTo(x,y-2);c.bezierCurveTo(x-6*s,y-8*s,x-3*s,y-14*s,x,y-20*s*k);c.bezierCurveTo(x+3*s,y-14*s,x+6*s,y-8*s,x,y-2);c.fill()};
+
+const ANIMS={
+fission:{title:'ミクロの世界：核分裂の連鎖',cap:'白い小さなつぶが中性子、緑の玉がウランです。中性子が当たるとウランが2つに割れて熱が出て、新しい中性子が飛び出し、次のウランに当たります。制御棒を深く入れると中性子が吸いとられ、核分裂がへります。実際の原子炉では、核分裂が同じペースで続くように調節しています。',
+ ctl:{type:'range',label:'制御棒を入れる',min:0,max:100,val:15},
+ init(){const n=[];for(let j=0;j<3;j++)for(let i=0;i<4;i++)n.push({x:58+i*73+(j%2)*12,y:44+j*46,st:0});return{n,ne:[],fr:[],heat:0,inj:-1}},
+ draw(c,t,dt,S){const L=S.v/100*150,rods=[98,172,245];
+  if(!S.ne.length&&t-S.inj>.7){S.inj=t;S.ne.push({x:2,y:30+Math.random()*110,vx:100,vy:(Math.random()-.5)*60})}
+  rods.forEach(x=>{c.fillStyle='#8e9aa3';c.fillRect(x-4,0,8,L);c.fillStyle='#5d6870';c.fillRect(x-4,L-3,8,3)});
+  S.n.forEach(u=>{if(u.st>0)u.st-=dt;const a=u.st<=0?1:u.st<.4?1-u.st/.4:0;if(a>0){c.globalAlpha=a;dot(c,u.x,u.y,12,'#57c27a');dot(c,u.x-3,u.y-3,5,'#8fe0a8');txt(c,'U',u.x,u.y+4,'#06301a',11);c.globalAlpha=1}});
+  for(let i=S.ne.length-1;i>=0;i--){const n=S.ne[i];n.x+=n.vx*dt;n.y+=n.vy*dt;
+   if(rods.some(x=>Math.abs(n.x-x)<6&&n.y<L)){S.fr.push({x:n.x,y:n.y,vx:0,vy:0,l:.3,ab:1});S.ne.splice(i,1);continue}
+   const u=S.n.find(u=>u.st<=0&&Math.hypot(u.x-n.x,u.y-n.y)<14);
+   if(u){u.st=1.9;S.heat+=1;const a=Math.random()*TAU;S.fr.push({x:u.x,y:u.y,vx:Math.cos(a)*55,vy:Math.sin(a)*55,l:.8},{x:u.x,y:u.y,vx:-Math.cos(a)*55,vy:-Math.sin(a)*55,l:.8},{x:u.x,y:u.y,vx:0,vy:0,l:.35,fl:1});
+    const k=2+(Math.random()<.5);for(let j=0;j<k&&S.ne.length<45;j++){const b=Math.random()*TAU;S.ne.push({x:u.x,y:u.y,vx:Math.cos(b)*105,vy:Math.sin(b)*105})}S.ne.splice(i,1);continue}
+   if(n.x<-5||n.x>345||n.y<-5||n.y>168){S.ne.splice(i,1);continue}
+   dot(c,n.x,n.y,3,'#fff')}
+  for(let i=S.fr.length-1;i>=0;i--){const f=S.fr[i];f.l-=dt;if(f.l<=0){S.fr.splice(i,1);continue}f.x+=f.vx*dt;f.y+=f.vy*dt;
+   if(f.fl){c.globalAlpha=f.l/.35*.7;dot(c,f.x,f.y,(1-f.l/.35)*30+8,'#ffd84a');c.globalAlpha=1}else if(f.ab){c.globalAlpha=f.l/.3;dot(c,f.x,f.y,6,'#c8d2d8');c.globalAlpha=1}else{c.globalAlpha=clamp(f.l/.5);dot(c,f.x,f.y,7,'#ff9d3c');c.globalAlpha=1}}
+  S.heat*=Math.exp(-dt*1.1);txt(c,'出る熱',8,190,'#ffbf3c',12,'left');c.fillStyle='#153548';c.fillRect(56,180,276,12);c.fillStyle='#ff7a1a';c.fillRect(56,180,276*clamp(S.heat/9),12);
+  if(L>24)txt(c,'制御棒',rods[2]+26,14,'#c8d2d8',11)}},
+
+induction:{title:'ミクロの世界：電磁誘導',cap:'コイルのそばで磁石が回ると、コイルに電流が流れます。磁石が半回転するたびに電流の向きが入れかわるので、導線の中の電子は行ったり来たりします。これが交流です。1秒に60回転させると60Hzの電気になります。',
+ init(){return{o:0,h:[]}},
+ draw(c,t,dt,S){const a=t*2.3,I=Math.sin(a);
+  for(let i=0;i<5;i++){c.beginPath();c.ellipse(104+i*8,95,6,32,0,0,TAU);c.strokeStyle='#ffbf3c';c.lineWidth=3;c.stroke()}
+  c.save();c.translate(50,95);c.rotate(a);c.fillStyle='#e5484d';c.fillRect(-34,-11,34,22);c.fillStyle='#3b82f6';c.fillRect(0,-11,34,22);c.restore();
+  txt(c,'N',50-Math.cos(a)*20,99-Math.sin(a)*20,'#fff',12);txt(c,'S',50+Math.cos(a)*20,99+Math.sin(a)*20,'#fff',12);
+  const lp=[[120,64],[120,24],[186,24],[186,168],[120,168],[120,126]];line(c,lp,'#5f8ea6',3);S.o+=I*dt*.45;
+  for(let i=0;i<9;i++){const p=along(lp,frac(i/9+S.o));dot(c,p[0],p[1],3.2,'#ffe08a')}
+  c.globalAlpha=.25+Math.abs(I)*.75;dot(c,186,95,10+Math.abs(I)*6,'#ffd84a');c.globalAlpha=1;dot(c,186,95,7,'#fff3c4');
+  txt(c,'磁石',50,150,'#9db6c2',11);txt(c,'コイル',120,186,'#9db6c2',11);txt(c,'電球',186,186,'#9db6c2',11);
+  S.h.push(I);if(S.h.length>120)S.h.shift();c.strokeStyle='#2a5068';c.lineWidth=1;c.strokeRect(208,40,124,110);line(c,[[208,95],[332,95]],'#2a5068',1);
+  line(c,S.h.map((v,i)=>[332-(S.h.length-1-i),95-v*45]),'#ffbf3c',2.5);dot(c,332,95-I*45,4,'#fff');
+  txt(c,'電流の向きと強さ',270,30,'#9db6c2',11);txt(c,'＋',216,56,'#9db6c2',11);txt(c,'−',216,144,'#9db6c2',11)}},
+
+pv:{title:'ミクロの世界：太陽電池の中',cap:'黄色い光のつぶがシリコンに当たると、中の電子(青)がはじき出されて動き出します。電子は上の電極から導線へ出て、電球を通り、下の電極にもどってきます。この電子の流れが電流です。下の「時刻」スライダーを夜にすると、電子は止まります。',
+ init(){return{o:0,ph:[],el:[],acc:0}},
+ draw(c,t,dt,S){const k=S.k();
+  c.fillStyle='rgba(191,230,255,.5)';c.fillRect(50,48,236,8);c.fillStyle='#3a66c9';c.fillRect(50,56,236,40);c.fillStyle='#22407f';c.fillRect(50,96,236,46);c.fillStyle='#9fb8c4';c.fillRect(50,142,236,6);
+  txt(c,'n型',64,80,'#dbe7ff',11,'left');txt(c,'p型',64,124,'#dbe7ff',11,'left');
+  const lp=[[286,52],[322,52],[322,180],[28,180],[28,145],[50,145]];line(c,lp,'#5f8ea6',3);S.o+=k*dt*.22;
+  for(let i=0;i<12;i++){const p=along(lp,frac(i/12+S.o));dot(c,p[0],p[1],3.2,'#7fc4ff')}
+  c.globalAlpha=.15+k*.85;dot(c,176,180,9+k*7,'#ffd84a');c.globalAlpha=1;dot(c,176,180,6,'#fff3c4');txt(c,'電球',176,164,'#9db6c2',11);
+  S.acc+=dt*k*7;while(S.acc>1){S.acc--;S.ph.push({x:70+Math.random()*200,y:0,ty:78+Math.random()*40})}
+  for(let i=S.ph.length-1;i>=0;i--){const p=S.ph[i];p.y+=150*dt;if(p.y>=p.ty){S.el.push({x:p.x,y:p.ty,f:.25});S.ph.splice(i,1);continue}line(c,[[p.x-2,p.y-12],[p.x+2,p.y-8],[p.x-2,p.y-4],[p.x,p.y]],'#ffd84a',2)}
+  for(let i=S.el.length-1;i>=0;i--){const e=S.el[i];e.y-=55*dt;e.f-=dt;if(e.y<54){S.el.splice(i,1);continue}if(e.f>0){c.globalAlpha=e.f*3;dot(c,e.x,e.y,9,'#fff');c.globalAlpha=1}dot(c,e.x,e.y,3.5,'#7fc4ff')}
+  txt(c,k>.01?'光 → 電子が動く → 電流':'夜：光がないので電子は動かない',170,18,k>.01?'#ffd84a':'#9db6c2',12)}},
+
+dcac:{title:'ミクロの世界：直流と交流',cap:'直流は、電子がいつも同じ向きに流れます。乾電池や太陽電池の電気です。交流は、電子が行ったり来たりします。コンセントの電気は交流で、西日本では1秒に60回往復します(60Hz)。',
+ init(){return{}},
+ draw(c,t,dt,S){[[52,'直流',0],[140,'交流',1]].forEach(([y,n,ac])=>{txt(c,n,10,y-22,'#ffbf3c',13,'left');line(c,[[10,y],[190,y]],'#5f8ea6',10);
+  for(let i=0;i<9;i++){const x=ac?20+i*20+Math.sin(t*3.2)*9:10+frac(i/9+t*.25)*180;dot(c,x,y,3.4,'#7fc4ff')}
+  c.strokeStyle='#2a5068';c.lineWidth=1;c.strokeRect(210,y-32,120,64);line(c,[[210,y],[330,y]],'#2a5068',1);
+  const pts=[];for(let x=0;x<=120;x+=3)pts.push([210+x,ac?y-Math.sin(t*3.2-(120-x)*.09+Math.PI/2)*24:y-18]);line(c,pts,'#ffbf3c',2.5);dot(c,330,pts[pts.length-1][1],4,'#fff');
+  txt(c,ac?'向きが入れかわる':'向きはずっと同じ',100,y+26,'#9db6c2',11)})}},
+
+pressure:{title:'ミクロの世界：圧力と沸とう',cap:'同じ温度の熱いお湯でも、強い圧力でおさえつけると沸とうできず、お湯のままです。圧力をゆるめると、いっきに沸とうして蒸気になります。圧力なべや、山の上でお湯が低い温度でわくのと同じ理由です。',
+ ctl:{type:'toggle',label:S=>S.low?'圧力を上げる':'圧力を下げる'},
+ init(){return{low:false,ly:66,b:[],acc:0}},
+ toggle(S){S.low=!S.low},
+ draw(c,t,dt,S){const ty=S.low?34:66;S.ly+=(ty-S.ly)*Math.min(1,dt*5);
+  c.fillStyle='#1f6ea8';c.fillRect(110,78,120,92);line(c,[[110,24],[110,170],[230,170],[230,24]],'#9fb8c4',4);
+  c.fillStyle='#8e9aa3';c.fillRect(112,S.ly-8,116,10);
+  const n=S.low?1:5;for(let i=0;i<n;i++){const x=S.low?170:126+i*22;arrow(c,x,S.ly-(S.low?26:40),x,S.ly-14,'#ff6fa5',S.low?2:4)}
+  flameC(c,150,198,t);flameC(c,190,198,t+1);
+  S.acc+=dt*(S.low?16:0);while(S.acc>1){S.acc--;S.b.push({x:118+Math.random()*104,y:166,r:2+Math.random()*4})}
+  for(let i=S.b.length-1;i>=0;i--){const b=S.b[i];b.y-=(b.y>78?70:28)*dt;if(b.y<S.ly+6){S.b.splice(i,1);continue}c.globalAlpha=b.y>78?.9:.55;dot(c,b.x+Math.sin(t*6+i)*2,b.y,b.r,b.y>78?'#cfeaff':'#fff');c.globalAlpha=1}
+  txt(c,S.low?'圧力：低い':'圧力：高い',52,60,'#ff6fa5',13);txt(c,'温度は同じ',52,120,'#9db6c2',11);
+  txt(c,S.low?'沸とうして':'沸とうしない',286,100,'#fff',13);txt(c,S.low?'蒸気になる':'(お湯のまま)',286,118,'#fff',13)}},
+
+expand:{title:'ミクロの世界：水が蒸気になると',cap:'水を熱して蒸気にすると、水のつぶ(分子)がはげしく飛び回り、体積が約1,700倍にふくらみます(100℃・1気圧のとき)。このふくらもうとする力が、タービンの羽根を押して回します。',
+ init(){const m=[];for(let i=0;i<26;i++)m.push({a:Math.random(),b:Math.random(),va:.6+Math.random()*1.3,vb:.6+Math.random()*1.3});return{m}},
+ draw(c,t,dt,S){const u=t%7,f=clamp((u-1.5)/2.5),py=150-f*112;
+  line(c,[[120,20],[120,178],[220,178],[220,20]],'#9fb8c4',4);c.fillStyle='#8e9aa3';c.fillRect(122,py-10,96,10);
+  if(f>.02)arrow(c,170,py-14,170,py-40,'#ffbf3c',4);flameC(c,150,200,t,.8);flameC(c,190,200,t+1,.8);
+  S.m.forEach(m=>{const lx=126+m.a*88,ly=162+m.b*12+Math.sin(t*20+m.a*9)*1,gx=126+tri(m.a*2+t*m.va)*88,gy=py+6+tri(m.b*2+t*m.vb)*(170-py-6);dot(c,lx+(gx-lx)*f,ly+(gy-ly)*f,3.5,f>.5?'#f4f7fb':'#3fa3ff')});
+  txt(c,f<.05?'水':f<1?'熱する…':'蒸気',60,100,'#fff',14);txt(c,f>=1?'体積 約1,700倍':'',276,90,'#ffbf3c',13);txt(c,f>.02?'押す力':'',276,py-22<30?40:py-22,'#ffbf3c',12)}},
+
+energy:{title:'ミクロの世界：位置エネルギー → 運動エネルギー',cap:'高いところにある水は位置エネルギーをもっています。落ちるにつれて位置エネルギーはへり、そのぶん運動エネルギーがふえて、水は速くなります。2つを合わせた量は変わりません。',
+ init(){return{}},
+ draw(c,t,dt,S){const u=clamp((t%3.4)/2.4),s=u*u,x=30+s*200,y=38+s*124,h=1-s;
+  c.fillStyle='#33402e';c.beginPath();c.moveTo(20,50);c.lineTo(238,174);c.lineTo(238,190);c.lineTo(20,190);c.fill();line(c,[[24,38],[236,170]],'#3fa3ff',9);
+  for(let i=0;i<4;i++){const ss=clamp(s-i*.03);dot(c,30+ss*200,38+ss*124-9,6-i,'#bfe6ff')}
+  arrow(c,x+10,y-4,x+10+s*46+6,y-4+(s*46+6)*.62,'#ffbf3c',3);
+  [[262,'位置',h,'#3fa3ff'],[306,'運動',1-h,'#ff9d3c']].forEach(([bx,n,v,col])=>{c.fillStyle='#153548';c.fillRect(bx-14,40,28,110);c.fillStyle=col;c.fillRect(bx-14,150-110*v,28,110*v);txt(c,n,bx,168,col,12);txt(c,'エネルギー',bx,182,'#9db6c2',8)});
+  txt(c,'高い・おそい',70,24,'#bfe6ff',11);txt(c,'低い・速い',170,186,'#ffbf3c',11)}},
+
+volt:{title:'ミクロの世界：なぜ電圧を上げるのか',cap:'同じ量の電気を送るとき、電圧が低いと大きな電流を流す必要があり、電線が熱くなって電気がむだになります。電圧を高くすると小さな電流ですむので、とちゅうで失う電気が少なくなります。',
+ init(){return{}},
+ draw(c,t,dt,S){[[58,'低い電圧で送る',16,1],[146,'高い電圧で送る(50万V)',4,0]].forEach(([y,n,num,hot])=>{txt(c,n,10,y-24,'#ffbf3c',13,'left');
+  if(hot){c.globalAlpha=.35+Math.sin(t*5)*.12;line(c,[[10,y],[250,y]],'#ff4d2e',20);c.globalAlpha=1}
+  line(c,[[10,y],[250,y]],hot?'#c96a4c':'#5f8ea6',8);for(let i=0;i<num;i++)dot(c,10+frac(i/num+t*.3)*240,y,3.2,'#ffe08a');
+  if(hot)for(let i=0;i<5;i++){const x=40+i*46,o=frac(t*.8+i*.3);c.globalAlpha=1-o;line(c,[[x,y-12-o*16],[x+4,y-17-o*16],[x-4,y-22-o*16]],'#ff8a4c',2);c.globalAlpha=1}
+  txt(c,hot?'電流：大きい → 電線が熱くなる':'電流：小さい → 熱くなりにくい',10,y+26,'#9db6c2',11,'left');
+  c.fillStyle='#153548';c.fillRect(268,y-10,60,20);c.fillStyle=hot?'#c96a4c':'#57c27a';c.fillRect(268,y-10,hot?34:57,20);txt(c,'とどく電気',298,y-16,'#9db6c2',10)})}},
+
+lift:{title:'ミクロの世界：羽根を動かす力(揚力)',cap:'風車の羽根の断面は、飛行機のつばさと同じ形です。ふくらんだ側では空気が速く流れて圧力が低くなり、反対側との圧力の差で羽根が押されます。この力を揚力といい、羽根を回す力になります。',
+ init(){return{}},
+ draw(c,t,dt,S){const bump=x=>Math.exp(-Math.pow((x-165)/62,2));
+  for(let r=0;r<6;r++){const up=r<3,y0=up?80-(r)*17:118+(r-3)*17,sp=up?1.7-r*.2:.8,amp=up?(26-r*7):(4-(r-3));
+   for(let i=0;i<9;i++){const x=frac(i/9+t*.16*sp)*340,y=y0+(up?-1:1)*bump(x)*amp;dot(c,x,y,2.6,up?'#bfe6ff':'#6fa3bd')}}
+  c.fillStyle='#e9f2f3';c.beginPath();c.moveTo(98,102);c.bezierCurveTo(118,58,200,66,250,102);c.bezierCurveTo(200,112,130,114,98,102);c.fill();
+  arrow(c,165,84,165,30,'#ffbf3c',5);txt(c,'揚力',204,50,'#ffbf3c',14);arrow(c,8,172,58,172,'#bfe6ff',3);txt(c,'風',34,190,'#bfe6ff',12);
+  txt(c,'空気が速い → 圧力が低い',332,18,'#bfe6ff',11,'right');txt(c,'空気がおそい → 圧力が高い',332,186,'#9db6c2',11,'right')}},
+
+hx:{title:'ミクロの世界：熱だけをわたす',cap:'',
+ caps:{sg:'管の中を、原子炉からの熱いお湯(ピンク)が流れています。熱は管のかべを通って外の水に伝わり、外の水が沸とうして蒸気になります。水どうしはまざらず、熱だけが移ります。',cond:'管の中を冷たい海水が流れています。タービンを出た蒸気(白)が管にふれると、熱をうばわれて水のしずく(青)にもどります。蒸気と海水はまざらず、熱だけが海水に移ります。'},
+ init(mode){return{b:[],acc:0,cond:mode==='cond'}},
+ draw(c,t,dt,S){const cd=S.cond;
+  if(!cd){c.fillStyle='#1f6ea8';c.fillRect(0,62,340,138)}
+  [70,130].forEach((y,ti)=>{if(cd||ti){const yy=cd?(ti?128:76):112;c.fillStyle=cd?'#0f6f66':'#8a2f55';c.fillRect(0,yy-11,340,22);line(c,[[0,yy-11],[340,yy-11]],'#c8d2d8',2);line(c,[[0,yy+11],[340,yy+11]],'#c8d2d8',2);
+   for(let i=0;i<11;i++)dot(c,frac(i/11+t*.22)*340,yy+Math.sin(i*2.1)*4,3.2,cd?'#7ff0dc':'#ff9cc0')}});
+  S.acc+=dt*9;while(S.acc>1){S.acc--;S.b.push(cd?{x:Math.random()*340,y:0,ty:Math.random()<.5?63:115,drop:0}:{x:Math.random()*340,y:100,r:2+Math.random()*3})}
+  for(let i=S.b.length-1;i>=0;i--){const b=S.b[i];
+   if(cd){if(!b.drop){b.y+=55*dt;if(b.y>=b.ty){b.drop=1;b.y=b.ty+26}else{c.globalAlpha=.7;dot(c,b.x+Math.sin(t*5+i)*3,b.y,4,'#fff');c.globalAlpha=1}}else{b.y+=95*dt;if(b.y>200){S.b.splice(i,1);continue}dot(c,b.x,b.y,3.2,'#3fa3ff')}}
+   else{b.y-=(b.y>62?48:30)*dt;if(b.y<-6){S.b.splice(i,1);continue}c.globalAlpha=b.y>62?.9:.6;dot(c,b.x+Math.sin(t*5+i)*2,b.y,b.r,b.y>62?'#cfeaff':'#fff');c.globalAlpha=1}}
+  if(cd){txt(c,'蒸気',10,22,'#fff',12,'left');txt(c,'管の中：海水',334,80,'#bff7ee',11,'right');txt(c,'水にもどる',334,192,'#7fc4ff',12,'right')}
+  else{txt(c,'蒸気になる',10,22,'#fff',12,'left');txt(c,'管の中：原子炉からの熱いお湯',334,142,'#ffd3e3',11,'right');txt(c,'管の外：別の水',334,186,'#cfeaff',11,'right');
+   for(let i=0;i<5;i++){const x=40+i*66,o=frac(t*.9+i*.2);c.globalAlpha=1-o;arrow(c,x,98-o*10,x,86-o*10,'#ffbf3c',2);c.globalAlpha=1}}}},
+
+shrink:{title:'ミクロの世界：冷やすと体積が600分の1',cap:'気体の天然ガスを約−162℃まで冷やすと液体になり、体積は約600分の1になります。一辺140cmの箱いっぱいのガスが、一辺17cmほどの箱におさまる計算です。だから船でたくさん運べます。',
+ init(){const m=[];for(let i=0;i<30;i++)m.push({a:Math.random(),b:Math.random(),va:.5+Math.random(),vb:.5+Math.random()});return{m}},
+ draw(c,t,dt,S){const u=t%7,f=clamp((u-1.2)/3),s=140-(140-16.6)*f,x0=60,y0=176-s,temp=Math.round(20-182*f);
+  c.strokeStyle='#2a5068';c.setLineDash([4,4]);c.strokeRect(60,36,140,140);c.setLineDash([]);
+  c.fillStyle=f>=1?'rgba(191,230,255,.8)':'rgba(255,209,102,.18)';c.fillRect(x0,y0,s,s);c.strokeStyle='#ffd166';c.lineWidth=2;c.strokeRect(x0,y0,s,s);
+  if(f<1)S.m.forEach(m=>dot(c,x0+3+tri(m.a*2+t*m.va*(1-f*.8))*(s-6),y0+3+tri(m.b*2+t*m.vb*(1-f*.8))*(s-6),2.6,'#ffd166'));
+  txt(c,temp+'℃',270,70,f>=1?'#7fc4ff':'#fff',22);txt(c,f>=1?'液体(LNG)':'気体',270,96,'#9db6c2',12);if(f>=1){txt(c,'体積',270,132,'#ffbf3c',12);txt(c,'約600分の1',270,150,'#ffbf3c',14)}}}
+};
+let animTok=0;
+function startAnim(key){
+  animTok++;const tok=animTok,box=$('anim');if(!key||!box)return;
+  const[name,mode]=key.split(':'),A=ANIMS[name],cv=$('cv'),c=cv.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=340*dpr;cv.height=200*dpr;c.setTransform(dpr,0,0,dpr,0,0);
+  const S=A.init(mode);S.k=()=>cur?cur.calc(+$('sl').value).k:1;
+  const ctl=$('actl');
+  if(A.ctl&&A.ctl.type==='range'){S.v=A.ctl.val;ctl.innerHTML=`<label for="av">${rb(A.ctl.label)}</label><input type="range" id="av" min="${A.ctl.min}" max="${A.ctl.max}" value="${A.ctl.val}">`;$('av').oninput=e=>S.v=+e.target.value}
+  else if(A.ctl){ctl.innerHTML=`<button id="av">${A.ctl.label(S)}</button>`;$('av').onclick=()=>{A.toggle(S);$('av').textContent=A.ctl.label(S)}}
+  let last=performance.now(),t=0;
+  const frame=dt=>{t+=dt;c.clearRect(0,0,340,200);A.draw(c,t,dt,S)};
+  function loop(now){if(tok!==animTok||!cv.isConnected)return;frame(Math.min(.05,(now-last)/1000));last=now;requestAnimationFrame(loop)}
+  if(reduce){for(let i=0;i<110;i++)frame(1/30);const b=document.createElement('button');b.textContent='アニメーションを動かす';b.onclick=()=>{b.remove();last=performance.now();requestAnimationFrame(loop)};ctl.appendChild(b)}
+  else requestAnimationFrame(loop);
+}
+function animHTML(key){if(!key)return'';const[name,mode]=key.split(':'),A=ANIMS[name];
+  return `<figure class="anim" id="anim"><figcaption class="at">${A.title}</figcaption><canvas id="cv" role="img" aria-label="${A.title}"></canvas><div class="actl" id="actl"></div><p class="acap">${rb(A.caps?A.caps[mode]:A.cap)}</p></figure>`}
+
+/* ============ 画面の切りかえ ============ */
+const $=id=>document.getElementById(id);
+const scene=$('scene');let cur=null,stepIdx=0,zooming=false;
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function zoomTo(id){
+  if(zooming)return;const p=PLANTS.find(q=>q.id===id);if(!p)return;
+  const[x,y]=PRJ([p.lon,p.lat]).map(Number);
+  if(reduce){openPlant(id);return}
+  zooming=true;const t0=performance.now(),D=1300,from=[0,0,690,850],to=[x-34,y-42,68,84];
+  (function f(now){let t=Math.min(1,(now-t0)/D);t=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    map.setAttribute('viewBox',from.map((a,i)=>(a+(to[i]-a)*t).toFixed(1)).join(' '));
+    if(t<1)requestAnimationFrame(f);else{zooming=false;openPlant(id);map.setAttribute('viewBox','0 0 690 850')}})(t0);
+}
+function openPlant(id){
+  cur=PLANTS.find(q=>q.id===id);if(!cur)return;
+  show('plantScreen');
+  try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){location.hash=id}
+  $('plantScreen').style.setProperty('--c',cur.c);
+  $('pName').textContent=cur.name;$('pType').textContent=cur.type;$('pWhere').textContent=cur.where+'｜'+cur.out;$('pSpec').innerHTML=rb(cur.spec);$('pSum').innerHTML='<b>ひとことで言うと</b>'+rb(cur.sum);
+  scene.setAttribute('aria-label',cur.name+'の内部を表した模式図');
+  scene.innerHTML=cur.draw();scene.classList.remove('peeking','has-sel');
+  const sl=$('sl'),c=cur.ctrl;sl.min=c.min;sl.max=c.max;sl.step=c.step;sl.value=c.val;$('slLabel').textContent=c.label;
+  $('steps').innerHTML=cur.steps.map((s,i)=>`<li><button data-i="${i}"><b>${i+1}</b><span>${rb(s.t)}${s.a?'<i class="mv" title="アニメーションあり">動</i>':''}</span></button></li>`).join('');
+  stepIdx=0;setPeek(false);update();showStep(0,true);bootRender();
+  setTimeout(()=>{if(cur&&cur.id===id)setPeek(true)},reduce?0:900);
+  window.scrollTo(0,0);
+}
+function closePlant(){goHome()}
+function setPeek(on){scene.classList.toggle('peeking',on);const b=$('peek');b.setAttribute('aria-pressed',on);b.textContent=on?'中を見ている(外から見る)':'外から見ている(中を見る)'}
+function update(){
+  const v=+$('sl').value,r=cur.calc(v);
+  scene.style.setProperty('--k',Math.max(.25,.35+r.k*1.1).toFixed(2));
+  const rot=r.rot||'.9s';scene.style.setProperty('--rot',rot);scene.style.setProperty('--rot0',rot);
+  scene.classList.toggle('stopped',!r.run||(inStory()&&cur&&!ST.plants.includes(cur.id)));
+  $('slOut').textContent=r.out;$('hint').innerHTML=rb(r.hint);
+  $('gauges').innerHTML=r.g.map(([a,b])=>`<div class="g"><small>${a}</small><b class="num">${b}</b></div>`).join('');
+  if(cur.fx)cur.fx(r,scene);
+}
+function showStep(i,quiet){
+  stepIdx=(i+cur.steps.length)%cur.steps.length;const s=cur.steps[stepIdx];
+  if(!quiet){setPeek(true);scene.classList.add('has-sel')}
+  scene.querySelectorAll('.part').forEach(g=>g.classList.toggle('on',!quiet&&g.dataset.part===s.p));
+  $('steps').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',j===stepIdx));
+  $('detail').innerHTML=`<h3>${stepIdx+1}. ${rb(s.t)}</h3><p class="gist">${rb(s.g)}</p>${animHTML(s.a)}<p>${rb(s.d)}</p><ul class="facts" aria-label="実物のデータ"><li class="fl">実物のデータ</li>${s.f.map(f=>`<li>${rb(f)}</li>`).join('')}</ul>`;
+  startAnim(s.a);
+  $('chain').innerHTML=cur.chain.map((c,j)=>`${j?'<i>→</i>':''}<span class="${j===s.e?'on':''}">${c}</span>`).join('');
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-id]');if(m){zoomTo(m.dataset.id);return}
+  if(!cur)return;
+  const st=e.target.closest('#steps button');if(st){showStep(+st.dataset.i);return}
+  const pt=e.target.closest('.part');if(pt&&cur){const i=cur.steps.findIndex(s=>s.p===pt.dataset.part);if(i>=0)showStep(i);return}
+  if(e.target.closest('#scene')&&cur){scene.classList.remove('has-sel');scene.querySelectorAll('.part.on').forEach(g=>g.classList.remove('on'))}
+});
+map.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.id){e.preventDefault();zoomTo(e.target.dataset.id)}});
+$('back').onclick=closePlant;
+$('peek').onclick=()=>setPeek(!scene.classList.contains('peeking'));
+$('sl').oninput=update;
+$('prev').onclick=()=>showStep(stepIdx-1);$('next').onclick=()=>showStep(stepIdx+1);
+/* ============ 送電ラボ ============ */
+const VOL=[100,6600,66000,220000,500000],GENV=26000;
+const VN={100:'100V',6600:'6,600V',26000:'2万6千V',66000:'6万6千V',220000:'22万V',500000:'50万V'};
+const TRS=[
+ {n:'発電所の変圧器',x:150,info:'発電機でつくった電気(約2万6千V)を、送電用の高い電圧に上げる変圧器です。発電所の中にあります。'},
+ {n:'超高圧変電所',x:420,info:'発電所から来た50万Vの電気を、22万Vなどに下げる最初の変電所です。広い土地が必要なので、まちからはなれた場所にあります。'},
+ {n:'一次変電所',x:650,info:'電圧をさらに6万6千Vなどに下げます。大きな工場や鉄道の変電所は、このあたりの高い電圧のまま電気を受け取ります。'},
+ {n:'配電用変電所',x:850,info:'まちの近くにあり、6,600Vに下げて電柱の配電線に流します。ビルや中くらいの工場は、6,600Vのまま受け取って、自分の建物の中で下げています。'},
+ {n:'柱上変圧器',x:1030,info:'電柱の上にのっている、灰色のバケツのような形の変圧器です。6,600Vを100V・200Vに下げて、引込線で家にとどけます。'}];
+const SEG=[
+ {n:'大きな鉄塔の送電線',len:'約100km',P:1e9,R:2,max:500000,d:'M150 268 L245 120 L335 120 L420 268',mx:290,why:'この鉄塔は50万Vまで'},
+ {n:'鉄塔の送電線',len:'約40km',P:3e8,R:1.6,max:220000,d:'M420 268 L505 178 L580 178 L650 268',mx:540,why:'この鉄塔は22万Vまで。電線が地面や建物に近い'},
+ {n:'小さな鉄塔の送電線',len:'約15km',P:3e7,R:2,max:66000,d:'M650 272 L722 222 L788 222 L850 272',mx:755,why:'この鉄塔は6万6千Vまで。まちの中を通る'},
+ {n:'電柱の配電線',len:'約3km',P:2e6,R:.4,max:6600,d:'M850 276 L905 250 L965 250 L1030 250',mx:940,why:'電柱の電線は6,600Vまで。すぐ下を人が歩いている'},
+ {n:'引込線',len:'約30m',P:5e3,R:.02,max:200,d:'M1030 272 L1150 286',mx:1082,why:'家の電気製品は100V・200V用'}];
+const LAB={tr:TRS.map(()=>({on:false,v:2})),hint:0,built:false};
+function labBuild(){
+  let s=`<rect x="14" y="246" width="96" height="84" class="wall"/><rect x="70" y="170" width="18" height="76" class="wall"/>${puffs(79,166,2)}${T(62,236,'発電所')}${T(62,296,'発電機','s')}${T(62,312,'2万6千V','s')}<path d="M110 300 H150 V268" class="wire" style="stroke:#58b9f5;stroke-width:5;fill:none"/>`;
+  s+=pylon(245,120,330)+pylon(335,120,330)+pylon(505,178,330)+pylon(580,178,330)+pylon(722,222,330)+pylon(788,222,330);
+  [905,965,1030].forEach(x=>s+=`<path class="steel" d="M${x} 330 V244 M${x-12} 252 H${x+12}"/>`);
+  SEG.forEach((g,i)=>{s+=`<path class="lglow" id="lg${i}" d="${g.d}"/><path class="lwire" id="lw${i}" d="${g.d}"/><path class="flow f-elec" id="lf${i}" d="${g.d}"/><g class="ldanger" id="ld${i}"><path d="M${g.mx-8} ${i<3?150+i*40:238} l10 -16 l-6 0 l8 -16 l-16 20 l7 0 z" fill="#ffe45c" stroke="#c0392b" stroke-width="1.5"/><text x="${g.mx+22}" y="${i<3?144+i*40:232}" class="lr bad" style="text-anchor:start">危険</text></g>`
+    +`<text class="lr b" x="${g.mx}" y="352">${g.n}</text><text class="lr" x="${g.mx}" y="370" id="lv${i}"></text><text class="lr" x="${g.mx}" y="388" id="li${i}"></text><text class="lr" x="${g.mx}" y="406" id="ll${i}"></text>`});
+  TRS.forEach((t,i)=>{const y=i<4?268:262;s+=`<g class="lnode" data-tr="${i}" tabindex="0" role="button" aria-label="${t.n}の説明">${i<4?`<rect class="yard" id="ly${i}" x="${t.x-26}" y="268" width="52" height="62" rx="4"/><path d="M${t.x-14} 296 q7 -12 14 0 q7 12 14 0 M${t.x-14} 314 q4 -9 7 0 q4 9 7 0 q4 -9 7 0 q4 9 7 0" class="steel" style="stroke:#ffbf3c"/>`:`<rect class="yard" id="ly4" x="${t.x+4}" y="262" width="22" height="30" rx="6"/>`}<circle class="badge" cx="${t.x}" cy="${i<4?252:228}" r="13"/><text class="badget" x="${t.x}" y="${i<4?257:233}">${i+1}</text></g>`});
+  s+=`<path d="M1140 330 V290 L1180 262 L1220 290 V330Z" class="wall"/><rect id="lwin" x="1164" y="296" width="32" height="24" rx="2" fill="#0a1d2b" stroke="#8aa3b2"/><text class="lr b" x="1222" y="352">家</text><text class="lr" x="1222" y="370" id="lh1"></text><text class="lr" x="1222" y="388" id="lh2"></text>`;
+  $('labSvg').innerHTML=s;
+  $('trow').innerHTML=TRS.map((t,i)=>`<div class="tc" id="tc${i}"><h4><i>${i+1}</i>${rb(t.n)}</h4><div class="io" id="tio${i}"></div><div class="bt"><button data-dn="${i}" aria-label="${t.n}の出す電圧を下げる">▼下げる</button><button data-up="${i}" aria-label="${t.n}の出す電圧を上げる">▲上げる</button></div><button class="tg" data-tg="${i}"></button></div>`).join('');
+  LAB.built=true;
+}
+const fmtA=a=>a>=100?Math.round(a).toLocaleString()+'A':a.toFixed(1)+'A';
+function labCalc(){let v=GENV,alive=1;const out=[];LAB.tr.forEach((t,i)=>{const vin=v;if(t.on)v=VOL[t.v];const g=SEG[i],loss=Math.min(1,g.P*g.R/(v*v));out.push({vin,v,I:g.P/v,loss,pin:alive,danger:v>g.max});alive*=1-loss});return{seg:out,arrive:alive}}
+function labUpdate(){
+  const r=labCalc(),sg=r.seg,total=1-r.arrive;
+  sg.forEach((x,i)=>{const dead=x.pin<.02,col=x.loss<.03?'#58b9f5':x.loss<.2?'#ffb347':'#ff5a3c';
+    $('lw'+i).style.stroke=dead?'#3a4a55':col;$('lg'+i).style.opacity=dead?0:Math.min(.85,x.loss*2.2);$('lg'+i).classList.toggle('hot',!dead&&x.loss>=.2);
+    $('lf'+i).style.opacity=dead||x.loss>=1?0:1;$('ld'+i).classList.toggle('on',x.danger&&!dead);
+    $('lv'+i).textContent=dead?'電気が来ていない':'電圧 '+VN[x.v];$('li'+i).textContent=dead?'':'電流 '+fmtA(x.I);
+    const ll=$('ll'+i);ll.textContent=dead?'':x.loss>=1?'ロス 100%(全部が熱に)':'ロス '+(x.loss*100).toFixed(1)+'%';ll.setAttribute('class','lr '+(x.loss<.03?'good':'bad'));
+    const t=LAB.tr[i];$('tc'+i).classList.toggle('off',!t.on);$('ly'+i).classList.toggle('off',!t.on);
+    $('tio'+i).innerHTML=t.on?`入る ${VN[x.vin]}<br>出す <b>${VN[x.v]}</b>`:`変圧器なし<br>${VN[x.vin]}のまま通す`;
+    const tc=$('tc'+i);tc.querySelector('[data-dn]').disabled=!t.on||t.v===0;tc.querySelector('[data-up]').disabled=!t.on||t.v===VOL.length-1;tc.querySelector('[data-tg]').textContent=t.on?'外す':'取りつける'});
+  const hv=sg[4].v,dead=sg[4].pin*(1-sg[4].loss)<.05,win=$('lwin');let h1,h2,hc;
+  if(dead){h1='電気がとどかない';h2='まっくら';hc='#0a1d2b'}else if(hv>200){h1=VN[hv]+'がとどいた';h2='電気製品がこわれる';hc='#ff5a3c'}else if(r.arrive<.85){h1='100Vでとどいた';h2='とどく量が少ない';hc='#7a6a2a'}else{h1='100Vでとどいた';h2='明かりがついた';hc='#ffe45c'}
+  win.setAttribute('fill',hc);$('lh1').textContent=h1;$('lh2').textContent=h2;$('lh2').setAttribute('class','lr '+(hc==='#ffe45c'?'good':'bad'));
+  const dg=sg.findIndex(x=>x.danger&&x.pin>=.02),m=[sg[0].loss<=.02,dg<0&&!dead,hv===100&&r.arrive>=.85,total<=.07&&hv===100];
+  const ML=['発電所を出る送電線のロスを2%以下にする','「危険」の出ている電線をなくして、家まで電気を通す','家に100Vでとどけて、明かりをつける','発電所から家までの全体のロスを7%以下にする'];
+  $('mission').innerHTML=ML.map((t,i)=>`<li class="${m[i]?'ok':''}"><i>✓</i><span>${t}</span></li>`).join('')+`<li style="grid-template-columns:1fr;color:var(--mute)"><span>いまの全体のロス：<b class="num" style="color:var(--amber)">${dead?'100':(total*100).toFixed(1)}%</b></span></li>`;
+  let msg;const none=LAB.tr.every(t=>!t.on),big=sg.findIndex(x=>x.loss>=.2&&x.pin>=.02);
+  if(none)msg='<b>変圧器が1つもない状態です。</b>発電機の2万6千Vのまま送ると、電流が3万8千Aをこえ、最初の送電線で電気がすべて熱になってしまいます。家には何もとどきません。まず①を取りつけて、電圧を上げてみよう。';
+  else if(big>=0)msg=`<b>${SEG[big].n}が熱くなっています。</b>電圧が${VN[sg[big].v]}だと、同じ量の電気を送るのに${fmtA(sg[big].I)}もの電流が必要で、電線の熱として${sg[big].loss>=1?'すべて':'約'+Math.round(sg[big].loss*100)+'%が'}失われます。この電線に流す電圧を上げると、電流がへってロスが小さくなります。`;
+  else if(dg>=0)msg=`<b>${SEG[dg].n}に${VN[sg[dg].v]}は高すぎます。</b>${SEG[dg].why}ので、放電や感電、火事の危険があります。ロスは小さくても、人の近くに高い電圧は流せません。手前の変圧器で電圧を下げよう。`;
+  else if(dead)msg='電気がとちゅうでなくなっています。赤くなっている電線をさがして、その電線の電圧を見直そう。';
+  else if(hv!==100)msg='家まで電気は来ていますが、電圧が合っていません。⑤の柱上変圧器で100Vにしよう。';
+  else if(!m[3])msg=`家に明かりがつきました。ただ、全体のロスが${(total*100).toFixed(1)}%あります。黄色の電線は、もう少しロスをへらせます。安全な範囲で、できるだけ高い電圧で送ろう。`;
+  else msg='<b>送電成功。</b>発電所で電圧を上げ、家に近づくにつれて少しずつ下げることで、ロスが小さく、安全に電気をとどけられました。';
+  $('labMsg').innerHTML=rb(msg);
+  $('labClear').innerHTML=m.every(Boolean)?`<div class="clear"><h4>ミッション クリア</h4><ul><li>電圧を上げると電流が小さくなり、電線で熱になって失われる電気がへる。</li><li>人の近くでは危険なので、変電所で段階的に電圧を下げる。</li><li>変圧器があるから、遠くの発電所の電気を安全に使える。</li></ul><div class="btnrow" style="margin-top:8px"><button class="btn pri" id="grandBtn">九州じゅうに電気を送る ▶</button></div><p class="note" style="margin:6px 0 0">そのあと、①〜⑤を1つだけ外して、何が起きるか見てみよう。</p></div>`:'';
+  const cl=m.every(Boolean);if(cl&&!LAB.wasClear&&!reduce)setTimeout(()=>{if(!$('labScreen').hidden&&LAB.wasClear)grandOpen()},1100);LAB.wasClear=cl;if(cl){storyLabClear();if(reduce)setTimeout(storyLabTalk,600)}
+}
+const LHINT=['遠くまで送る太い送電線ほど、高い電圧で送るとロスがへります。①で思いきり電圧を上げてみよう。','鉄塔や電柱は、家に近づくほど小さくなっています。小さい設備には、高い電圧を流せません。','②→③→④→⑤と進むにつれて、電圧を1段階ずつ下げていくと、うまくいきます。'];
+function openLab(){if(!LAB.built)labBuild();labUpdate()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-up],[data-dn],[data-tg],[data-tr]');if(!b||!b.closest('#labScreen'))return;
+  if(b.dataset.tr!=null){const t=TRS[+b.dataset.tr];$('labInfo').innerHTML='<b style="color:var(--amber)">'+(+b.dataset.tr+1)+' '+rb(t.n)+'</b>　'+rb(t.info);return}
+  const i=+(b.dataset.up??b.dataset.dn??b.dataset.tg),t=LAB.tr[i];
+  if(b.dataset.tg!=null)t.on=!t.on;else t.v=Math.max(0,Math.min(VOL.length-1,t.v+(b.dataset.up!=null?1:-1)));labUpdate()});
+$('labOff').onclick=()=>{LAB.tr.forEach(t=>t.on=false);labUpdate()};
+$('labHint').onclick=()=>{$('labHintTxt').textContent='ヒント：'+LHINT[LAB.hint%LHINT.length];LAB.hint++};
+
+/* ============ 送電成功：九州じゅうに明かりがともる ============ */
+const GR={on:false,built:false};
+const CITY=[['福岡',130.40,33.59,10],['北九州',130.88,33.88,6],['飯塚',130.69,33.65,1.2],['久留米',130.51,33.32,2.5],['佐賀',130.30,33.25,2],['唐津',129.97,33.45,1],['佐世保',129.72,33.18,2],['諫早',130.05,32.84,1.2],['長崎',129.87,32.75,3],['大牟田',130.45,33.03,1.2],['熊本',130.71,32.80,5],['八代',130.60,32.51,1.2],['人吉',130.76,32.21,.7],['天草',130.20,32.46,.7],['大分',131.61,33.24,3.5],['別府',131.49,33.28,1.3],['中津',131.19,33.60,1],['日田',130.94,33.32,.8],['延岡',131.66,32.58,1.2],['日向',131.62,32.42,.8],['宮崎',131.42,31.91,3],['都城',131.06,31.72,1.5],['鹿児島',130.56,31.60,4.5],['鹿屋',130.85,31.38,1],['薩摩川内',130.30,31.81,1]];
+const GEDGE=[['北九州','飯塚'],['飯塚','福岡'],['福岡','唐津'],['唐津','佐世保'],['佐世保','諫早'],['諫早','長崎'],['福岡','久留米'],['久留米','佐賀'],['佐賀','諫早'],['久留米','大牟田'],['大牟田','熊本'],['熊本','八代'],['八代','人吉'],['人吉','都城'],['八代','薩摩川内'],['薩摩川内','鹿児島'],['鹿児島','都城'],['都城','宮崎'],['宮崎','日向'],['日向','延岡'],['延岡','大分'],['大分','別府'],['別府','中津'],['中津','北九州'],['久留米','日田'],['日田','別府'],['都城','鹿屋'],['熊本','天草'],
+ ['@matsuura','佐世保'],['@matsuura','唐津'],['@genkai','唐津'],['@hibiki','北九州'],['@shinoita','大分'],['@hatchobaru','日田'],['@hatchobaru','別府'],['@kamishiiba','延岡'],['@kamishiiba','熊本'],['@nanatsujima','鹿児島']];
+function grandBuild(){
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,gauss=()=>(rnd()+rnd()+rnd()+rnd()-2)*1.1;
+  GR.land=new Path2D(Object.values(PREFD).filter(p=>p.k).map(p=>p.d).join(''));GR.far=new Path2D(Object.values(PREFD).filter(p=>!p.k).map(p=>p.d).join(''));
+  const N={};CITY.forEach(([n,lo,la,w])=>{const[x,y]=PRJ([lo,la]).map(Number);N[n]={x,y,w,t:1e9,city:1,n}});
+  PLANTS.forEach((p,i)=>{const[x,y]=PRJ([p.lon,p.lat]).map(Number);N['@'+p.id]={x,y,t:1.2+i*.3,plant:p}});
+  const E=GEDGE.map(([a,b])=>({a:N[a],b:N[b],len:Math.hypot(N[a].x-N[b].x,N[a].y-N[b].y)}));
+  for(let k=0;k<60;k++)E.forEach(e=>{const d=e.len/120;if(e.a.t+d<e.b.t)e.b.t=e.a.t+d;if(e.b.t+d<e.a.t)e.a.t=e.b.t+d});
+  const nodes=Object.values(N),cities=nodes.filter(n=>n.city),tw=cities.reduce((s,c)=>s+c.w,0);
+  const c=document.createElement('canvas').getContext('2d'),L=[];let guard=0;
+  while(L.length<2800&&guard++<60000){let x,y;
+    if(rnd()<.68){let r=rnd()*tw,ci=cities[0];for(const q of cities){r-=q.w;if(r<=0){ci=q;break}}const s=9+Math.sqrt(ci.w)*9;x=ci.x+gauss()*s;y=ci.y+gauss()*s}else{x=rnd()*690;y=rnd()*850}
+    if(!c.isPointInPath(GR.land,x,y))continue;let best=1e9,bt=0;nodes.forEach(n=>{const d=Math.hypot(n.x-x,n.y-y);if(d<best){best=d;bt=n.t}});
+    L.push({x,y,t:bt+Math.min(2.6,best/45)+rnd()*.7,ph:rnd()*6.28,s:1.1+rnd()*1.5,warm:rnd()<.8})}
+  GR.N=N;GR.E=E;GR.L=L;GR.cities=cities;GR.end=Math.max(...L.map(l=>l.t))+.5;GR.built=true;
+}
+function grandOpen(){
+  if(!GR.built)grandBuild();const ov=$('grand'),cv=$('grandCv');ov.hidden=false;GR.on=true;$('grandEnd').classList.remove('show');$('grandCap').textContent='発電所が動き出した';
+  const c=cv.getContext('2d');let t0=performance.now(),shown=false;
+  function frame(now){if(!GR.on)return;const dpr=Math.min(2,window.devicePixelRatio||1),W=ov.clientWidth,H=ov.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const t=reduce?GR.end+2:(now-t0)/1000,s=Math.min(W/690,H/850)*.98,ox=(W-690*s)/2,oy=(H-850*s)/2;
+    c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.fillStyle='#02080e';c.fillRect(0,0,W,H);
+    c.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);const fade=clamp(t/1.2);
+    c.globalAlpha=fade;c.fillStyle='#07131a';c.fill(GR.far);c.fillStyle='#0d2129';c.fill(GR.land);c.strokeStyle='#2b5a6c';c.lineWidth=.8;c.stroke(GR.land);c.globalAlpha=1;
+    c.globalCompositeOperation='lighter';
+    GR.cities.forEach(n=>{const a=clamp((t-n.t-.6)/2.5);if(a<=0)return;const r=22+Math.sqrt(n.w)*20,g=c.createRadialGradient(n.x,n.y,0,n.x,n.y,r);g.addColorStop(0,`rgba(255,190,90,${.5*a})`);g.addColorStop(1,'rgba(255,190,90,0)');c.fillStyle=g;c.fillRect(n.x-r,n.y-r,r*2,r*2)});
+    GR.E.forEach(e=>{const[a,b]=e.a.t<=e.b.t?[e.a,e.b]:[e.b,e.a],f=clamp((t-a.t)/Math.max(.01,e.len/120));if(f<=0)return;const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f;
+      c.strokeStyle='rgba(255,191,60,.16)';c.lineWidth=5;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);c.stroke();c.strokeStyle='rgba(255,215,130,.85)';c.lineWidth=1.3;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(x,y);c.stroke();
+      if(f<1){dot(c,x,y,4,'rgba(255,255,255,.95)');dot(c,x,y,9,'rgba(255,200,90,.35)')}else{const u=frac(t*.5+e.len*.013);dot(c,a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u,2.2,'rgba(255,255,255,.9)')}});
+    GR.L.forEach(l=>{if(t<l.t)return;const a=clamp((t-l.t)/.35),tw=.72+.28*Math.sin(t*3+l.ph),pop=1+Math.max(0,1-(t-l.t)/.5)*1.8;c.fillStyle=l.warm?`rgba(255,214,140,${a*tw})`:`rgba(210,232,255,${a*tw})`;const r=l.s*pop;c.fillRect(l.x-r/2,l.y-r/2,r,r)});
+    c.globalCompositeOperation='source-over';
+    PLANTS.forEach(p=>{const n=GR.N['@'+p.id],a=clamp((t-n.t)/.5);if(a<=0)return;const pu=1+Math.max(0,1-(t-n.t)/1.2)*3;c.globalAlpha=a*.35;dot(c,n.x,n.y,9*pu,p.c);c.globalAlpha=a;dot(c,n.x,n.y,4.5,p.c);dot(c,n.x,n.y,2,'#fff');c.globalAlpha=1});
+    const lit=GR.L.reduce((k,l)=>k+(t>=l.t),0);$('grandCap').textContent=t<1.2?'夜の九州':t<3.4?'発電所が動き出した':lit<GR.L.length*.97?'送電線を通って、電気が広がっていく':'九州じゅうに明かりがともった';
+    if(!shown&&t>GR.end){shown=true;$('grandEnd').classList.add('show')}
+    if(reduce){if(!shown){shown=true;$('grandEnd').classList.add('show')}return}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);$('grandClose').focus();
+}
+function grandClose(){GR.on=false;$('grand').hidden=true;storyLabTalk()}
+document.addEventListener('click',e=>{if(e.target.closest('#grandBtn'))grandOpen();else if(e.target.closest('#grandClose'))grandClose();else if(e.target.closest('#grandAgain')){GR.on=false;setTimeout(grandOpen,30)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GR.on)grandClose()});
+
+/* ============ 電力指令ゲーム ============ */
+const G={};const DKEY=[[0,760],[4,720],[7,820],[9,940],[12,920],[13,950],[17,980],[19,1060],[21,980],[24,800]];
+const demand=t=>{for(let i=1;i<DKEY.length;i++)if(t<=DKEY[i][0]){const[a,b]=DKEY[i-1],[c,d]=DKEY[i];return b+(d-b)*(t-a)/(c-a)}return 800};
+const cloud=t=>t>13.6&&t<15.2?1-.45*Math.sin(Math.PI*(t-13.6)/1.6):1;
+const solarRaw=t=>620*Math.pow(Math.max(0,Math.sin(Math.PI*(t-6)/12)),1.2)*cloud(t);
+const windAt=t=>35+18*Math.sin(t*.9+1);
+function gReset(){Object.assign(G,{t:0,run:false,done:false,coal:330,f:60,ok:0,co2:0,waste:0,res:.3,water:1,hist:[],pumpedIn:0,pumpedOut:0,last:0,speed:G.speed||1});
+  $('gCoal').value=330;$('gLng').value=0;$('gHyd').value=0;$('gPump').value=0;$('gCut').value=0;$('gStart').textContent='スタート';$('gResult').hidden=true;gStep(0);gDraw()}
+function gStep(dt){
+  const t=G.t,cT=+$('gCoal').value;G.coal+=Math.max(-50*dt,Math.min(50*dt,cT-G.coal));
+  let lng=+$('gLng').value,hyd=+$('gHyd').value,p=+$('gPump').value;const cut=+$('gCut').value/100;
+  if(G.water<=0)hyd=0;if(p<0&&G.res>=1)p=0;if(p>0&&G.res<=0)p=0;
+  G.water=Math.max(0,G.water-hyd*dt/500);G.res=Math.max(0,Math.min(1,G.res-(p>0?p:p*.7)*dt/1000));
+  if(p<0)G.pumpedIn+=-p*dt;else G.pumpedOut+=p*dt;
+  const sr=solarRaw(t),sun=sr*(1-cut),wind=windAt(t);G.waste+=sr*cut*dt;
+  const parts=[400,G.coal,lng,hyd,Math.max(0,p),wind,sun],S=parts.reduce((a,b)=>a+b,0),D=demand(t)+Math.max(0,-p);
+  const ft=60+Math.max(-1.6,Math.min(1.6,(S-D)/D*8));G.f+=(ft-G.f)*Math.min(1,dt*6+ (dt?0:1));
+  if(Math.abs(G.f-60)<=.2)G.ok+=dt;G.co2+=(G.coal*9+lng*4.5)*dt;
+  if(!G.hist.length||t-G.hist[G.hist.length-1].t>=.1)G.hist.push({t,parts,D});
+  const hz=$('gHz'),st=$('gSt'),dv=G.f-60,ad=Math.abs(dv);hz.textContent=G.f.toFixed(2);
+  const col=ad<=.2?'#7fe0a3':ad<=.5?'#ffb347':'#ff6b5a';hz.style.color=col;st.style.color=col;st.textContent=ad<=.2?'Hz　安定':ad<=.5?(dv>0?'Hz　発電しすぎ':'Hz　発電が足りない'):(dv>0?'Hz　停電の危険(多すぎ)':'Hz　停電の危険(不足)');
+  $('gNeedle').style.left=(50+Math.max(-1,Math.min(1,dv))*50)+'%';
+  $('gD').textContent=Math.round(D)+' 万kW';$('gS').textContent=Math.round(S)+' 万kW';$('gSun').textContent=Math.round(sun+wind)+' 万kW';
+  $('oCoal').textContent=Math.round(G.coal)+(Math.abs(cT-G.coal)>2?' → '+cT:'')+' 万kW';$('oLng').textContent=lng+' 万kW';$('oHyd').textContent=(G.water<=0?'水切れ ':'')+hyd+' 万kW';
+  $('oPump').textContent=p<0?'くみ上げ '+(-p)+' 万kW':p>0?'発電 '+p+' 万kW':(+$('gPump').value<0?'上の池が満水':+$('gPump').value>0?'上の池が空':'休み');$('oCut').textContent=Math.round(cut*100)+'%';
+  $('mWater').style.width=G.water*100+'%';$('mRes').style.width=G.res*100+'%';
+  const h=Math.floor(t)%24,mm=Math.floor((t%1)*60/10)*10;$('gClock').textContent=t>=24?'24:00':h+':'+String(mm).padStart(2,'0');
+  $('gHint').textContent=!G.run&&t===0?'スタートをおすと時間が進みます。白い線(使う量)に、発電量の山の高さを合わせよう。':t<6?'夜：使う電気は少なめ。原子力は一定なので、石炭火力で合わせよう。':t<10?'朝：みんなが活動を始め、使う電気がふえる。太陽光もふえてくる。':t>13.6&&t<15.2?'雲が出て太陽光が急にへった。すぐ動かせるLNG火力や水力でカバーしよう。':t<16?'昼：太陽光がたくさん発電。あまると周波数が上がる。火力を下げ、揚水で水をくみ上げよう。':t<20.5?'夕方：太陽光がなくなるのに、使う電気は1日で最大。LNG・水力・揚水発電を使おう。':'夜：使う電気がへっていく。発電しすぎに注意。';
+}
+function gDraw(){const cv=$('gChart'),dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==760*dpr){cv.width=760*dpr;cv.height=300*dpr}const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,760,300);
+  const X=t=>44+t/24*706,Y=v=>270-v/1400*255,COL=['#c79bff','#b5683a','#ffb347','#58b9f5','#2fd0c0','#7fe0c3','#ffe45c'];
+  for(let v=0;v<=1400;v+=200){line(c,[[44,Y(v)],[750,Y(v)]],'#16384c',1);txt(c,v,38,Y(v)+4,'#9db6c2',10,'right')}
+  for(let h=0;h<=24;h+=3)txt(c,h+'時',X(h),288,'#9db6c2',10);txt(c,'万kW',6,12,'#9db6c2',10,'left');
+  const H=G.hist;if(H.length>1)for(let k=6;k>=0;k--){c.beginPath();c.moveTo(X(H[0].t),Y(0));H.forEach(p=>c.lineTo(X(p.t),Y(p.parts.slice(0,k+1).reduce((a,b)=>a+b,0))));c.lineTo(X(H[H.length-1].t),Y(0));c.fillStyle=COL[k];c.fill()}
+  const fut=[];for(let t=0;t<=24;t+=.25)fut.push([X(t),Y(demand(t))]);c.setLineDash([5,5]);line(c,fut,'rgba(255,255,255,.65)',2);c.setLineDash([]);
+  if(H.length>1)line(c,H.map(p=>[X(p.t),Y(p.D)]),'#fff',3);
+  line(c,[[X(G.t),15],[X(G.t),270]],'#ff6fa5',2);txt(c,'いま',X(G.t),12,'#ff6fa5',11)}
+function gLoop(now){if(!G.run)return;const dt=Math.min(.1,(now-G.last)/1000)*G.speed/7;G.last=now;G.t+=dt;gStep(dt);gDraw();if(G.t>=24){G.run=false;G.done=true;gEnd();return}requestAnimationFrame(gLoop)}
+function gEnd(){const pct=Math.round(G.ok/24*100),rank=pct>=90?'S':pct>=75?'A':pct>=50?'B':'C';$('gStart').textContent='もう一度';
+  const tips=[];
+  tips.push(G.pumpedIn>200?'昼にあまった電気で揚水の水をくみ上げた。電気を「水の高さ」に変えてためる工夫です。':'昼は太陽光で電気があまります。揚水発電で水をくみ上げると、あまった電気をためられます。');
+  tips.push(G.pumpedOut>150?'ためた水を、電気が足りなくなる時間の発電に使えた。':'夕方は太陽光がなくなり、使う量は最大に。昼にくみ上げた水で発電すると乗りきれます。');
+  tips.push(G.waste>150?'太陽光を'+Math.round(G.waste)+'万kWhぶん止めた。火力を早めに下げたり、くみ上げをふやしたりすると、むだをへらせます。':'太陽光をほとんどむだにしなかった。');
+  tips.push('石炭火力は動きがおそいので先を読んで動かし、急な変化はLNG火力や水力で合わせる。発電所ごとの得意を組み合わせるのがコツです。');
+  const r=$('gResult');r.hidden=false;r.className='pad res';r.innerHTML=`<h3>1日の結果</h3><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div class="rank">${rank}</div><table><tr><td>60Hzを守れた時間</td><td>${pct}%</td></tr><tr><td>CO₂の排出(目安)</td><td>${(G.co2/10000).toFixed(1)} 万t</td></tr><tr><td>止めた太陽光</td><td>${Math.round(G.waste)} 万kWh</td></tr></table></div><ul>${tips.map(t=>'<li>'+rb(t)+'</li>').join('')}</ul>`;r.scrollIntoView({block:'nearest'});storyGame(rank)}
+$('gStart').onclick=()=>{if(G.done){gReset()}G.run=!G.run;$('gStart').textContent=G.run?'一時停止':'再開';if(G.run){G.last=performance.now();requestAnimationFrame(gLoop)}};
+$('gReset').onclick=gReset;
+$('gSpeed').onclick=()=>{G.speed=G.speed===1?.5:G.speed===.5?2:1;$('gSpeed').textContent='速さ：'+(G.speed===1?'ふつう':G.speed===.5?'ゆっくり':'速い')};
+['gCoal','gLng','gHyd','gPump','gCut'].forEach(id=>$(id).oninput=()=>{if(!G.run){gStep(0);gDraw()}});
+function openGame(){if(G.t===undefined)gReset();else{gStep(0);gDraw()}}
+
+/* ============ 確認クイズ ============ */
+const QUIZ=[
+ {q:'火力・原子力・地熱発電に共通しているしくみはどれ？',c:['蒸気の力でタービンを回す','光を直接電気に変える','水を高いところから落とす','風で羽根を回す'],e:'熱のもと(燃料・核分裂・地下の熱)はちがっても、蒸気でタービンを回し、発電機を回すところは同じです。'},
+ {q:'発電機の中で電気が生まれるしくみを何という？',c:['電磁誘導','核分裂','光合成','蒸発'],e:'コイルのそばで磁石を回すと電流が流れます。これが電磁誘導です。'},
+ {q:'新大分発電所のコンバインドサイクル発電が、少ない燃料でたくさん発電できる理由は？',c:['ガスタービンを回したあとの熱で、蒸気タービンも回すから','石炭を細かい粉にするから','燃料を使わないから','夜だけ発電するから'],e:'捨てるはずの排ガスの熱でお湯をわかし、2回発電します。'},
+ {q:'水力発電の出力を大きくするには？',c:['水の量を多くし、落ちる高さを高くする','水を温める','水車をゆっくり回す','ダムを低くする'],e:'出力は「水の量×落ちる高さ」で決まります。'},
+ {q:'発電所で電圧を50万Vなどに上げてから送るのはなぜ？',c:['電流が小さくなり、電線で熱になって失われる電気がへるから','電気が速く進むから','電線を細く見せるため','電気の量がふえるから'],e:'同じ量の電気を送るとき、電圧が高いほど電流は小さくてすみ、電線の発熱(ロス)がへります。'},
+ {q:'もし変圧器がなく、発電機の電圧のまま遠くへ送ったら？',c:['大きな電流が流れて電線が熱くなり、ほとんどとどかない','ふつうにとどく','電気がふえてとどく','周波数が変わる'],e:'送電ラボで確かめたとおり、電圧が低いと電流が大きくなり、電気は熱になって失われます。'},
+ {q:'発電所から来た50万Vを、最初に下げる変電所は？',c:['超高圧変電所','配電用変電所','柱上変圧器','家のブレーカー'],e:'超高圧変電所→一次変電所→配電用変電所→柱上変圧器の順に、少しずつ下げていきます。'},
+ {q:'電柱の上で6,600Vを100V・200Vに下げているものは？',c:['柱上変圧器','超高圧変電所','発電機','復水器'],e:'電柱の上の、灰色のバケツのような形の機械が柱上変圧器です。'},
+ {q:'ロスが少ないのに、家の近くまで50万Vのまま送らないのはなぜ？',c:['高い電圧は危険で、大きな鉄塔と広い場所が必要だから','電気がおそくなるから','電気の色が変わるから','法律で昼しか送れないから'],e:'人の近くでは安全が第一。だから、家に近づくほど電圧を下げます。'},
+ {q:'「使う量」より「発電する量」が多すぎると、どうなる？',c:['周波数が60Hzより上がり、停電の危険がある','あまった電気が電線にたまる','電気代が0円になる','何も起きない'],e:'電気はためられないので、使う量と発電量をいつも同じにします(同時同量)。'},
+ {q:'晴れた昼、太陽光で電気があまりそうなとき、電気をむだにしない工夫は？',c:['揚水発電で水をくみ上げておく','石炭火力をふやす','原子力をふやす','変圧器を外す'],e:'あまった電気で水を上の池にくみ上げ、夕方にその水で発電します。'},
+ {q:'天気の急な変化に合わせて、出力をすばやく変えられる発電は？',c:['LNG火力や水力','原子力','太陽光','地熱'],e:'LNG火力と水力は、短い時間で出力を上げ下げできる調整役です。'}];
+const QZ={i:0,score:0,order:[],miss:[]};
+function qStart(){QZ.i=0;QZ.score=0;QZ.miss=[];QZ.order=QUIZ.map(q=>q.c.map((_,k)=>k).sort(()=>Math.random()-.5));qShow()}
+function qShow(){const b=$('quizBox');if(QZ.i>=QUIZ.length){const n=QUIZ.length,s=QZ.score;
+   b.innerHTML=`<p class="qn">結果</p><p class="qq">${n}問中 ${s}問 正解${s===n?'。全問正解！':''}</p>${QZ.miss.length?'<p class="msg">まちがえた問題：</p><ul>'+QZ.miss.map(k=>'<li>'+rb(QUIZ[k].q)+'<br><span style="color:#7fe0a3">答え：'+rb(QUIZ[k].c[0])+'</span></li>').join('')+'</ul>':'<p class="msg">発電から送電まで、しっかり理解できています。</p>'}<div class="btnrow" style="margin-top:12px"><button class="btn pri" id="qAgain">もう一度ちょうせん</button><button class="btn backHome">地図にもどる</button></div>`;$('qAgain').onclick=qStart;storyQuiz(s);return}
+  const q=QUIZ[QZ.i];b.innerHTML=`<div class="qprog"><i style="width:${QZ.i/QUIZ.length*100}%"></i></div><p class="qn" style="margin-top:10px">第${QZ.i+1}問 / ${QUIZ.length}問</p><p class="qq">${rb(q.q)}</p><div class="qc">${QZ.order[QZ.i].map(k=>`<button data-k="${k}">${rb(q.c[k])}</button>`).join('')}</div><div id="qFb" aria-live="polite"></div>`}
+$('quizBox').addEventListener('click',e=>{const bt=e.target.closest('.qc button');if(!bt||bt.disabled)return;const q=QUIZ[QZ.i],ok=bt.dataset.k==='0';
+  $('quizBox').querySelectorAll('.qc button').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('right')});if(ok)QZ.score++;else{bt.classList.add('wrong');QZ.miss.push(QZ.i)}
+  $('qFb').innerHTML=`<div class="qe"><b class="${ok?'o':'x'}">${ok?'正解！':'ざんねん'}</b>　${rb(q.e)}</div><div class="btnrow" style="margin-top:10px"><button class="btn pri" id="qNext">${QZ.i+1<QUIZ.length?'次の問題へ':'結果を見る'}</button></div>`;$('qNext').onclick=()=>{QZ.i++;qShow()};$('qNext').focus()});
+
+/* ============ ストーリー ============ */
+const SKEY='denki-no-tabi-v1';
+let ST={started:false,free:false,plants:[],lab:false,labTalk:false,game:null,quiz:null,ended:false};
+try{const v=JSON.parse(localStorage.getItem(SKEY));if(v&&typeof v==='object')ST=Object.assign(ST,v)}catch(e){}
+const saveST=()=>{try{localStorage.setItem(SKEY,JSON.stringify(ST))}catch(e){}};
+const inStory=()=>ST.started&&!ST.free;
+const BOOT={
+ matsuura:{q:'ボイラーでつくった何の力で、タービンを回している？',c:['高温・高圧の蒸気','石炭の粉','海水'],h:3},
+ genkai:{q:'原子炉の中で熱を出しているのは何？',c:['ウランの核分裂','石炭が燃えること','太陽の光'],h:0},
+ hibiki:{q:'大きな羽根のゆっくりした回転を、速い回転に変える装置は？',c:['増速機','復水器','制御棒'],h:1},
+ shinoita:{q:'ガスタービンを回したあとに残った熱は、どう使っている？',c:['お湯をわかして、蒸気タービンも回す','そのまま全部捨てる','LNGを冷やすのに使う'],h:5},
+ hatchobaru:{q:'タービンを回す蒸気は、どこから来ている？',c:['地下の熱でできた蒸気を、井戸で取り出す','石炭を燃やしてつくる','海水を温めてつくる'],h:1},
+ kamishiiba:{q:'水力発電で、つくれる電気を大きくするには？',c:['水の量を多くし、落ちる高さを高くする','水を温める','ダムの水をへらす'],h:2},
+ nanatsujima:{q:'パネルでできた直流の電気を、交流に変える装置は？',c:['パワーコンディショナ','柱上変圧器','気水分離器'],h:3}};
+const TALK={
+ pro:[['N','ある夜のこと。九州じゅうの明かりが、ふっと消えた。'],['N','ここは、九州の電気を見守る「中央給電指令所」。きみは今日配属されたばかりの、新人指令員だ。'],
+  ['A','新人さん、来てくれて助かった！ 私はあかり。ここの指令員だよ。'],['A','大きなトラブルで、九州の発電所がぜんぶ止まってしまったの。安全のために自動で止まっただけだから、こわれてはいないはず。'],
+  ['A','でもね、発電所はスイッチ1つでは動かない。しくみを知っている人が、1つずつ起こしていく必要があるんだ。'],['A','まずは地図から発電所をえらんで、中のしくみを確かめよう。「再起動チェック」に正解すると、その発電所が動き出すよ。3か所動かせば、次に進める！']],
+ ch1:[['A','やった、発電所が動き出した！ 指令所のメーターにも、電気が出てきたよ。'],['A','……あれ？ でも、まちの明かりはまだ消えたままだね。'],['A','発電所の電気が、家までとどいていないんだ。とちゅうの変電所の変圧器が、ぜんぶ外れてしまったみたい。'],['A','次は「送電ラボ」で、発電所から家までの道をつなごう。残りの発電所も、あとで起こしてあげてね。']],
+ ch2:[['A','見て！ 九州じゅうに明かりがもどった！'],['A','電圧を上げて送り、少しずつ下げてとどける。きみが組み立てたのと同じしくみが、本物の九州でも毎日はたらいているんだよ。'],['N','東の空が明るくなってきた。まちが動き出す。'],['A','ここからが指令員の本番。電気はためておけないから、使う量と発電する量を、1日じゅうぴったり合わせ続けなきゃいけない。'],['A','次は「電力指令ゲーム」。24時間、60Hzを守りきろう！']],
+ ch3ok:[['A','60Hzを守りきったね。おつかれさま！'],['A','昼は太陽光があまって、夕方は足りなくなる。発電所ごとの得意を組み合わせるのが、私たち指令員の仕事なんだ。'],['A','さあ、最後は指令員の認定試験。ここまでに見てきたことを思い出せば、きっとだいじょうぶ。']],
+ ch3ng:[['A','あぶない場面もあったけど、なんとか1日を乗りきったね。'],['A','石炭火力は早めに動かす。急な変化はLNGや水力で合わせる。昼は揚水でくみ上げる。この3つを意識して、もう一度ちょうせんしてみるのもおすすめだよ。'],['A','準備ができたら、最後の認定試験に進もう。']],
+ end:[['A','合格！ おめでとう。きみは今日から、正式な指令員だよ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','今夜も九州に、明かりがともっている。']],
+ fail:[['A','おしい！ あと少しだったね。'],['A','まちがえた問題を見直して、もう一度受けてみよう。発電所や送電ラボにもどって確かめてもいいよ。']]};
+const AVA='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="24" fill="#ffd9b3"/><path d="M14 40 Q14 12 40 12 Q66 12 66 40 Z" fill="#ffbf3c"/><rect x="10" y="38" width="60" height="7" rx="3.5" fill="#e09a12"/><rect x="36" y="12" width="8" height="26" fill="#e09a12"/><circle cx="31" cy="52" r="3" fill="#2b2b2b"/><circle cx="49" cy="52" r="3" fill="#2b2b2b"/><path d="M32 61 Q40 68 48 61" fill="none" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const TK={q:[],i:0,then:null};
+function talk(lines,then){TK.q=lines;TK.i=0;TK.then=then;$('talk').hidden=false;talkShow()}
+function talkShow(){const[w,t]=TK.q[TK.i];$('talkAva').innerHTML=w==='A'?AVA:'';$('talk').classList.toggle('narr',w==='N');$('talkName').textContent=w==='A'?'あかり先輩':'';$('talkText').innerHTML=rb(t);$('talkNext').textContent=TK.i+1<TK.q.length?'次へ ▶':'OK';$('talkNext').focus()}
+function talkNext(){if(++TK.i<TK.q.length)talkShow();else{$('talk').hidden=true;const f=TK.then;TK.then=null;if(f)f()}}
+function storyRender(){
+  const b=$('storyBox'),n=ST.plants.length,c1=n>=3,started=ST.started;
+  document.body.classList.toggle('story-on',inStory());
+  if(!started){b.innerHTML=`<p class="steaser">ある夜、九州じゅうの明かりが消えた。きみは新人の指令員として、発電所を起こし、電気をとどけ、まちの明かりを取りもどす。</p><div class="btnrow"><button class="btn pri" id="stStart">物語をはじめる</button><button class="btn" id="stFree">物語なしで自由に使う</button></div>`}
+  else{const rows=[
+    {t:'第1章　発電所を起こせ',s:ST.free?'地図から発電所をえらぶ':`再起動 ${n} / 7 か所${c1?(n<7?'(クリア。残りも起こせる)':'(全発電所が運転中)'):'(あと'+(3-n)+'か所で次へ)'}`,done:c1,open:true,go:''},
+    {t:'第2章　電気をとどけろ',s:ST.lab?'九州に明かりがもどった':'送電ラボで、発電所から家まで道をつなぐ',done:ST.lab,open:c1,go:'soden'},
+    {t:'第3章　60Hzを守れ',s:ST.game?'結果：'+ST.game+' ランク':'電力指令ゲームで、1日の電気を守る',done:!!ST.game,open:ST.lab,go:'shirei'},
+    {t:'最終章　指令員認定試験',s:ST.quiz!=null?'12問中 '+ST.quiz+'問 正解'+(ST.quiz>=9?'(合格)':'(9問で合格)'):'確認クイズ。9問正解で合格',done:ST.quiz>=9,open:!!ST.game,go:'quiz'}];
+   b.innerHTML=rows.map(r=>{const op=r.open||ST.free;return `<div class="chap ${r.done?'done':''} ${op?'':'lock'}"><i>${r.done?'✓':op?'▶':'・'}</i><div><b>${r.t}</b><small>${r.s}</small></div>${r.go?`<button class="btn${op&&!r.done?' pri':''}" data-mode="${r.go}" ${op?'':'disabled'}>${op?(r.done?'もう一度':'進む'):'まだ'}</button>`:`<span class="chapnote">地図から</span>`}</div>`}).join('')
+    +(ST.ended?`<div class="cert"><b>指令員 認定証</b><span>再起動した発電所 ${n}か所／電力指令 ${ST.game}ランク／認定試験 ${ST.quiz}問正解</span></div>`:'')
+    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
+  document.querySelectorAll('#map .mk').forEach(g=>g.classList.toggle('sleep',inStory()&&!ST.plants.includes(g.dataset.id)));
+  document.querySelectorAll('#plist .pbtn').forEach(g=>{const on=ST.plants.includes(g.dataset.id);g.classList.toggle('sleep',inStory()&&!on);const st=g.querySelector('.stt');if(st)st.textContent=inStory()?(on?'運転中':'停止中'):''});
+}
+function bootRender(msg){const b=$('bootBox');if(!cur||!inStory()){b.innerHTML='';return}
+  if(ST.plants.includes(cur.id)){b.innerHTML=`<div class="boot ok"><b>運転中</b>　この発電所は再起動ずみです。</div>`;return}
+  const q=BOOT[cur.id],ord=q.ord||(q.ord=[0,1,2].sort(()=>Math.random()-.5));
+  b.innerHTML=`<div class="boot"><b>再起動チェック</b><span>下の工程でしくみを確かめてから答えよう。正解すると発電所が動き出す。</span><p>${rb(q.q)}</p><div class="qc">${ord.map(k=>`<button data-boot="${k}">${rb(q.c[k])}</button>`).join('')}</div>${msg?`<p class="bootmsg">${msg}</p>`:''}</div>`}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#talkNext')){talkNext();return}
+  if(e.target.closest('#stStart')){ST.started=true;ST.free=false;saveST();talk(TALK.pro,storyRender);return}
+  if(e.target.closest('#stFree')){ST.started=true;ST.free=true;saveST();storyRender();return}
+  if(e.target.closest('#stStory')){ST.free=false;saveST();storyRender();return}
+  if(e.target.closest('#stReset')){ST={started:false,free:false,plants:[],lab:false,labTalk:false,game:null,quiz:null,ended:false};saveST();storyRender();return}
+  const bt=e.target.closest('[data-boot]');if(bt&&cur){const q=BOOT[cur.id];
+    if(bt.dataset.boot==='0'){ST.plants.push(cur.id);saveST();bootRender();storyRender();scene.classList.remove('stopped');if(ST.plants.length===3)setTimeout(()=>talk(TALK.ch1,storyRender),700)}
+    else{showStep(q.h);bootRender('ちがうみたい。工程'+(q.h+1)+'「'+cur.steps[q.h].t+'」を開いたので、読んでからもう一度。')}}
+});
+function storyLabClear(){if(!ST.started)return;if(!ST.lab){ST.lab=true;saveST();storyRender()}}
+function storyLabTalk(){if(inStory()&&ST.lab&&!ST.labTalk){ST.labTalk=true;saveST();talk(TALK.ch2,storyRender)}}
+function storyGame(rank){if(!ST.started)return;const order='CBAS';if(!ST.game||order.indexOf(rank)>order.indexOf(ST.game))ST.game=rank;saveST();storyRender();if(inStory())setTimeout(()=>talk(rank==='C'?TALK.ch3ng:TALK.ch3ok,storyRender),1200)}
+function storyQuiz(score){if(!ST.started)return;if(ST.quiz==null||score>ST.quiz)ST.quiz=score;const pass=score>=9,first=pass&&!ST.ended;if(pass)ST.ended=true;saveST();storyRender();if(inStory())setTimeout(()=>talk(pass?TALK.end:TALK.fail,first?()=>{goHome();window.scrollTo(0,0)}:null),600)}
+
+/* ============ モードの切りかえ ============ */
+const MODES={soden:['labScreen',openLab],shirei:['gameScreen',openGame],quiz:['quizScreen',qStart]};
+function show(scr){['mapScreen','plantScreen','labScreen','gameScreen','quizScreen'].forEach(s=>$(s).hidden=s!==scr);window.scrollTo(0,0)}
+function openMode(m){cur=null;animTok++;show(MODES[m][0]);try{history.replaceState(null,'','#'+m)}catch(e){}MODES[m][1]()}
+function goHome(){cur=null;animTok++;G.run=false;if(G.t>0&&!G.done)$('gStart').textContent='再開';show('mapScreen');storyRender();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){if(!m.disabled)openMode(m.dataset.mode);return}if(e.target.closest('.backHome'))goHome()});
+function route(){const id=location.hash.slice(1);if(PLANTS.some(p=>p.id===id)){if(!cur||cur.id!==id)openPlant(id)}else if(MODES[id]){if($(MODES[id][0]).hidden)openMode(id)}else if($('mapScreen').hidden)goHome()}
+addEventListener('hashchange',route);storyRender();route();
+</script>
+</body>
+</html>
