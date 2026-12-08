@@ -1527,7 +1527,7 @@ function teamRender(){const ids=ORDER.filter(id=>TM[id]>0),tot=ids.reduce((s,id)
   $('tDecide').disabled=!tot}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b&&!b.disabled){const[id,v]=b.dataset.tv.split(':');TM[id]=+v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ST.tm=TM;saveST();teamRender();return}
   if(e.target.closest('#tDecide')){ST.tm=TM;const first=!ST.team;ST.team={at:Date.now()};saveST();storyRender();
-    $('tMsg').insertAdjacentHTML('beforeend','<p class="tok">チームを決定しました。ワークシート4ページの問2に、このチームとその理由を書こう。</p>');if(inStory()&&first)talk(TALK.fin,()=>{goHome()})}});
+    $('tMsg').insertAdjacentHTML('beforeend','<p class="tok">チームを決定しました。このチームにした理由を、ワークシートに書こう。</p>');if(inStory()&&first)talk(TALK.fin,()=>{goHome()})}});
 
 /* ============ モードの切りかえ ============ */
 const MODES={soden:['labScreen',openLab],shirei:['gameScreen',openGame],quiz:['quizScreen',qStart],team:['teamScreen',openTeam]};
