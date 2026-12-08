@@ -306,6 +306,128 @@ h3.h{margin:0 0 8px;font-size:16px}
 .party{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}.party b{font-family:'DotGothic16',var(--body);color:var(--amber);font-size:13px}
 .pm{font-size:12.5px;border:1.5px solid var(--c);border-radius:999px;padding:1px 10px;font-family:'DotGothic16',var(--body)}
 @media (max-width:900px){.tgrid{grid-template-columns:1fr}}
+/* ===== クイズの出し方（4択・なぞなぞ・順番パズル・文字パズル） ===== */
+.bt-cmd .qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bt-cmd .qopts button{border:2px solid #ffffff66;padding:10px 14px 10px 34px;font-size:17px;background:#ffffff0d}
+.bt-cmd .qopts button:hover,.bt-cmd .qopts button:focus-visible{border-color:#fff;background:#ffffff24}
+.qinst{margin:0 0 6px;font-size:16px;color:#ffe2a6}.qinst small{display:block;font-size:12.5px;color:#cbd6dd}
+.qslots{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.qslots.ord{display:grid;grid-template-columns:1fr 1fr}
+#battle{overflow-y:auto}
+.bt-cmd .qslots .qs{border:2px dashed #ffffff88;border-radius:8px;min-height:44px;padding:6px 12px;text-decoration:none;color:#fff;display:flex;align-items:center;gap:10px;font-size:17px}
+.bt-cmd .qslots .qs::before{content:none!important}
+.bt-cmd .qslots .qs.empty{color:#ffffff55}
+.bt-cmd .qslots .qs:not(.empty){border-style:solid;border-color:#ffbf3c;background:#ffbf3c22}
+.qslots .qs i{font-style:normal;background:#ffbf3c;color:#1a1200;border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;font-size:14px;flex:none}
+.qslots.word .qs{width:52px;justify-content:center;font-size:24px!important;padding:6px 0!important}
+.qtiles{display:flex;flex-wrap:wrap;gap:8px}
+.bt-cmd .qtiles button{border:2px solid #fff;background:#173247;padding:8px 14px;font-size:17px;text-decoration:none}
+.bt-cmd .qtiles button::before{content:none!important}
+.bt-cmd .qtiles.word button{width:52px;padding:8px 0;text-align:center;font-size:24px}
+.bt-cmd .qtiles button:disabled{opacity:.25;text-decoration:none}
+.qtools{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.bt-cmd .qtools button{border:2px solid #ffffff99;padding:6px 16px;text-decoration:none;font-size:16px}
+.bt-cmd .qtools button::before{content:none!important}
+.bt-cmd .qtools button.pri{background:#ffbf3c;color:#1a1200;border-color:#ffbf3c;font-weight:700}
+.bt-cmd .qtools button:disabled{opacity:.35;text-decoration:none}
+.qtools.qh{margin-top:8px;border-top:1px dashed #ffffff33;padding-top:8px}
+#qHint{color:#bff0cf;font-size:15px;flex:1;min-width:200px}
+.hpw{display:block;color:#ff9d8a;font-size:12px;margin-top:4px}
+#battle:not(.isboss) .bt-stage{background:radial-gradient(ellipse at 50% 75%,#3a1d55,#07030c 72%)}
+#battle:not(.isboss) .hpbar i{background:#b38cff}
+@media (max-width:700px){.bt-cmd .qopts{grid-template-columns:1fr}}
+
+/* ===== 闇落ち（クリア前）と浄化 ===== */
+#scene{transition:filter 2.4s ease}
+#plantScreen.dark #scene{filter:saturate(.3) brightness(.5) contrast(1.15) hue-rotate(-18deg)}
+#plantScreen .stage{position:relative}
+#plantScreen.dark .stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 60% 50% at 25% 30%,rgba(130,50,190,.35),transparent 70%),radial-gradient(ellipse 55% 60% at 80% 55%,rgba(80,20,120,.4),transparent 70%);animation:miasma 6s ease-in-out infinite alternate;mix-blend-mode:screen}
+#plantScreen.dark .stage::before{content:"闇にのまれている…";position:absolute;left:14px;top:12px;z-index:3;padding:3px 12px;border-radius:999px;background:rgba(40,10,60,.88);color:#e0c4ff;font:700 13px 'DotGothic16',var(--body);border:1px solid #9b6be0}
+@keyframes miasma{from{opacity:.6}to{opacity:1}}
+.mk.sleep circle.dot{fill:#2a1d3d;stroke:#9b6be0}.mk.sleep circle.ring{animation:none;opacity:.5;stroke:#9b6be0}
+.pbtn.sleep i{background:#2a1d3d;outline-color:#9b6be0}
+.mk.sleep.next circle.dot{fill:var(--amber);stroke:#fff}.mk.sleep.next circle.ring{stroke:var(--amber);opacity:1;animation:ping 1.6s ease-out infinite}.pbtn.sleep.next i{background:var(--amber)}
+.sth.foe b::after{content:" 敵がいる";color:#d9b3ff}
+.rn.foe small::after{content:"　敵がいる";color:#d9b3ff}
+#next.fight{background:#7d3cc8;border-color:#b98bff;color:#fff}
+#detail.fresh{animation:fresh .9s ease-out}@keyframes fresh{0%{box-shadow:0 0 0 3px #ffbf3c;background:#2a2208}100%{box-shadow:0 0 0 0 transparent}}
+.vbtn{white-space:nowrap}
+
+/* ===== 発電所の動画 ===== */
+#vid{position:fixed;inset:0;z-index:95;background:rgba(2,6,10,.95);display:flex;align-items:center;justify-content:center;padding:16px}
+#vid[hidden]{display:none}
+.vwrap{width:min(1100px,100%,calc((100vh - 100px)*16/9));display:flex;flex-direction:column;gap:10px}
+.vbox{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);background:#000;aspect-ratio:16/9}
+#vidEl{width:100%;height:100%;display:block;transition:filter 1s}
+#vid.dark #vidEl{filter:saturate(.35) brightness(.55) contrast(1.15) hue-rotate(-18deg)}
+.vdark{position:absolute;inset:0;pointer-events:none;opacity:0}
+#vid.dark .vdark{opacity:1;background:radial-gradient(ellipse 70% 60% at 30% 35%,rgba(130,50,190,.35),transparent 70%),radial-gradient(ellipse 60% 70% at 80% 65%,rgba(80,20,120,.45),transparent 70%);animation:miasma 5s ease-in-out infinite alternate;mix-blend-mode:screen}
+.vbar{display:flex;align-items:center;gap:12px;color:#e9f2f3;font-size:16px}.vbar #vidCap{flex:1}
+.vbar em{font-style:normal;color:#d9b3ff;margin-left:12px;font-family:'DotGothic16',var(--body)}
+
+/* ===== 浄化の演出とまとめ ===== */
+#pur{position:fixed;inset:0;z-index:96;background:#02060a;overflow:auto}
+#pur[hidden]{display:none}
+#purVid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.3) brightness(.45) hue-rotate(-18deg);transition:filter 2.6s ease}
+#pur.clean #purVid{filter:none}
+#pur .pdark{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 30% 35%,rgba(130,50,190,.45),transparent 70%),radial-gradient(ellipse 60% 70% at 80% 65%,rgba(80,20,120,.55),transparent 70%);transition:opacity 2.6s}
+#pur.clean .pdark{opacity:0}
+#pur .pflash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#fff 0,rgba(255,244,200,.85) 18%,rgba(255,220,120,0) 55%);opacity:0}
+#pur.clean .pflash{animation:pflash 2s ease-out}
+@keyframes pflash{0%{opacity:0;transform:scale(.2)}15%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+#pur .psp{position:fixed;inset:0;pointer-events:none;opacity:0;background-image:radial-gradient(circle,#fff 0 2px,transparent 3px),radial-gradient(circle,#ffe08a 0 2px,transparent 3px);background-size:90px 110px,130px 70px;background-position:0 0,40px 30px}
+#pur.clean .psp{animation:psp 3s ease-out}
+@keyframes psp{0%{opacity:0;background-position:0 40px,40px 70px}30%{opacity:1}100%{opacity:0;background-position:0 -80px,40px -60px}}
+#purTitle{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);width:min(90%,900px);text-align:center;color:#fff;font:700 clamp(24px,4.2vw,46px)/1.35 'DotGothic16',var(--body);text-shadow:0 0 20px rgba(0,0,0,.8),0 2px 0 #000;opacity:0;transition:opacity .8s 1s}
+#purTitle small{display:block;color:#ffe08a;font-size:.62em}
+#pur.clean #purTitle{opacity:1}
+#pur.sum #purTitle{opacity:0;transition:opacity .4s}
+#purSum{position:relative;z-index:2;max-width:880px;margin:70px auto 40px;background:rgba(9,20,33,.93);border:1px solid var(--line);border-radius:18px;padding:22px 26px;color:#e9f2f3;opacity:0;transform:translateY(30px);transition:opacity .6s,transform .6s;pointer-events:none;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#pur.sum #purSum{opacity:1;transform:none;pointer-events:auto}
+#purSum h2{margin:0 0 8px;font-family:'DotGothic16',var(--body);color:#ffe08a}
+.pchain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px}.pchain span{background:var(--panel2);border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}.pchain i{font-style:normal;color:var(--mute)}
+.pst{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:6px}
+.pst li{display:grid;grid-template-columns:200px 1fr auto;gap:4px 12px;align-items:center;background:#ffffff0a;border-radius:8px;padding:7px 12px;font-size:14.5px}
+.pst b{font-family:'DotGothic16',var(--body);color:#ffbf3c}.pst em{font-style:normal;font-weight:700;font-size:13px}
+.pdem{background:#3a0f0f88;border:1px solid #e2574c88;border-radius:10px;padding:8px 14px;font-size:14.5px;line-height:1.7;margin-bottom:12px}.pdem p{margin:4px 0}.pdem b{color:#ffb3a8;margin-right:8px}
+.pally{display:flex;gap:14px;align-items:center;background:#12382a99;border:1px solid #57c27a88;border-radius:10px;padding:8px 14px;margin-bottom:14px}
+.pally canvas{width:120px;height:auto;border-radius:8px;background:radial-gradient(ellipse at 50% 70%,#22354d,#05080d 75%);flex:none}.pally p{margin:0;font-size:15px;line-height:1.7}
+@media (max-width:700px){.pst li{grid-template-columns:1fr}}
+
+/* ===== 九州を照らせ ===== */
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;align-items:start}
+.lmapc{display:flex;flex-direction:column;gap:10px}
+.ltop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:'DotGothic16',var(--body)}
+#lClock{font-size:28px;color:#ffe08a}#lTurn{background:var(--panel2);border-radius:999px;padding:2px 12px}#lWx{color:#bfe3f5}
+#lEv{margin:0;color:#ffd3c8;font-size:15px}
+#lMapWrap{border-radius:12px;background:linear-gradient(#bfe0f5,#8cc3e3);transition:background 1s;padding:6px;display:flex;justify-content:center}
+#lMapWrap.night{background:linear-gradient(#050b18,#0b1a2c)}
+#lMap{width:100%;max-height:52vh}
+.lp{fill:#ffe08a;stroke:#fff6d0;stroke-width:1.2;filter:drop-shadow(0 0 5px #ffbf3c);transition:fill .5s,filter .5s}
+.lp.off{fill:#243240;stroke:#3a4c5a;filter:none}
+.lp.pv.off{fill:#3a2433;stroke:#ff6b5a;stroke-dasharray:4 3}
+.lfar{fill:#7c8f9a;opacity:.4}
+.lpn{font-size:15px;font-weight:700;fill:#1f2a33;text-anchor:middle;pointer-events:none}
+#lMapWrap.night .lpn{fill:#e9f2f3}
+.lpl{fill:var(--c);stroke:#fff;stroke-width:2.5}
+.lbal{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px}.lbal b{font-size:20px;margin-left:6px}
+.lmeter{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#e2574c,#ffb347 35%,#57c27a 46%,#57c27a 54%,#ffb347 65%,#e2574c)}
+.lmeter i{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border:1px solid #000;transform:translateX(-50%);transition:left .3s}
+.lmsg{grid-column:1/-1;margin:4px 0 0;font-weight:700;font-size:15.5px}.lmsg.ok{color:#7fe0a3}.lmsg.low,.lmsg.high{color:#ff9d8a}.lmsg.big{font-size:20px}
+#lGo{font-size:18px;padding:12px}
+#lHist{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+#lHist span{background:var(--panel2);border-radius:6px;text-align:center;padding:3px 0;font-size:12px;line-height:1.3}#lHist small{display:block;color:var(--mute)}
+#lHist span.ok{background:#1f5a3a}#lHist span.mid{background:#6a5a1a}#lHist span.bad{background:#6a1f1f}
+.lctl{display:flex;flex-direction:column;gap:10px}
+.lc{border:1.5px solid var(--line);border-left:6px solid var(--c,#9db6c2);border-radius:10px;padding:8px 12px;background:var(--panel2)}
+.lch{display:flex;align-items:baseline;gap:8px}.lch b{font-size:16px}.lch small{color:var(--mute);font-size:12px}.lch output{margin-left:auto;font-weight:700;font-size:17px;color:#ffe08a}
+.lc input[type=range]{width:100%;accent-color:var(--c,#ffbf3c)}
+.lt{margin:2px 0 0;font-size:12.5px;color:#cbd6dd;line-height:1.5}
+.lc.borrow{--c:#9db6c2}
+.lfix{height:8px;border-radius:4px;background:var(--c);opacity:.7;margin:10px 0 6px}.lc.borrow .lch{flex-wrap:wrap}
+.tcap{margin:4px 0 0;font-size:12.5px;color:#ffe08a;line-height:1.5}.tcap small{color:#cbd6dd}
+@media (max-width:900px){.lgrid{grid-template-columns:1fr}}
+
 /* 電力指令ゲーム */
 .ggrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:12px;align-items:start}
 #gChart{display:block;width:100%;height:auto;aspect-ratio:760/300;background:#0a1d2b}
@@ -357,7 +479,7 @@ h3.h{margin:0 0 8px;font-size:16px}
   <div class="mapWrap"><svg id="map" viewBox="0 0 690 850" role="group" aria-label="九州の地図。発電所を選べます"></svg></div>
   <div class="side">
     <h1><b>エナジー<span>クエスト</span></b> <b style="font-size:.5em;font-family:var(--body);font-weight:700;color:var(--mute)">九州の発電所をめぐる冒険</b></h1>
-    <p class="lead">発電所はダンジョン。発電までの5つのステージをすすみ、なぞの扉をひらき、最深部にいる「デメリットのボス」をたおして、九州の明かりを取りもどそう。</p>
+    <p class="lead">闇にのまれた発電所はダンジョン。発電までの5つのステージで闇の敵をクイズでたおし、最深部の「デメリットのボス」をたおして、九州の明かりを取りもどそう。</p>
     <div class="mission" id="mMission" aria-live="polite"></div>
     <div class="story" id="storyBox"></div>
     <p class="flowh">九州の発電所(地図か下のリストからえらぶ)</p>
@@ -369,7 +491,7 @@ h3.h{margin:0 0 8px;font-size:16px}
 <div id="plantScreen" hidden>
   <div class="top">
     <button class="back" id="back">← 九州の地図へ</button>
-    <h2 id="pName"></h2><span class="chip" id="pType"></span><span class="where" id="pWhere"></span>
+    <h2 id="pName"></h2><span class="chip" id="pType"></span><span class="where" id="pWhere"></span><button class="btn vbtn" id="vidBtn">▶ 外から見る（動画）</button>
   </div>
   <div class="mission" id="pMission" aria-live="polite"></div>
   <nav id="route" aria-label="発電までの行程"></nav>
@@ -449,19 +571,33 @@ h3.h{margin:0 0 8px;font-size:16px}
   <p id="grandNote">送電線の通り道と明かりの位置はイメージです</p>
 </div>
 
+<div id="vid" hidden role="dialog" aria-label="発電所を外から見る動画"><div class="vwrap"><div class="vbox"><video id="vidEl" muted playsinline preload="auto"></video><div class="vdark" aria-hidden="true"></div></div><div class="vbar"><span id="vidCap"></span><button class="btn" id="vidSkip">スキップ ▶</button></div></div></div>
+<div id="pur" hidden role="dialog" aria-label="発電所の浄化とまとめ"><video id="purVid" muted playsinline loop></video><div class="pdark"></div><div class="pflash"></div><div class="psp"></div><p id="purTitle" aria-live="polite"></p><div id="purSum"></div></div>
 <div id="fx" hidden><canvas id="fxCv" aria-hidden="true"></canvas><p id="fxTxt" class="vh" aria-live="polite"></p><button id="fxSkip">スキップ ▶</button></div>
 <div id="teamScreen" class="scr" hidden>
-  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>発電所選び</h2><span class="chip" style="--c:var(--amber)">エピローグ</span><span class="where">仲間の発電所で、九州の電気チームを組もう</span></div>
-  <div class="mission"><b class="lbl">いまやること</b><span>仲間になった発電所ごとに「どれくらい使うか」をえらぼう。「チームの力」のグラフで、チームの強みと弱点を確かめてから「このチームに決定」をおそう。正解は1つではありません。</span></div>
-  <div class="tgrid"><div class="tcards" id="tCards"></div>
-    <div class="card pad tside"><h3 class="h">チームの力</h3><div id="tMix"></div><div id="tBars"></div><div id="tMsg"></div><button class="btn pri" id="tDecide" style="width:100%">このチームに決定</button><p class="note">それぞれの力は、学習用にかんたんにした目安です。安全・費用・土地など、ほかの見方もあります。</p></div></div>
+  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>九州を照らせ！</h2><span class="chip" style="--c:var(--amber)">エピローグ</span><span class="where">仲間の発電所を組み合わせて、1日の電気をまかなおう</span></div>
+  <div class="mission" id="tMission"></div>
+  <div id="tPhase1"><div class="tgrid"><div class="tcards" id="tCards"></div>
+    <div class="card pad tside"><h3 class="h">チームの力</h3><div id="tMix"></div><div id="tBars"></div><div id="tMsg"></div><button class="btn pri" id="tDecide" style="width:100%">このチームで1日をはじめる ▶</button><p class="note">それぞれの力や発電所の大きさは、学習用にかんたんにした目安です。発電所の種類ごとに、九州全体の発電所をまとめて表しています。</p></div></div></div>
+  <div id="tPhase2" hidden>
+    <div class="lgrid"><div class="card pad lmapc">
+      <div class="ltop"><span id="lClock">0:00</span><span id="lTurn">1 / 8</span><span id="lWx"></span></div>
+      <p id="lEv" aria-live="polite"></p>
+      <div id="lMapWrap"><svg id="lMap" viewBox="40 60 640 790" role="img" aria-label="九州の地図。明かりがともっている県と、停電している県"></svg></div>
+      <div class="lbal"><div>使う量<b id="lD"></b></div><div>発電する量<b id="lS"></b></div><div class="lmeter" aria-hidden="true"><i id="lNeedle" style="left:50%"></i></div><p class="lmsg" id="lMsg" aria-live="polite"></p></div>
+      <button class="btn pri" id="lGo">この時間の電気を送る ▶</button>
+      <div id="lHist" aria-label="1日の記録"></div>
+    </div><div class="card pad lctl" id="lCtl"></div></div>
+    <div id="lRes" hidden></div>
+    <p class="note">使う量・発電所の大きさ・CO₂は、九州の春の1日をイメージしたゲーム用の目安です。</p>
+  </div>
 </div>
-<div id="battle" hidden role="dialog" aria-label="ボス戦">
+<div id="battle" hidden role="dialog" aria-label="バトル">
   <div class="bt-stage"><canvas id="bossCv" role="img" aria-label="ボス"></canvas>
-    <div class="bt-boss"><b id="bName"></b><div class="bt-dem" id="bDem"></div><div class="hpwrap">ボスHP<span class="hpbar"><i id="bHp"></i></span><span id="bHpT"></span></div></div>
+    <div class="bt-boss"><b id="bName"></b><div class="bt-dem" id="bDem"></div><div class="hpwrap"><span id="bHpL">ボスHP</span><span class="hpbar"><i id="bHp"></i></span><span id="bHpT"></span></div></div>
     <button id="bRun">にげる（あとで）</button></div>
   <div class="bt-ui">
-    <div class="rpg bt-st"><b>きみ（指令員見習い）</b><span id="pHp"></span></div>
+    <div class="rpg bt-st"><b id="bTeam">きみ（指令員見習い）</b><span id="pHp"></span></div>
     <div class="rpg bt-msg" id="bMsg" aria-live="polite"></div>
     <div class="rpg bt-cmd" id="bCmd"></div>
   </div>
@@ -884,11 +1020,11 @@ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function zoomTo(id){
   if(zooming)return;const p=PLANTS.find(q=>q.id===id);if(!p)return;
   const[x,y]=PRJ([p.lon,p.lat]).map(Number);
-  if(reduce){openPlant(id);return}
+  if(reduce){openPlant(id);afterOpen();return}
   zooming=true;const t0=performance.now(),D=1300,from=[0,0,690,850],to=[x-34,y-42,68,84];
   (function f(now){let t=Math.min(1,(now-t0)/D);t=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     map.setAttribute('viewBox',from.map((a,i)=>(a+(to[i]-a)*t).toFixed(1)).join(' '));
-    if(t<1)requestAnimationFrame(f);else{zooming=false;openPlant(id);if(inStory()&&cur)fxPlay('gate',{name:cur.name,col:cur.c,boss:BOSS[cur.id].n},()=>{if(cur)bootRender()});map.setAttribute('viewBox','0 0 690 850')}})(t0);
+    if(t<1)requestAnimationFrame(f);else{zooming=false;openPlant(id);afterOpen();map.setAttribute('viewBox','0 0 690 850')}})(t0);
 }
 function openPlant(id){
   cur=PLANTS.find(q=>q.id===id);if(!cur)return;
@@ -901,7 +1037,8 @@ function openPlant(id){
   const sl=$('sl'),c=cur.ctrl;sl.min=c.min;sl.max=c.max;sl.step=c.step;sl.value=c.val;$('slLabel').textContent=c.label;
   $('steps').innerHTML=stepsHTML();
   stepIdx=0;setPeek(false);update();
-  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">まずは上の「エネルギーの変身」アニメーションを最後まで見よう。</p>';stepsRender();navRender()}else showStep(gated()?pg().r:0,true);
+  $('plantScreen').classList.toggle('dark',gated());
+  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender()}else showStep(gated()?pg().r:0,true);
   bootRender();missionRender();
   setTimeout(()=>{if(cur&&cur.id===id)setPeek(true)},reduce?0:900);
   window.scrollTo(0,0);
@@ -937,6 +1074,7 @@ document.addEventListener('click',e=>{
 map.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.id){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('back').onclick=closePlant;
 $('peek').onclick=()=>setPeek(!scene.classList.contains('peeking'));
+$('vidBtn').onclick=()=>{if(cur)playVideo(cur.id,gated(),null)};
 $('sl').oninput=update;
 $('prev').onclick=()=>showStep(stepIdx-1);$('next').onclick=navNext;
 /* ============ 送電ラボ ============ */
@@ -1048,7 +1186,7 @@ function grandOpen(){
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame);$('grandClose').focus();
 }
-function grandClose(){GR.on=false;$('grand').hidden=true;storyLabTalk()}
+function grandClose(){GR.on=false;$('grand').hidden=true;if(GR.save){$('grandEnd').innerHTML=GR.save;GR.save=null}const f=GR.after;GR.after=null;if(f)f();else storyLabTalk()}
 document.addEventListener('click',e=>{if(e.target.closest('#grandBtn'))grandOpen();else if(e.target.closest('#grandClose'))grandClose();else if(e.target.closest('#grandAgain')){GR.on=false;setTimeout(grandOpen,30)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&GR.on)grandClose()});
 
@@ -1143,13 +1281,13 @@ const BOOT={
 const TALK={
  pro:[['N','エナジークエスト'],['N','ある夜のこと。九州じゅうの明かりが、ふっと消えた。'],['N','ここは、九州の電気を見守る「中央給電指令所」。きみは今日配属されたばかりの、新人指令員だ。'],
   ['A','新人さん、来てくれて助かった！ 私はあかり。ここの指令員だよ。'],['A','大きなトラブルで、九州の発電所がぜんぶ止まってしまったの。安全のために自動で止まっただけだから、こわれてはいないはず。'],
-  ['A','でも、止まった発電所の中は、まるでダンジョン。いちばん奥には、その発電所の「デメリット」がボスになって住みついているの。'],['A','どのダンジョンも、電気ができるまでの5つのステージに分かれている。ステージの最後にある「なぞの扉」の問題に答えると、次のステージへ進めるよ。'],['A','最深部のボスは、デメリットについてのクイズでたおせる。たおせば発電所が動き出す。それに、たおしたボスは仲間になってくれるかもしれないよ。'],['A','まずは地図で光っている「松浦発電所」から。4つのダンジョンをクリアすれば、次の章に進める！']],
+  ['A','でも、止まった発電所は闇にのまれて、まるでダンジョン。いちばん奥には、その発電所の「デメリット」がボスになって住みついているの。'],['A','どのダンジョンも、電気ができるまでの5つのステージに分かれている。ステージごとに、その工程をふさぐ闇の敵が出てくるよ。'],['A','敵はクイズでたおせる。たおしたら解説を読んで、しくみを確かめてから次へ進もう。でも、1回のバトルで2回まちがえるとチームは全滅。入口からやり直しになるから気をつけて！'],['A','最深部のボスは、その発電所のデメリット。たおせば発電所の闇がはれて動き出す。それに、たおしたボスは仲間になってくれるかもしれないよ。'],['A','まずは地図で光っている「松浦発電所」から。4つのダンジョンをクリアすれば、次の章に進める！']],
  ch1:[['A','4体のボスをたおしたね！ 発電所が動き出して、指令所のメーターにも電気が出てきたよ。'],['A','どの発電方法にも、よいところと弱点（デメリット）がある。だから組み合わせて使うんだ。'],['A','……あれ？ でも、まちの明かりはまだ消えたままだね。'],['A','発電所の電気が、家までとどいていないんだ。とちゅうの変電所の変圧器が、ぜんぶ外れてしまったみたい。'],['A','次は「送電ラボ」で、発電所から家までの道をつなごう。残りの発電所も、あとで起こしてあげてね。']],
  ch2:[['A','見て！ 九州じゅうに明かりがもどった！'],['A','電圧を上げて送り、少しずつ下げてとどける。きみが組み立てたのと同じしくみが、本物の九州でも毎日はたらいているんだよ。'],['N','東の空が明るくなってきた。まちが動き出す。'],['A','ここからが指令員の本番。電気はためておけないから、使う量と発電する量を、1日じゅうぴったり合わせ続けなきゃいけない。'],['A','次は「電力指令ゲーム」。24時間、60Hzを守りきろう！']],
  ch3ok:[['A','60Hzを守りきったね。おつかれさま！'],['A','昼は太陽光があまって、夕方は足りなくなる。発電所ごとの得意を組み合わせるのが、私たち指令員の仕事なんだ。'],['A','さあ、最後は指令員の認定試験。ここまでに見てきたことを思い出せば、きっとだいじょうぶ。']],
  ch3ng:[['A','あぶない場面もあったけど、なんとか1日を乗りきったね。'],['A','石炭火力は早めに動かす。急な変化はLNGや水力で合わせる。昼は揚水でくみ上げる。この3つを意識して、もう一度ちょうせんしてみるのもおすすめだよ。'],['A','準備ができたら、最後の認定試験に進もう。']],
- end:[['A','合格！ おめでとう。きみは今日から、正式な指令員だ。'],['A','さいごの仕事が残っているよ。これからの九州の電気を、どの発電所でまかなうか考えてほしいんだ。'],['A','ダンジョンでたおしたボスたちが、仲間になってくれている。仲間の発電所を組み合わせて、九州の電気チームをつくろう！']],
- fin:[['A','いいチームだね！'],['A','どの発電所にも、よいところと弱点がある。弱点をおぎない合うように組み合わせることが大切なんだ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
+ end:[['A','合格！ おめでとう。きみは今日から、正式な指令員だ。'],['A','さいごの仕事が残っているよ。明日の九州の電気を、きみのチームでまかなってほしいんだ。'],['A','ダンジョンでたおしたボスたちが、仲間になってくれている。仲間の発電所を組み合わせて、1日じゅう九州全域を照らそう！']],
+ fin:[['A','1日、おつかれさま！'],['A','昼は太陽光があまり、夕方は足りなくなる。どの発電所にも、よいところと弱点がある。弱点をおぎない合うように組み合わせることが大切なんだ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
  fail:[['A','おしい！ あと少しだったね。'],['A','まちがえた問題を見直して、もう一度受けてみよう。発電所や送電ラボにもどって確かめてもいいよ。']]};
 const AVA='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="24" fill="#ffd9b3"/><path d="M14 40 Q14 12 40 12 Q66 12 66 40 Z" fill="#ffbf3c"/><rect x="10" y="38" width="60" height="7" rx="3.5" fill="#e09a12"/><rect x="36" y="12" width="8" height="26" fill="#e09a12"/><circle cx="31" cy="52" r="3" fill="#2b2b2b"/><circle cx="49" cy="52" r="3" fill="#2b2b2b"/><path d="M32 61 Q40 68 48 61" fill="none" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const TK={q:[],i:0,then:null};
@@ -1165,7 +1303,7 @@ function storyRender(){
     {t:'第2章　電気をとどけろ',s:ST.lab?'九州に明かりがもどった':'送電ラボで、発電所から家まで道をつなぐ',done:ST.lab,open:c1,go:'soden'},
     {t:'第3章　60Hzを守れ',s:ST.game?'結果：'+ST.game+' ランク':'電力指令ゲームで、1日の電気を守る',done:!!ST.game,open:ST.lab,go:'shirei'},
     {t:'最終章　指令員認定試験',s:ST.quiz!=null?'12問中 '+ST.quiz+'問 正解'+(ST.quiz>=9?'(合格)':'(9問で合格)'):'確認クイズ。9問正解で合格',done:ST.quiz>=9,open:!!ST.game,go:'quiz'},
-    {t:'エピローグ　発電所選び',s:ST.team?'チームを決定した':'仲間の発電所で、九州の電気チームを組む',done:!!ST.team,open:ST.quiz>=9,go:'team'}];
+    {t:'エピローグ　九州を照らせ',s:ST.team&&ST.team.rank?`結果：${ST.team.rank}ランク（明かり ${ST.team.lit}%）`:'仲間の発電所で、1日の電気をまかなう',done:!!ST.team,open:ST.quiz>=9,go:'team'}];
    b.innerHTML=rows.map(r=>{const op=r.open||ST.free;return `<div class="chap ${r.done?'done':''} ${op?'':'lock'}"><i>${r.done?'✓':op?'▶':'・'}</i><div><b>${r.t}</b><small>${r.s}</small></div>${r.go?`<button class="btn${op&&!r.done?' pri':''}" data-mode="${r.go}" ${op?'':'disabled'}>${op?(r.done?'もう一度':'進む'):'まだ'}</button>`:`<span class="chapnote">地図から</span>`}</div>`}).join('')
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／認定試験 ${ST.quiz}問正解</span></div>`:'')
@@ -1196,10 +1334,9 @@ const gated=()=>!!(inStory()&&cur&&!ST.plants.includes(cur.id));
 const pg=()=>ST.pg[cur.id]||(ST.pg[cur.id]={w:false,r:-1,a:{},g:{}});
 
 function chainHTML(on){return cur.chain.map((c,j)=>`${j?'<i>→</i>':''}<span class="${j===on?'on':''}">${c}</span>`).join('')}
-function clearPlant(){ST.plants.push(cur.id);saveST();update();stepsRender();navRender();showStep(stepIdx);
+function clearPlant(){if(!ST.plants.includes(cur.id))ST.plants.push(cur.id);saveST();$('plantScreen').classList.remove('dark');update();stepsRender();navRender();showStep(stepIdx,true);
   const st=document.querySelector('#plantScreen .stage');st.classList.remove('boom');void st.offsetWidth;st.classList.add('boom');
-  bootRender();storyRender();missionRender();$('bootBox').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
-  if(ST.plants.length===CH1)setTimeout(()=>talk(TALK.ch1,()=>{storyRender();missionRender()}),900)}
+  bootRender();storyRender();missionRender()}
 
 /* いまやること */
 function setMission(el,tag,txt){const m=$(el);if(m)m.innerHTML=`<b class="lbl">${tag}</b><span>${rb(txt)}</span>`}
@@ -1211,15 +1348,15 @@ function missionRender(){
   else if(!ST.lab)setMission('mMission','いまやること','第2章「電気をとどけろ」の「進む」をおそう。'+(nextPlant()?`残りのダンジョン（次は「${pName(nextPlant())}」）にも挑戦できるよ。`:''));
   else if(!ST.game)setMission('mMission','いまやること','第3章「60Hzを守れ」の「進む」をおそう。');
   else if(!(ST.quiz>=9))setMission('mMission','いまやること','最終章「指令員認定試験」の「進む」をおそう。');
-  else if(!ST.team)setMission('mMission','いまやること','エピローグ「発電所選び」の「進む」をおそう。仲間の発電所で、九州の電気チームを組もう。');
+  else if(!ST.team)setMission('mMission','いまやること','エピローグ「九州を照らせ」の「進む」をおそう。仲間の発電所を組み合わせて、九州全域を照らそう。');
   else setMission('mMission','完了','すべての章をクリアしました。発電所の探検や、ゲームのやり直しもできるよ。');
   if(!cur)return;
   if(!gated()){if(inStory()){const nx=nextPlant();setMission('pMission','クリア！',nx?`ボスをたおした！右の「次のダンジョンへ」をおして「${pName(nx)}」に進もう。`:'すべてのダンジョンをクリア！地図にもどって次の章へ進もう。')}
     else setMission('pMission','自由に見よう','上の「発電までの行程」か右の一覧から、ステージをえらんでしくみを確かめよう。スライダーで出力なども変えられるよ。');return}
-  const p=pg(),n=cur.steps.length;
-  if(p.r<0)setMission('pMission','ダンジョン入口','右の「エネルギーの変身」を最後まで見よう。図の光る場所で、エネルギーが変わるよ。見終わったら「ダンジョンに入る」をおす。');
-  else if(stepIdx===n-1&&cqDone()===cqTotal())setMission('pMission','ボスの部屋',`この発電所のデメリットが、ボス「${BOSS[cur.id].n}」になって待ちかまえている。「ボスの部屋へ」をおしてたたかおう！`);
-  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${cqTotal()}`,`「${stg()[cs][0]}」を探索中。説明を読んで、ステージの最後にある「なぞの扉」の問題に答えよう。（クリアしたステージ ${cqDone()} / ${cqTotal()}）`)}
+  const p=pg(),n=stg().length,F=frontier();
+  if(p.r<0)setMission('pMission','ダンジョン入口',`STAGE 1「${stg()[0][0]}」を、闇の敵がふさいでいる。「STAGE 1の敵とたたかう」をおして、クイズでたおそう。1回のバトルで2回まちがえると全滅し、入口からやり直しになるよ。`);
+  else if(F>=n)setMission('pMission','ボスの部屋',`5つのステージの敵をすべてたおした！ 解説を読み終えたら「ボスの部屋へ」。この発電所のデメリット「${BOSS[cur.id].n}」が待っている。`);
+  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${n}`,`「${stg()[cs][0]}」の解説を読もう。読み終わったら下の「次へ」で先へ進む。（たおした敵 ${F} / ${n}）`)}
 }
 
 /* エネルギーの変身アニメーション */
@@ -1258,9 +1395,9 @@ function startConv(sync){CV.tok++;const tok=CV.tok,cv=$('cvCanvas');if(!cv||!cur
   let t0=performance.now();(function loop(now){if(tok!==CV.tok||!cv.isConnected)return;frame((now-t0)/1000);requestAnimationFrame(loop)})(t0)}
 function bootRender(){const b=$('bootBox');if(!cur){b.innerHTML='';return}
   const g=gated(),p=g?pg():null,nx=inStory()?nextPlant():null;let h='';
-  if(inStory()&&!g)h+=`<div class="boot ok clr"><b>ダンジョンクリア！</b>　${BOSS[cur.id].n}をたおし、${cur.name}は運転中です。${BOSS[cur.id].n.split(' ').pop()}が仲間になった！<div class="btnrow" style="margin-top:8px">${nx?`<button class="btn pri" id="goNext">次のダンジョンへ ▶ ${pName(nx)}</button>`:''}<button class="btn backHome">地図にもどる</button></div></div>`;
-  h+=`<div class="cv"><div class="cvh"><b>エネルギーの変身</b><small>${cur.chain.length}段階で電気になる</small></div><canvas id="cvCanvas" role="img" aria-label="${cur.chain.join('、')}と変わるアニメーション"></canvas><p class="cvcap" id="cvCap" aria-live="polite"></p>${g&&!p.w?'<div class="cvb"><button class="btn pri" id="cvDone" disabled>アニメーションを最後まで見よう…</button></div>':'<div class="cvb"><button class="btn" id="cvAgain">もう一度、図と合わせて見る</button></div>'}</div>`;
-  b.innerHTML=h;startConv(g&&!p.w)}
+  if(inStory()&&!g)h+=`<div class="boot ok clr"><b>ダンジョンクリア！</b>　${BOSS[cur.id].n}をたおし、${cur.name}の闇がはれて運転中です。${BOSS[cur.id].n.split(' ').pop()}が仲間になった！<div class="btnrow" style="margin-top:8px">${nx?`<button class="btn pri" id="goNext">次のダンジョンへ ▶ ${pName(nx)}</button>`:''}<button class="btn backHome">地図にもどる</button></div></div>`;
+  h+=`<div class="cv"><div class="cvh"><b>エネルギーの変身</b><small>${cur.chain.length}段階で電気になる</small></div><canvas id="cvCanvas" role="img" aria-label="${cur.chain.join('、')}と変わるアニメーション"></canvas><p class="cvcap" id="cvCap" aria-live="polite"></p><div class="cvb"><button class="btn" id="cvAgain">図と合わせて見る</button></div></div>`;
+  b.innerHTML=h;startConv(false)}
 document.addEventListener('click',e=>{
   if(e.target.closest('#cvDone')){const p=pg(),first=p.r<0;p.w=true;if(p.r<0)p.r=0;saveST();CV.sync=false;bootRender();CV.sync=false;stepsRender();showStep(0);if(first){const L=stageLab(0);fxPlay('stage',{n:1,all:stg().length,name:stg()[0][0],lab:L.t,col:L.col})}return}
   if(e.target.closest('#cvAgain')){startConv(true);return}
@@ -1314,12 +1451,16 @@ const BOSS={
      {q:'風力発電所をつくるときに、気をつけることは？',c:['鳥への影響や、音・景色への配慮','石炭の置き場','温泉への影響'],ex:'響灘でも、工事の前に鳥や海の生き物への影響を調べている。'}]}};
 
 function drawBoss(c,W,H,t,b,st){
-  const cx=W/2,s=Math.min(W*.2,H*.25),cy=H*.6+Math.sin(t*2)*6+(st.dead||0)*H*.25;
+  const cx=W/2,s=Math.min(W*.2,H*.25)*(st.mini?.74:1),cy=H*.6+Math.sin(t*2)*6+(st.dead||0)*H*.25;
   c.clearRect(0,0,W,H);c.save();c.globalAlpha=1-(st.dead||0);
   if(st.shake)c.translate(Math.sin(t*80)*8,0);
   // 足もとの影
   c.globalAlpha*=.5;c.fillStyle='#000';c.beginPath();c.ellipse(cx,H*.6+s*1.05,s*.9,s*.18,0,0,TAU);c.fill();c.globalAlpha=1-(st.dead||0);
   const k=b.k;
+  if(k==='fan'){c.save();c.translate(cx,cy);c.rotate(t*2.2);c.fillStyle='#cfd8de';c.strokeStyle='#000';c.lineWidth=3;for(let i=0;i<6;i++){c.rotate(TAU/6);c.beginPath();c.ellipse(0,-s*1.05,s*.22,s*.55,0,0,TAU);c.fill();c.stroke()}c.restore()}
+  if(k==='spark'){c.strokeStyle='#ffe45c';c.lineWidth=4;c.lineJoin='round';for(let i=0;i<5;i++){if(frac(t*1.6+i*.23)>.6)continue;const a=i*TAU/5+t*.5,r0=s*1.12,r1=s*1.65,m=(r0+r1)/2;c.beginPath();c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(cx+Math.cos(a+.18)*m,cy+Math.sin(a+.18)*m);c.lineTo(cx+Math.cos(a-.12)*m,cy+Math.sin(a-.12)*m);c.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);c.stroke()}}
+  if(k==='fire'){for(let i=0;i<9;i++){const o=frac(t*.7+i/9);c.globalAlpha=(1-o)*(1-(st.dead||0));dot(c,cx+Math.sin(i*2.1+t*1.3)*s*.7,cy-s*.9-o*s*1.3,s*.09*(1-o)+2,i%2?'#ffbf3c':'#ff6a2a')}c.globalAlpha=1-(st.dead||0)}
+  if(k==='mist'){for(let i=0;i<7;i++){const o=frac(t*.45+i/7);c.globalAlpha=(1-o)*.8*(1-(st.dead||0));c.beginPath();c.arc(cx-s*1.1+i*s*.37,cy+s*.7-o*s*2.1,s*.08+o*s*.09,0,TAU);c.strokeStyle='#bfe6ff';c.lineWidth=2.5;c.stroke()}c.globalAlpha=1-(st.dead||0)}
   if(k==='smoke'){for(let i=0;i<7;i++){const o=frac(t*.25+i/7),a=i*.9;c.globalAlpha=(1-o)*.55*(1-(st.dead||0));dot(c,cx+Math.cos(a)*s*.9+Math.sin(t+i)*10,cy-s*.7-o*s*1.4,s*(.25+o*.35),'#59606a')}c.globalAlpha=1-(st.dead||0)}
   if(k==='glow'){for(let i=0;i<3;i++){const o=frac(t*.4+i/3);c.globalAlpha=(1-o)*.6*(1-(st.dead||0));c.beginPath();c.arc(cx,cy,s*(1+o*.9),0,TAU);c.strokeStyle='#b99bff';c.lineWidth=4;c.stroke()}c.globalAlpha=1-(st.dead||0)}
   if(k==='night'){for(let i=0;i<14;i++){const x=(i*137)%W,y=(i*71)%(H*.5);c.globalAlpha=.4+.6*tri(t*.6+i*.3);dot(c,x,y,2,'#fff')}c.globalAlpha=1-(st.dead||0)}
@@ -1327,7 +1468,7 @@ function drawBoss(c,W,H,t,b,st){
   if(k==='water'){const gy=H*.6+s*1.08;c.fillStyle='#5a4128';c.beginPath();c.ellipse(cx,gy,s*1.4,s*.22,0,0,TAU);c.fill();for(let i=0;i<5;i++){const x=cx-s*1+i*s*.5;line(c,[[x,gy-s*.12],[x+s*.12,gy],[x+s*.04,gy+s*.12]],'#2e1f12',3)}}
   // からだ
   c.fillStyle=st.flash?'#ffffff':b.col;c.beginPath();
-  if(k==='drop'){c.moveTo(cx,cy-s*1.35);c.bezierCurveTo(cx+s*1.05,cy-s*.2,cx+s,cy+s,cx,cy+s);c.bezierCurveTo(cx-s,cy+s,cx-s*1.05,cy-s*.2,cx,cy-s*1.35)}
+  if(k==='drop'||k==='fire'){c.moveTo(cx,cy-s*1.35);c.bezierCurveTo(cx+s*1.05,cy-s*.2,cx+s,cy+s,cx,cy+s);c.bezierCurveTo(cx-s,cy+s,cx-s*1.05,cy-s*.2,cx,cy-s*1.35)}
   else if(k==='rock'){const n=9;for(let i=0;i<=n;i++){const a=i/n*TAU-Math.PI/2,r=s*(i%2?1:.86);c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.95)}}
   else{for(let i=0;i<=40;i++){const a=i/40*TAU,w=1+Math.sin(a*5+t*3)*.05*(a>Math.PI?1:0);c.lineTo(cx+Math.cos(a)*s*w,cy+Math.sin(a)*s*.92*w)}}
   c.closePath();c.fill();c.lineWidth=4;c.strokeStyle='#000';c.stroke();
@@ -1351,25 +1492,6 @@ function typeMsg(html,then){const el=$('bMsg');$('bCmd').innerHTML='';BT.cmds=nu
   const tmp=document.createElement('div');tmp.innerHTML=plain;const full=tmp.textContent;let i=0;el.textContent='';BT.skip=()=>{clearInterval(BT.typing);BT.typing=null;el.innerHTML=plain;BT.skip=null;then&&then()};
   BT.typing=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i>=full.length)BT.skip()},28)}
 function cmds(list){$('bCmd').innerHTML=list.map((x,i)=>`<button data-bc="${i}" class="${x.cls||''}" ${x.dis?'disabled':''}>${rb(x.t)}</button>`).join('');BT.cmds=list;const f=$('bCmd').querySelector('button:not([disabled])');f&&f.focus()}
-const HEART=on=>`<svg class="hp" width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17 L2 9 A4.5 4.5 0 0 1 10 3 A4.5 4.5 0 0 1 18 9 Z" fill="${on?'#ff5a6a':'#3a3a3a'}" stroke="#fff" stroke-width="1.2"/></svg>`;
-function hearts(){$('pHp').innerHTML=`<span class="sr">HP ${BT.php} / 3</span>${HEART(1).repeat(BT.php)}${HEART(0).repeat(3-BT.php)}`;$('bHp').style.width=(BT.hp/3*100)+'%';$('bHpT').textContent=`${BT.hp} / 3`}
-function startBattle(){const b=BOSS[cur.id];Object.assign(BT,{on:true,b,hp:3,php:3,qi:0,st:{},out:{}});$('battle').hidden=false;$('bName').textContent=b.n;$('bDem').textContent='デメリット：'+b.d;hearts();
-  BT.tok++;const tok=BT.tok,cv=$('bossCv'),c=cv.getContext('2d');const t0=performance.now();
-  (function loop(now){if(tok!==BT.tok)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-    c.setTransform(dpr,0,0,dpr,0,0);drawBoss(c,W,H,reduce?0:(now-t0)/1000,b,BT.st);requestAnimationFrame(loop)})(t0);
-  typeMsg(`${b.n}が あらわれた！\n「${b.intro}」`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
-function askQ(){const q=BT.b.q[BT.qi];BT.wrong=BT.wrong||{};const ord=q.ord||(q.ord=[0,1,2].sort(()=>Math.random()-.5));
-  typeMsg(`【もんだい ${BT.qi+1}】\n${q.q}`,()=>cmds(ord.map(k=>({t:q.c[k],k,cls:BT.wrong[BT.qi+'-'+k]?'wrong':'',dis:!!BT.wrong[BT.qi+'-'+k],go:()=>answer(k)}))))}
-function answer(k){const q=BT.b.q[BT.qi],bt=$('battle');cmds([]);
-  if(k===0){BT.hp--;BT.st.flash=1;BT.st.shake=1;setTimeout(()=>{BT.st.flash=0},160);setTimeout(()=>{BT.st.shake=0},450);hearts();
-    typeMsg(`せいかい！ きみの こうげき！\n${BT.b.n}に ダメージを あたえた！\n${q.ex}`,()=>cmds([{t:BT.hp?'つぎへ':'とどめだ！',go:()=>{BT.qi++;BT.hp?askQ():win()}}]))}
-  else{BT.php--;BT.wrong[BT.qi+'-'+k]=1;bt.classList.remove('hurt');void bt.offsetWidth;bt.classList.add('hurt');hearts();
-    if(BT.php<=0)typeMsg(`${BT.b.n}の こうげき！\nきみは たおれてしまった…\nあかり先輩が かいふくしてくれた！「説明を思い出して、もう一度！」`,()=>cmds([{t:'もう一度たたかう',go:()=>{BT.php=3;BT.hp=3;BT.qi=0;BT.wrong={};hearts();askQ()}}]));
-    else typeMsg(`ざんねん！ ${BT.b.n}の こうげき！\nきみは ダメージを うけた！\nもう一度 考えてみよう。`,()=>cmds([{t:'もう一度こたえる',go:askQ}]))}}
-function win(){const b=BT.b;let d=0;const iv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*.7);if(d>=1)clearInterval(iv)},40);
-  BT.deadIv=iv;typeMsg(`${b.n}を たおした！\nこの発電所のデメリット「${b.d}」を 知った！\n【立ち向かう工夫】${b.fix}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
-    typeMsg(`${b.n}が 起き上がった。\n${b.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「発電所選び」で、チームに入れられるよ）`,()=>cmds([{t:'発電所を動かす！',go:()=>{endBattle();clearPlant()}}]))}}]))}
-function endBattle(){BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);$('battle').hidden=true;BT.wrong={};BT.st={}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(b&&BT.cmds){const x=BT.cmds[+b.dataset.bc];x&&x.go&&x.go();return}
   if(e.target.closest('#bMsg')&&BT.skip){BT.skip()}
   if(e.target.closest('#bRun')){endBattle();missionRender()}});
@@ -1383,42 +1505,6 @@ const STG={
  shinoita:[['燃料を用意する',[0,1]],['空気と燃やす',[2,3]],['2つのタービン',[4,5,6]],['電気をつくる',[7]],['冷やして送り出す',[8,9]]],
  kamishiiba:[['水をためる',[0]],['水を落とす',[1,2]],['水車を回す',[3]],['電気をつくる',[4]],['川へもどし送り出す',[5,6]]],
  hibiki:[['風を受ける',[0]],['回転を速くする',[1]],['電気をつくる',[2]],['海から陸へ',[3,4]],['送り出す',[5]]]};
-const CQS={
- matsuura:[{q:'石炭を粉にするのはなぜ？',c:['空気とよくまざり、一気によく燃えるから','運びやすくするため','重さをへらすため']},
-  {q:'ボイラーの中で、水は何になる？',c:['600℃の高温・高圧の蒸気','氷','石炭']},
-  {q:'タービンを回しているのは何の力？',c:['高温・高圧の蒸気','石炭の粉','海水']},
-  {q:'発電機の中で電気が生まれるしくみを何という？',c:['電磁誘導','核分裂','光合成']},
-  {q:'タービンを回し終えた蒸気はどうなる？',c:['海水で冷やされて水にもどり、またボイラーへ','そのまま空へ出す','海に流す']}],
- genkai:[{q:'原子炉の中で熱を出しているのは何？',c:['ウランの核分裂','石炭が燃えること','太陽の光']},
-  {q:'タービンへ行く蒸気に放射性物質が入らないのはなぜ？',c:['蒸気発生器で、2つの水が管で分けられているから','制御棒で取りのぞくから','海水でうすめるから']},
-  {q:'原子力発電所で、タービンを回しているのは何？',c:['蒸気','ウランそのもの','風']},
-  {q:'原子炉の熱（342.3万kW）のうち、電気（118万kW）になるのは約どれくらい？',c:['約3分の1','ほぼ全部','約10分の1']},
-  {q:'原子炉や蒸気発生器をおさめている、ぶあつい入れ物は？',c:['原子炉格納容器','復水器','変圧器']}],
- hatchobaru:[{q:'タービンを回す蒸気は、どこから来ている？',c:['地下の熱でできた蒸気を、井戸で取り出す','石炭を燃やしてつくる','海水を温めてつくる']},
-  {q:'熱水からもう一度蒸気を取り出す方法は？',c:['圧力を下げて、また沸とうさせる','石炭で温める','冷やして固める']},
-  {q:'地熱発電にボイラーがいらないのはなぜ？',c:['地下から来た蒸気をそのまま使うから','太陽で水を温めるから','電気で水を温めるから']},
-  {q:'発電機は、何と何の組み合わせで電気をつくる？',c:['磁石とコイル','水と火','光と影']},
-  {q:'使い終わった熱水を地下にもどすのはなぜ？',c:['地下の水がへらないようにして、長く発電を続けるため','地面を冷やすため','温泉をつくるため']}],
- nanatsujima:[{q:'七ツ島メガソーラーのパネルは約何枚？',c:['約29万枚','約2,900枚','約2,900万枚']},
-  {q:'パネルの中で、光が当たると動き出すものは？',c:['電子','水','羽根']},
-  {q:'接続箱で、たくさんのパネルの電気をまとめるのはなぜ？',c:['1枚のパネルの電気は小さいから','電気を冷やすため','夜にそなえるため']},
-  {q:'パネルでできた直流の電気を、交流に変える装置は？',c:['パワーコンディショナ','柱上変圧器','気水分離器']},
-  {q:'変圧器で電圧を上げてから送電線に流すのはなぜ？',c:['送るとちゅうで失われる電気をへらすため','電気を光らせるため','パネルを守るため']}],
- shinoita:[{q:'天然ガスを冷やして液体（LNG）にするのはなぜ？',c:['体積が約600分の1になり、たくさん運べるから','燃えやすくするため','重くするため']},
-  {q:'燃焼器に送る前に、空気をどうする？',c:['圧縮機で押し縮める','冷やして液体にする','水にとかす']},
-  {q:'ガスタービンを回したあとに残った熱は、どう使っている？',c:['お湯をわかして、蒸気タービンも回す','そのまま全部捨てる','LNGを冷やすのに使う']},
-  {q:'コンバインドサイクルで、発電機を回しているのは？',c:['ガスタービンと蒸気タービン','風車','水車']},
-  {q:'LNG火力が、太陽光の発電がへる夕方に役立つのはなぜ？',c:['出力をすばやく変えられるから','夜しか動かないから','燃料がいらないから']}],
- kamishiiba:[{q:'ダムにためた水がもっているエネルギーは？',c:['位置エネルギー','熱エネルギー','光エネルギー']},
-  {q:'水力発電で、つくれる電気を大きくするには？',c:['水の量を多くし、落ちる高さを高くする','水を温める','ダムの水をへらす']},
-  {q:'水車を回す、勢いのついた水がもっているエネルギーは？',c:['運動エネルギー','化学エネルギー','光エネルギー']},
-  {q:'水車と発電機は、どうつながっている？',c:['同じ軸でつながっている','電線だけでつながっている','つながっていない']},
-  {q:'水力発電が「調整役」とよばれるのはなぜ？',c:['すぐに発電を始めたり、止めたりできるから','夜しか動かないから','燃料を燃やすから']}],
- hibiki:[{q:'風車の羽根を回す力を何という？',c:['揚力','浮力','まさつ力']},
-  {q:'大きな羽根のゆっくりした回転を、速い回転に変える装置は？',c:['増速機','復水器','制御棒']},
-  {q:'風力発電が発電するとき、CO₂は？',c:['出さない','たくさん出す','石炭火力と同じくらい出す']},
-  {q:'風車を海底に固定している、鉄骨を組んだ土台は？',c:['ジャケット式基礎','水圧鉄管','原子炉格納容器']},
-  {q:'風力発電を、ほかの発電と組み合わせて使うのはなぜ？',c:['風が弱いと発電できないから','風車が熱くなるから','電圧が高すぎるから']}]};
 const ALLY={
  matsuura:{st:[3,2,1,1],m:'天気に関係なく、大きな電気を安定してつくれる',a:'わしの 大きな力、使うがよい。ただし CO₂には 気をつけるのじゃぞ。'},
  genkai:{st:[3,1,3,1],m:'CO₂をほとんど出さず、少ない燃料で大きな電気をつくれる',a:'わたしの力は 大きい。だが 安全の約束だけは 決してわすれるな。'},
@@ -1428,43 +1514,6 @@ const ALLY={
  kamishiiba:{st:[2,3,3,3],m:'すぐに動かせて、燃料もCO₂もいらない',a:'水さえあれば すぐ動ける。調整役は まかせておけ。'},
  hibiki:{st:[1,1,3,3],m:'燃料がいらず、CO₂を出さない。海の上は風が安定',a:'風が ふくかぎり 力を かそう。止んだら 仲間に たのむのじゃ。'}};
 const AX=['いつでも発電できる','使う量に合わせて調整できる','CO₂が少ない','燃料を国内でまかなえる'];
-const stg=()=>STG[cur.id];
-const stageOf=i=>stg().findIndex(s=>s[1].includes(i));
-const stageEnd=i=>{const s=stg()[stageOf(i)];return !!s&&s[1][s[1].length-1]===i};
-const cqAt=i=>stageEnd(i)?CQS[cur.id][stageOf(i)]:null;
-const pgG=()=>{const p=pg();return p.g||(p.g={})};
-const cqOK=i=>!!pgG()[stageOf(i)];
-const cqTotal=()=>stg().length;
-const cqDone=()=>Object.keys(pgG()).length;
-function stageLab(si){const N=convNodes(),e=Math.max(...stg()[si][1].map(i=>cur.steps[i].e));const nd=N[e]||N[N.length-1];return{t:nd.main+'エネルギー',col:nd.col}}
-function stepsHTML(){return stg().map((s,si)=>`<li class="sth" data-s="${si}"><b>STAGE ${si+1}</b><span>${s[0]}</span></li>`+s[1].map((i,k)=>{const st=cur.steps[i];return `<li><button data-i="${i}"><b class="sfl">${si+1}-${k+1}</b><span>${rb(st.t)}${st.a?'<i class="mv" title="アニメーションあり">動</i>':''}</span></button></li>`}).join('')).join('')+`<li class="sth boss"><b>BOSS</b><span>${BOSS[cur.id].n}</span></li>`}
-function stepsRender(){const g=gated(),r=g?pg().r:1e9;
-  $('steps').querySelectorAll('button[data-i]').forEach(b=>{const j=+b.dataset.i;b.setAttribute('aria-current',j===stepIdx&&r>=0);b.disabled=j>r;b.classList.toggle('lk',j>r);
-    b.querySelector('.qk')?.remove();if(g&&stageEnd(j)){const ok=cqOK(j),k=document.createElement('i');k.className='qk'+(ok?' ok':'');k.textContent=ok?'扉ひらいた':'なぞの扉';b.querySelector('span').appendChild(k)}});
-  const cs=r<0?-1:stageOf(stepIdx);$('steps').querySelectorAll('.sth[data-s]').forEach(h=>{const si=+h.dataset.s;h.classList.toggle('now',si===cs);h.classList.toggle('done',g&&!!pgG()[si])});
-  routeRender()}
-function routeRender(){const el=$('route');if(!el||!cur)return;const g=gated(),p=g?pg():null,cs=g&&p.r<0?-1:stageOf(stepIdx),beat=ST.plants.includes(cur.id);
-  el.innerHTML='<span class="rtl">発電までの行程</span>'+stg().map((s,si)=>{const L=stageLab(si),open=!g||s[1][0]<=p.r,done=g&&!!pgG()[si];
-    return `${si?'<i class="ra" aria-hidden="true">▶</i>':''}<button class="rn${done?' done':''}${si===cs?' now':''}" data-rs="${si}" ${open?'':'disabled'}><small>STAGE ${si+1}</small><b>${s[0]}</b><em style="color:${L.col}">${L.t}</em></button>`}).join('')
-    +`<i class="ra" aria-hidden="true">▶</i><span class="rn boss${beat&&inStory()?' beat':''}"><small>BOSS${beat&&inStory()?'　たおした！':''}</small><b>${BOSS[cur.id].n.split(' ').pop()}</b><em>デメリット</em></span>`}
-function cqHTML(msg){const q=cqAt(stepIdx);if(!q||!gated())return'';const si=stageOf(stepIdx),last=si===stg().length-1;
-  if(cqOK(stepIdx))return `<div class="cq ok"><b>STAGE ${si+1} のなぞの扉が ひらいた！</b><p>${rb(q.q)}</p><p class="cqa">答え：${rb(q.c[0])}</p></div>`;
-  const ord=q.ord||(q.ord=[0,1,2].sort(()=>Math.random()-.5));
-  return `<div class="cq" id="cqBox"><b>STAGE ${si+1} のなぞの扉</b><span>${last?'正解すると、ボスの部屋への道がひらく':'正解すると、次のステージへ進める'}</span><p>${rb(q.q)}</p><div class="qc">${ord.map(k=>`<button data-cq="${k}">${rb(q.c[k])}</button>`).join('')}</div><p class="cqmsg" aria-live="polite">${msg||''}</p></div>`}
-function navRender(){const pv=$('prev'),nx=$('next'),g=gated();nx.classList.remove('go');
-  if(!g){pv.disabled=false;nx.disabled=false;pv.textContent='← 前へ';nx.textContent='次へ →';return}
-  const p=pg();if(p.r<0){pv.disabled=true;nx.disabled=true;nx.textContent='次へ →';return}
-  const blocked=cqAt(stepIdx)&&!cqOK(stepIdx),last=stepIdx===cur.steps.length-1,end=stageEnd(stepIdx);
-  pv.disabled=stepIdx===0;pv.textContent='← 前へ';nx.disabled=!!blocked;nx.textContent=blocked?'扉の問題に答えよう':last?'ボスの部屋へ ▶':end?'次のステージへ ▶':'次へ →';if((last||end)&&!blocked)nx.classList.add('go')}
-function navNext(){if(!gated()){showStep(stepIdx+1);return}const p=pg();if(p.r<0)return;
-  if(cqAt(stepIdx)&&!cqOK(stepIdx)){const b=$('cqBox');if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}return}
-  const b=BOSS[cur.id];
-  if(stepIdx===cur.steps.length-1){fxPlay('boss',{name:b.n,dem:b.d},startBattle);return}
-  if(stageEnd(stepIdx)){const ns=stageOf(stepIdx)+1,L=stageLab(ns),go=stepIdx+1;if(stepIdx===p.r){p.r++;saveST()}
-    fxPlay('stage',{n:ns+1,all:stg().length,name:stg()[ns][0],lab:L.t,col:L.col},()=>showStep(go));return}
-  if(stepIdx===p.r){p.r++;saveST()}showStep(stepIdx+1)}
-document.addEventListener('click',e=>{const r=e.target.closest('[data-rs]');if(r&&cur&&!r.disabled){showStep(stg()[+r.dataset.rs][1][0])}});
-
 /* 演出 */
 const FX={tok:0};
 function fxPlay(kind,d,done){if(reduce){done&&done();return}
@@ -1499,16 +1548,16 @@ function fxStage(c,W,H,t,d,kind){const boss=kind==='boss',cx=W/2,cy=H*.5,col=bos
   c.restore();c.globalAlpha=1;const a=t<.3?t/.3:t>T-.45?Math.max(0,(T-t)/.45):1;c.globalAlpha=a;
   const bw=Math.min(W*.8,560),bh=boss?190:170;c.fillStyle='rgba(0,0,0,.8)';c.fillRect(cx-bw/2,cy-bh/2,bw,bh);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(cx-bw/2,cy-bh/2,bw,bh);
   if(boss){pxText(c,'BOSS',cx,cy-30,Math.min(64,W/10),'#ff5a4c');pxText(c,d.name,cx,cy+22,Math.min(28,W/22),'#fff');pxText(c,'デメリットが まちかまえている…',cx,cy+62,Math.min(17,W/36),'#ffd3c8')}
-  else{if(d.n>1)pxText(c,`STAGE ${d.n-1} クリア！`,cx,cy-bh/2-16,18,'#7fe0a3');pxText(c,`STAGE ${d.n} / ${d.all}`,cx,cy-28,Math.min(52,W/11),'#ffbf3c');pxText(c,d.name,cx,cy+20,Math.min(28,W/20),'#fff');pxText(c,d.lab,cx,cy+56,Math.min(18,W/34),d.col)}
+  else{if(d.n>1)pxText(c,`STAGE ${d.n-1} クリア！`,cx,cy-bh/2-16,18,'#7fe0a3');pxText(c,`STAGE ${d.n} / ${d.all}`,cx,cy-28,Math.min(52,W/11),'#ffbf3c');pxText(c,d.name,cx,cy+20,Math.min(28,W/20),'#fff');pxText(c,d.lab,cx,cy+56,Math.min(18,W/34),d.col);if(d.foe)pxText(c,`闇の敵「${d.foe}」が 道を ふさいでいる！`,cx,cy+bh/2+30,Math.min(18,W/36),'#e0c4ff')}
   c.globalAlpha=1}
 document.addEventListener('click',e=>{if(e.target.closest('#fx')&&FX.end)FX.end()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FX.end)FX.end()});
 
 /* 発電所選び */
 let TM={};
-function openTeam(){TM=Object.assign({},ST.tm||{});ORDER.forEach(id=>{if(TM[id]==null)TM[id]=isAlly(id)?2:0;if(!isAlly(id))TM[id]=0});
+function openTeam(){$('tPhase1').hidden=false;$('tPhase2').hidden=true;setMission('tMission','いまやること','仲間になった発電所を、どれくらいの大きさで使うかえらぼう（使わない／少なく／ふつう／多く）。「チームの力」を確かめたら「このチームで1日をはじめる」。1日8回、使う量に合わせて発電量を調節し、九州全域を照らそう！');TM=Object.assign({},ST.tm||{});ORDER.forEach(id=>{if(TM[id]==null)TM[id]=isAlly(id)?2:0;if(!isAlly(id))TM[id]=0});
   $('tCards').innerHTML=ORDER.map(id=>{const b=BOSS[id],a=ALLY[id],p=PLANTS.find(q=>q.id===id),ok=isAlly(id);
-    return `<div class="tc2${ok?'':' locked'}" style="--c:${p.c}"><canvas class="tav" data-av="${id}" width="160" height="110" role="img" aria-label="${b.n}"></canvas><div class="tinfo"><b>${ok?b.n:'？？？'}</b><small>${p.name}（${p.type}）</small>${ok?`<p class="tm">よいところ：${rb(a.m)}</p><p class="tdm">弱点：${rb(b.d)}</p>`:'<p class="tdm">まだ仲間になっていない。ダンジョンでボスをたおそう。</p>'}</div>
+    return `<div class="tc2${ok?'':' locked'}" style="--c:${p.c}"><canvas class="tav" data-av="${id}" width="160" height="110" role="img" aria-label="${b.n}"></canvas><div class="tinfo"><b>${ok?b.n:'？？？'}</b><small>${p.name}（${p.type}）</small>${ok?`<p class="tm">よいところ：${rb(a.m)}</p><p class="tdm">弱点：${rb(b.d)}</p><p class="tcap" data-tcap="${id}"></p>`:'<p class="tdm">まだ仲間になっていない。ダンジョンでボスをたおそう。</p>'}</div>
       <div class="seg" role="group" aria-label="${p.name}をどれくらい使うか">${['使わない','少なく','ふつう','多く'].map((l,v)=>`<button data-tv="${id}:${v}" aria-pressed="${TM[id]===v}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div></div>`}).join('');
   document.querySelectorAll('canvas[data-av]').forEach(cv=>{const id=cv.dataset.av,c=cv.getContext('2d'),ok=isAlly(id);drawBoss(c,160,110,.6,BOSS[id],{friend:ok});if(!ok){c.save();c.globalCompositeOperation='source-atop';c.fillStyle='#10161e';c.fillRect(0,0,160,110);c.restore();c.fillStyle='#5b6b7c';c.font='700 26px sans-serif';c.textAlign='center';c.fillText('？',80,70)}});
   teamRender()}
@@ -1524,10 +1573,346 @@ function teamRender(){const ids=ORDER.filter(id=>TM[id]>0),tot=ids.reduce((s,id)
     if(v[3]>=2.4)good.push('燃料を国内でまかなえ、世界のできごとの影響を受けにくい。');else if(v[3]<1.8)bad.push('燃料の多くを輸入にたより、値段が変わりやすい。');
     if(ids.length===1)bad.push('1つの発電方法だけにたよると、その弱点がそのままチームの弱点になる。')}
   $('tMsg').innerHTML=tot?`<b class="tg">このチームの強み</b><ul>${good.map(x=>`<li>${x}</li>`).join('')||'<li>とくに強いところはない。</li>'}</ul><b class="tb">このチームの弱点</b><ul>${bad.map(x=>`<li>${x}</li>`).join('')||'<li>大きな弱点は見当たらない。ほかの見方（安全・費用・土地など）でも考えてみよう。</li>'}</ul>`:'';
+  document.querySelectorAll('[data-tcap]').forEach(el=>{const id=el.dataset.tcap,T=LT[id];el.innerHTML=`${T.t}：${TM[id]?'最大 '+lCap(id)+' 万kW':'使わない'}　<small>${T.tip}</small>`});
   $('tDecide').disabled=!tot}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b&&!b.disabled){const[id,v]=b.dataset.tv.split(':');TM[id]=+v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ST.tm=TM;saveST();teamRender();return}
-  if(e.target.closest('#tDecide')){ST.tm=TM;const first=!ST.team;ST.team={at:Date.now()};saveST();storyRender();
-    $('tMsg').insertAdjacentHTML('beforeend','<p class="tok">チームを決定しました。このチームにした理由を、ワークシートに書こう。</p>');if(inStory()&&first)talk(TALK.fin,()=>{goHome()})}});
+  if(e.target.closest('#tDecide')){ST.tm=TM;saveST();lStart()}});
+
+/* ============ ステージの敵（その工程のクイズ）============
+   t: c=4択 / nazo=なぞなぞ（4択） / ord=順番パズル（c が正しい順） / word=文字パズル（a が答え、x はまぎらわしい文字）
+   c[0] が正解。h=ヒント、ex=解説。1 ステージ 2 問（1 問目をまちがえたら 2 問目が出る） */
+const EQ={
+ matsuura:[
+  {n:'こなごな兵 コナゴナン',k:'rock',col:'#2f3036',eye:'#ff8a3c',intro:'石炭は かたまりの ままで いいのだ！ 粉に なんか させないぞ！',
+   q:[{t:'c',q:'石炭を燃やす前に、小麦粉のような細かい粉にするのはなぜ？',c:['空気とよくまざって、一気によく燃えるから','船で運びやすくするため','石炭を黒くするため','雨にぬれないようにするため'],h:'たき火では、太い木と細い小枝、どちらが燃えやすいかな？',ex:'微粉炭機で粉にすると、空気とよくまざり、ガスのように一気に燃える。'},
+      {t:'nazo',q:'なぞなぞ：海の向こうから、黒くて重い「発電所のごはん」を運んでくる。わたしは なあに？',c:['石炭船','LNG船','フェリー','漁船'],h:'石炭火力発電所が、海のそばにある理由と関係があるよ。',ex:'石炭は海外から大きな船で運び、岸壁のクレーン（揚炭機）で陸にあげて、貯炭場に積んでおく。'}]},
+  {n:'ボイラーの火の玉 ヒノコ',k:'fire',col:'#c8461f',eye:'#fff1a8',intro:'ボイラーの 火を あばれさせて やる！ お湯なんか わかさせないぞ！',
+   q:[{t:'c',q:'ボイラーの管の中で、水は何℃くらいの蒸気になる？',c:['約600℃','約100℃','約60℃','約6,000℃'],h:'家のやかんの湯気は約100℃。それより「はるかに熱い」よ。',ex:'石炭を燃やした熱で、管の中の水が600℃・約240気圧の蒸気になる。'},
+      {t:'ord',q:'石炭火力の「エネルギーの変身」を、正しい順番にならべよう。',c:['化学エネルギー（石炭）','熱エネルギー','運動エネルギー','電気エネルギー'],h:'燃やす → 熱くなる → 回る → 電気',ex:'石炭の化学エネルギーが、燃えて熱に、蒸気の力で回転（運動）に、発電機で電気に変わる。'}]},
+  {n:'羽根止め グルグルン',k:'fan',col:'#58708a',eye:'#ffe45c',intro:'羽根車は ぜったいに 回させないぞ〜！',
+   q:[{t:'word',q:'やかんの湯気で風車が回るように、蒸気の力で回る羽根車を何という？',a:'タービン',x:'ボシラ',h:'カタカナ4文字。「タ」から始まるよ。',ex:'高温・高圧の蒸気がタービンの羽根に当たり、軸を回す。'},
+      {t:'c',q:'タービンは1秒間に何回転している？',c:['60回転','6回転','600回転','1回転'],h:'九州の電気は、1秒に60回向きが変わる（60Hz）よ。',ex:'1秒に60回転（1分に3,600回転）。九州の電気の60Hzに合わせて回し続ける。'}]},
+  {n:'じゃまコイル ジバクン',k:'spark',col:'#2f5d8f',eye:'#ffffff',intro:'磁石と コイルを こんがらがらせて やる！',
+   q:[{t:'nazo',q:'なぞなぞ：コイルのそばで わたしを 動かすと 電気が 生まれる。自転車のライトの 発電機にも 入っている。わたしは なあに？',c:['磁石','電池','電球','ばね'],h:'鉄をくっつける力をもっているよ。',ex:'コイルのそばで磁石を動かすと電流が流れる。これを電磁誘導という。'},
+      {t:'c',q:'タービンと発電機は、どうつながっている？',c:['同じ軸でつながっている','ベルトでつながっている','電線だけでつながっている','つながっていない'],h:'タービンが回ると、発電機もいっしょに回るよ。',ex:'タービンと同じ軸の発電機が回り、中の大きな電磁石が回ることで電気が生まれる。'}]},
+  {n:'けむり小僧 モクモクモ',k:'smoke',col:'#4a4f57',eye:'#ff7a5a',intro:'使った 蒸気も けむりも、そのまま ばらまいて やるぞ！',
+   q:[{t:'c',q:'タービンを回し終えた蒸気は、どうなる？',c:['海水で冷やされて水にもどり、またボイラーへ','そのまま空に出す','そのまま海に流す','石炭とまぜて燃やす'],h:'水はくり返し使っているよ。冷やすのは海の水。',ex:'復水器で冷たい海水に冷やされて水にもどり、ポンプでボイラーへ送られる。蒸気と海水は管で分けられていてまざらない。'},
+      {t:'ord',q:'発電所から家まで、電気が通る順にならべよう。',c:['発電機','変圧器（50万ボルトに上げる）','送電線','変電所（電圧を下げる）'],h:'電圧を上げてから遠くへ送り、家の近くで下げるよ。',ex:'電圧が高いほど、送るとちゅうで失われる電気が少ない。変電所で少しずつ下げて、家には100ボルトでとどく。'}]}],
+ genkai:[
+  {n:'暴走の種 ブンレツン',k:'glow',col:'#4b3a86',eye:'#ffe45c',intro:'核分裂を 止められないように してやる…！',
+   q:[{t:'word',q:'原子力発電の燃料は何？（カタカナ3文字）',a:'ウラン',x:'ルコイ',h:'原子が2つに割れる「核分裂」を起こす物質。「ウ」から始まるよ。',ex:'ウランの原子に中性子が当たると、2つに割れて大きな熱が出る（核分裂）。'},
+      {t:'nazo',q:'なぞなぞ：わたしは 中性子を 吸いとる 棒。原子炉に 入れたり 出したりして、核分裂の 数を 調節する。わたしは なあに？',c:['制御棒','燃料棒','避雷針','つりざお'],h:'「制御」は、コントロールするという意味。',ex:'制御棒を出し入れして、核分裂の数（熱の出方）を調節している。'}]},
+  {n:'ねっとうまぜ アツアツボウ',k:'mist',col:'#7a3b5e',eye:'#ffd0e0',intro:'熱い お湯を ぜんぶ まぜこぜに してやる〜！',
+   q:[{t:'c',q:'原子炉を回る水が、300℃でも沸とうしないのはなぜ？',c:['強い圧力をかけているから','水に塩を入れているから','冷たい海水をまぜているから','水が少ないから'],h:'「圧力なべ」と同じ考え方だよ。',ex:'加圧器で圧力をかけ、300℃前後の熱いお湯のまま回している（加圧水型・PWR）。'},
+      {t:'c',q:'タービンへ行く蒸気に、放射性物質が入らないのはなぜ？',c:['蒸気発生器で、2つの水が管で分けられているから','フィルターで取りのぞくから','海水でうすめるから','タービンが吸いとるから'],h:'原子炉の水と、蒸気になる水は「別の水」だよ。',ex:'蒸気発生器の細い管の中を原子炉の熱いお湯が通り、管の外にある別の水を蒸気にする。2つの水はまざらない。'}]},
+  {n:'羽根いたずら マワサーズ',k:'fan',col:'#5a5f8a',eye:'#ffe45c',intro:'タービンの 羽根に いたずらしてやる！',
+   q:[{t:'c',q:'原子炉の熱（342.3万kW）のうち、電気（118万kW）になるのは約どれくらい？',c:['約3分の1','ほぼ全部','約半分','約10分の1'],h:'342.3は、118の約何倍かな？',ex:'電気になるのは約3分の1。残りの熱は、海水を温めて海へ出ていく。'},
+      {t:'ord',q:'原子力発電の「エネルギーの変身」を、正しい順番にならべよう。',c:['核エネルギー（ウラン）','熱エネルギー','運動エネルギー','電気エネルギー'],h:'核分裂で熱 → 蒸気で回る → 電気',ex:'ウランの核エネルギーが熱に、蒸気でタービンを回して運動に、発電機で電気に変わる。'}]},
+  {n:'でんきどろぼう ビリビリン',k:'spark',col:'#3b4f99',eye:'#ffffff',intro:'電気なんか 生まれさせないぞ！',
+   q:[{t:'c',q:'玄海3号機は1基で118万kW。3号機と4号機を合わせると？',c:['236万kW','118万kW','59万kW','354万kW'],h:'118万kWが2基。',ex:'3号機と4号機を合わせて236万kW。九州の電気の大きな柱の1つ。'},
+      {t:'nazo',q:'なぞなぞ：タービンと 同じ軸で ぐるぐる 回り、電磁誘導で 電気を 生み出す。わたしは なあに？',c:['発電機','モーター','変圧器','ポンプ'],h:'名前の中に「電」の字が入っているよ。',ex:'発電機がタービンと同じ軸で回り、電磁誘導で電気が生まれる。'}]},
+  {n:'すきま探し カクレン',k:'smoke',col:'#3e3b55',eye:'#c7dcff',intro:'海の水も、ぶあつい かべも、ぜんぶ じゃまして やる…',
+   q:[{t:'c',q:'日本の原子力発電所が、海ぞいにあるのはなぜ？',c:['蒸気を冷やすのに大量の海水を使うから','燃料を毎日船で運ぶから','海の風で発電するから','景色がよいから'],h:'復水器で、蒸気を何で冷やすかな？',ex:'タービンを出た蒸気を、大量の海水で冷やして水にもどしている。'},
+      {t:'c',q:'原子炉や蒸気発生器が、ぶあつい「原子炉格納容器」の中にあるのはなぜ？',c:['事故のときも、放射性物質を閉じこめるため','雨にぬれないようにするため','音を小さくするため','温度を上げるため'],h:'外に出してはいけないものを、中に閉じこめているよ。',ex:'格納容器は、事故のときも放射性物質を外に出さないための、ぶあつい入れ物。'}]}],
+ hatchobaru:[
+  {n:'地底の番犬 マグマグ',k:'rock',col:'#7a2e22',eye:'#ffcf4a',intro:'地下の 熱は ぜったいに わたさないぞ！',
+   q:[{t:'word',q:'火山の地下深くにある、どろどろにとけた岩（カタカナ3文字）',a:'マグマ',x:'ガスリ',h:'火山がふん火するときに出てくるよ。',ex:'マグマの熱で地面にしみこんだ雨水が温められ、熱水や蒸気になって岩のすきまにたまる。'},
+      {t:'c',q:'地下の蒸気や熱水の「水」は、もとはどこから来た？',c:['地面にしみこんだ雨水','海の水','マグマから生まれた','川からポンプで入れた水'],h:'温泉がわくのも同じ理由だよ。',ex:'熱のもとはマグマ、水のもとは雨。深い井戸（生産井）をほって取り出す。'}]},
+  {n:'ごちゃまぜ ワケラレン',k:'mist',col:'#7c5a8a',eye:'#ffe0f0',intro:'蒸気と 熱水を ごちゃまぜに してやる！',
+   q:[{t:'c',q:'タービンを回すのに使えるのは？',c:['蒸気だけ','熱水だけ','蒸気と熱水の両方','砂と石'],h:'重い水がタービンの羽根に当たったら…？',ex:'気水分離器で、軽い蒸気と重い熱水に分けて、蒸気だけをタービンへ送る。'},
+      {t:'nazo',q:'なぞなぞ：高い山の上では、水は100℃より低い温度でわく。では、熱水の圧力を下げると、また何が出てくる？',c:['蒸気','氷','石油','砂'],h:'圧力が下がると、水はわきやすくなるよ。',ex:'フラッシャーで圧力を下げ、熱水からもう一度蒸気を取り出す。熱水を2回使う「ダブルフラッシュ方式」。'}]},
+  {n:'燃料ねだり イラナインダー',k:'fan',col:'#5e4a6e',eye:'#ffe45c',intro:'燃料が なければ 回せまい！ …えっ、いらないの？',
+   q:[{t:'c',q:'地熱発電に、ボイラーも燃料もいらないのはなぜ？',c:['地下から来た蒸気をそのまま使うから','太陽で水を温めるから','電気で水を温めるから','風で羽根を回すから'],h:'火力発電は、燃料を燃やして何をつくっていたかな？',ex:'地下から来た蒸気でそのままタービンを回す。燃料がいらず、CO₂もほとんど出さない。'},
+      {t:'ord',q:'地熱発電の「エネルギーの変身」を、正しい順番にならべよう。',c:['熱エネルギー（地下の熱）','運動エネルギー','電気エネルギー'],h:'地下の熱 → 回る → 電気',ex:'地下の熱エネルギーが、蒸気でタービンを回す運動エネルギーに、発電機で電気エネルギーに変わる。'}]},
+  {n:'こんがらがり デンジャマー',k:'spark',col:'#7a3b4a',eye:'#ffffff',intro:'コイルを ぐちゃぐちゃに して やる！',
+   q:[{t:'word',q:'発電機の中で、磁石のそばにある「電線をぐるぐる巻いたもの」（カタカナ3文字）',a:'コイル',x:'ルバネ',h:'ばねのような形に巻いた電線。「コ」から始まるよ。',ex:'コイルのそばで磁石が回ると電流が流れる（電磁誘導）。'},
+      {t:'c',q:'八丁原発電所は5万5千kWの発電機が2基。合わせると？',c:['11万kW','5万5千kW','55万kW','110万kW'],h:'5万5千＋5万5千',ex:'合計11万kW。日本最大の地熱発電所。'}]},
+  {n:'湯けむりおばけ ユゲゲ',k:'smoke',col:'#6b6f78',eye:'#ffcf4a',intro:'白い けむりで おどかして やる〜！',
+   q:[{t:'c',q:'八丁原発電所の冷却塔から上がる、白いものの正体は？',c:['湯気（水蒸気が冷えてできた小さな水のつぶ）','黒いけむり','火山のガス','雲をつくる薬'],h:'山の中で海水が使えないので、温まった水を風で冷ましているよ。',ex:'冷却塔で温まった水を風に当てて冷まし、くり返し使う。白く見えるのは湯気。'},
+      {t:'c',q:'使い終わった熱水を、別の井戸（還元井）から地下にもどすのはなぜ？',c:['地下の水がへらないようにして、長く発電を続けるため','地面を冷やすため','温泉をつくるため','捨てる場所がないため'],h:'「長く使い続ける」ための工夫だよ。',ex:'熱水を地下にもどして、地下の水がへらないようにしている。'}]}],
+ nanatsujima:[
+  {n:'くもらせ屋 クモリン',k:'smoke',col:'#5a6578',eye:'#ffe45c',intro:'空を くもらせて、光を さえぎって やる！',
+   q:[{t:'c',q:'七ツ島メガソーラーのパネルは約何枚？',c:['約29万枚','約2,900枚','約2万9千枚','約290万枚'],h:'東京ドーム約27個分の敷地に、ずらりと並んでいるよ。',ex:'290,080枚。回る部分がなく、音もしない。'},
+      {t:'nazo',q:'なぞなぞ：わたしには 回る 部分が ない。音も 出さない。でも 夜は おやすみ。わたしは なあに？',c:['太陽光発電','風力発電','水力発電','火力発電'],h:'光を電気に変えているよ。',ex:'太陽光発電は、光をそのまま電気に変える。回る部分がない。'}]},
+  {n:'電子しばり デンシトメ',k:'spark',col:'#3b3f6e',eye:'#ffe45c',intro:'電子なんか 動かさせないぞ！',
+   q:[{t:'c',q:'パネルに光が当たると動き出して、電流になるものは？',c:['電子','水','羽根','磁石'],h:'電気の正体の、とても小さなつぶ。',ex:'パネルの中身はシリコンという半導体。光が当たると電子が動き出し、電流が流れる。'},
+      {t:'c',q:'パネルでつくられるのは、どちらの電気？',c:['直流（乾電池と同じ）','交流（コンセントと同じ）','静電気','かみなり'],h:'電卓についている太陽電池と同じしくみだよ。',ex:'パネルでできるのは、乾電池と同じ、向きが変わらない直流の電気。'}]},
+  {n:'ばらばら団 バラバラン',k:'rock',col:'#4a4f6a',eye:'#ffe45c',intro:'パネルを ばらばらに して やる〜！',
+   q:[{t:'c',q:'パネルを何枚もつないで、接続箱でまとめるのはなぜ？',c:['パネル1枚の電気は小さいから','パネルを冷やすため','夜にそなえるため','鳥を追いはらうため'],h:'乾電池を直列につなぐと、どうなったかな？',ex:'1枚の電気は小さいので、何枚もつないでまとめる。乾電池を直列につなぐと電圧が高くなるのと同じ考え方。'},
+      {t:'ord',q:'太陽光発電で、電気が通る順にならべよう。',c:['太陽電池パネル','接続箱','パワーコンディショナ','変圧器'],h:'光を受ける → 集める → 交流に変える → 電圧を上げる',ex:'パネルでつくった直流を接続箱で集め、パワコンで交流に変え、変圧器で電圧を上げて送り出す。'}]},
+  {n:'向きかえさせない ムキカエン',k:'fan',col:'#5a4f7a',eye:'#ffe45c',intro:'電気の 向きは ぜったいに 変えさせないぞ！',
+   q:[{t:'c',q:'パネルでできた直流を、交流に変える装置は？',c:['パワーコンディショナ','変圧器','発電機','接続箱'],h:'「パワコン」とよばれているよ。',ex:'パワーコンディショナ（パワコン）で、直流をコンセントと同じ交流（60Hz）に変える。'},
+      {t:'word',q:'「パワーコンディショナ」の、短いよび名は？（カタカナ4文字）',a:'パワコン',x:'デシタ',h:'「パワー」と「コン…」をくっつけると？',ex:'七ツ島メガソーラーにはパワコンが140台あり、直流を交流に変えている。'}]},
+  {n:'夜の使い ヨルニナール',k:'night',col:'#1e2a55',eye:'#c7dcff',intro:'もうすぐ 夜だ…。光が なければ 発電できまい！',
+   q:[{t:'c',q:'七ツ島メガソーラーが1年でつくる電気は、一般の家およそ何軒分（計画）？',c:['約2万2,000軒','約220軒','約22万軒','約220万軒'],h:'「万」がつくけど、10万よりは少ないよ。',ex:'1年間に、一般の家およそ2万2,000軒分の電気をつくる計画。'},
+      {t:'c',q:'太陽光発電の発電量が大きくへるのはどんなとき？',c:['くもりや雨の日','晴れた昼','空気がすんだ日','海がおだやかな日'],h:'パネルにとどく光の量を考えよう。',ex:'夜は発電できず、くもりや雨の日は少なくなる。'}]}],
+ shinoita:[
+  {n:'こおらせ屋 ヒエヒエン',k:'mist',col:'#3a7aa0',eye:'#eaffff',intro:'マイナス162℃で なにもかも こおらせて やるぞ〜！',
+   q:[{t:'c',q:'天然ガスを約マイナス162℃に冷やして液体（LNG）にするのはなぜ？',c:['体積が約600分の1になり、船でたくさん運べるから','燃えやすくするため','重くするため','色をつけるため'],h:'気体のままだと、とてもかさばるよ。',ex:'液体にすると体積が約600分の1になり、船で一度にたくさん運べる。'},
+      {t:'word',q:'液化天然ガスの、アルファベットのよび名は？（3文字）',a:'LNG',x:'PCO',h:'Liquefied Natural Gas の頭文字。',ex:'LNG（液化天然ガス）は、使うときに気化器で温めて気体にもどす。'}]},
+  {n:'ぺちゃんこ阻止 オシチヂメ',k:'wind',col:'#4f6a7a',eye:'#ffe45c',intro:'空気を ぺちゃんこに なんて させないぞ！',
+   q:[{t:'c',q:'圧縮機で空気を強く押し縮めるのはなぜ？',c:['空気をたくさんつめこむほど、燃やしたときの勢いが強くなるから','空気を冷やすため','空気をきれいにするため','音を小さくするため'],h:'うちわであおぐと、火の勢いはどうなるかな？',ex:'押し縮めた空気に天然ガスを吹きこんで燃やすと、勢いよく高温のガスがふき出す。'},
+      {t:'c',q:'燃焼器でふき出すガスの温度は？',c:['1,000℃以上','100℃くらい','0℃くらい','マイナス162℃'],h:'鉄がまっ赤になるくらいの熱さだよ。',ex:'1,000℃をこえる高温のガスが、勢いよくふき出す。'}]},
+  {n:'熱すて魔 ステネッツ',k:'fire',col:'#b5531f',eye:'#fff1a8',intro:'残った 熱は ぜんぶ 捨てて しまえ！',
+   q:[{t:'nazo',q:'なぞなぞ：飛行機の ジェットエンジンと 同じ しくみ。燃えた ガスで 直接 回る わたしは なあに？',c:['ガスタービン','蒸気タービン','水車','風車'],h:'お湯をわかさず、ガスで回るよ。',ex:'ガスタービンは、燃えた高温のガスで直接回る。'},
+      {t:'ord',q:'コンバインドサイクル発電を、正しい順番にならべよう。',c:['空気を押し縮めてガスを燃やす','燃えたガスでガスタービンを回す','残った熱でお湯をわかす','できた蒸気で蒸気タービンを回す'],h:'ガスで1回目、残った熱で2回目。',ex:'ガスタービンで使ったあとの熱で蒸気をつくり、蒸気タービンも回す。燃料をむだなく使える。'}]},
+  {n:'回転どろぼう ジバクッパ',k:'spark',col:'#5a4a1e',eye:'#ffffff',intro:'2つの タービンの 回転、まとめて いただくぞ！',
+   q:[{t:'c',q:'コンバインドサイクル発電で、発電機を回しているのは？',c:['ガスタービンと蒸気タービン','風車','水車','モーター'],h:'タービンが2種類あったね。',ex:'ガスタービンと蒸気タービンの回転が発電機に伝わり、電磁誘導で電気が生まれる。'},
+      {t:'c',q:'同じ量の燃料から、より多くの電気をつくれる発電の方法は？',c:['コンバインドサイクル発電','ダブルフラッシュ方式','アーチ式','加圧水型'],h:'「組み合わせた」という意味の名前だよ。',ex:'コンバインド＝組み合わせた。2つのタービンで発電する。'}]},
+  {n:'夕ぐれの影 ユウガタン',k:'night',col:'#4a3a6e',eye:'#ffbf3c',intro:'夕方は 電気が 足りなくなるぞ〜。ひっひっひ。',
+   q:[{t:'c',q:'使った海水を海にもどすとき、もとの温度との差を何℃以下にしている？',c:['7℃以下','70℃以下','0℃','100℃以下'],h:'海の生き物への影響を小さくするためだよ。',ex:'温度差が7℃以下になるようにして、海にもどしている。'},
+      {t:'c',q:'LNG火力が、太陽光の発電がへる夕方などに役立つ理由は？',c:['出力をすばやく上げ下げできるから','夜しか動かないから','燃料がいらないから','CO₂を出さないから'],h:'ガスタービンは、すぐに動かせるよ。',ex:'LNG火力は出力を上げ下げしやすい。太陽光がへる夕方に出力を上げて、電気が足りなくならないようにしている。'}]}],
+ kamishiiba:[
+  {n:'ひあがらせ ヒアガリン',k:'mist',col:'#3a6e9e',eye:'#ffe45c',intro:'湖の 水を ぜんぶ 干上がらせて やる！',
+   q:[{t:'c',q:'高いところにためた水がもっているエネルギーは？',c:['位置エネルギー','化学エネルギー','光エネルギー','核エネルギー'],h:'高いところにあるものは、落ちるときに仕事ができるよ。',ex:'高いところにある水は位置エネルギーをもっている。'},
+      {t:'nazo',q:'なぞなぞ：わたしは 弓のように 曲がった かべ。水が押す 力を 両側の 岩山に 伝えるから、うすくても 平気。わたしは なあに？',c:['アーチ式ダム','重力式ダム','防波堤','トンネル'],h:'弓のような形を、カタカナで何というかな？',ex:'上椎葉ダムは1955年完成、高さ110m。日本初の大きなアーチ式ダム。'}]},
+  {n:'つまらせ岩 ツマラセン',k:'rock',col:'#5a5040',eye:'#ffe45c',intro:'トンネルも 鉄管も つまらせて やる！',
+   q:[{t:'c',q:'水が水圧鉄管を144m落ちるとき、位置エネルギーは何に変わる？',c:['運動エネルギー','熱エネルギー','光エネルギー','化学エネルギー'],h:'すべり台は、下に行くほど速くなるよね。',ex:'落ちるほど水は速くなる。位置エネルギーが運動エネルギーに変わる。'},
+      {t:'ord',q:'水の通り道を、正しい順番にならべよう。',c:['ダム湖の取水口','山の中のトンネル（導水路）','水圧鉄管','水車'],h:'湖 → 山の中 → いっきに落ちる → 回す',ex:'取水口から入った水は、トンネルで発電所の上まで運ばれ、水圧鉄管を落ちて水車を回す。'}]},
+  {n:'水車止め ミズグルマン',k:'fan',col:'#2f6a8a',eye:'#ffe45c',intro:'水車なんか 回させないぞ〜！',
+   q:[{t:'word',q:'上椎葉発電所の水車の形は「○○○○○水車」（カタカナ5文字）',a:'フランシス',x:'ペト',h:'人の名前からついた形の名前。「フ」から始まるよ。',ex:'フランシス水車は羽根がケースの中にあり、水の力をむだなく受け止める。'},
+      {t:'c',q:'水車の羽根を、ケースの中に入れているのはなぜ？',c:['水の力をむだなく受け止めるため','魚が入らないようにするため','音を消すため','寒さから守るため'],h:'水がにげずに、羽根にしっかり当たるように…',ex:'ケースの中で水が羽根に当たるので、水の力をむだなく受け止められる。'}]},
+  {n:'のろのろ玉 ユックリーン',k:'spark',col:'#2a4a7a',eye:'#ffffff',intro:'発電機は ゆっくり 回せば いいのさ〜。',
+   q:[{t:'c',q:'上椎葉発電所の発電機は、1分に何回転？',c:['300回転','3,600回転','30回転','3回転'],h:'火力のタービン（1分に3,600回転）より、ずっとゆっくり。',ex:'46,600kWの発電機2台が、1分に300回転で回る。'},
+      {t:'c',q:'水車と発電機は、どうつながっている？',c:['水車の真上に、同じ軸でつながっている','ベルトでつながっている','電線だけでつながっている','つながっていない'],h:'水車が回ると、発電機もいっしょに回るよ。',ex:'水車の真上に発電機がつながっていて、いっしょに回る。'}]},
+  {n:'川よごし ヨゴシタロウ',k:'smoke',col:'#3e5a4e',eye:'#ffe45c',intro:'使った 水を よごして やるぞ！',
+   q:[{t:'c',q:'水車を回し終えた水は、どうなる？',c:['川にもどる。へらないし、よごれない','空に消える','海までポンプで運ぶ','ダムにもどす'],h:'同じ川の水で、何度も発電しているよ。',ex:'水は川にもどる。耳川には8つの発電所が並び、同じ水で何度も発電している。'},
+      {t:'nazo',q:'なぞなぞ：水を 流せば すぐに 動ける。電気が たくさん 使われる 時間に たよられる。わたしは 電気の なに役？',c:['調整役','休けい役','いつも同じ量しか出せない役','夜だけの役'],h:'出力をすぐに変えられるのが、水力の得意なところ。',ex:'水力発電は、水を流せばすぐに発電を始められる、たよれる調整役。'}]}],
+ hibiki:[
+  {n:'風止め ナギナギ',k:'wind',col:'#6a7a88',eye:'#223344',intro:'風を ぴたっと 止めて やる〜！',
+   q:[{t:'nazo',q:'なぞなぞ：電気で 羽根を 回して 風を 起こすのは 扇風機。その 逆で、風で 羽根を 回して 電気を 起こす わたしは なあに？',c:['風車（風力発電）','換気扇','ドライヤー','エアコン'],h:'扇風機の「逆」だよ。',ex:'風車は、風が羽根（ブレード）を回して電気を起こす。'},
+      {t:'c',q:'風車を海の上に建てるのはなぜ？',c:['山や建物にじゃまされず、強い風が安定してふくから','波の力で回すため','魚に電気をとどけるため','雨が少ないから'],h:'陸には、風をさえぎるものがたくさんあるね。',ex:'海の上は、強い風が安定してふく。'}]},
+  {n:'のろのろ歯車 ノロノロン',k:'fan',col:'#5a6a5e',eye:'#ffe45c',intro:'羽根は ゆっくり 回っていれば いいのだ〜。',
+   q:[{t:'word',q:'風車のタワーの上にある、機械の入った箱（カタカナ3文字）',a:'ナセル',x:'ハコタ',h:'「ナ」から始まるよ。',ex:'ナセルの中に、増速機や発電機が入っている。'},
+      {t:'c',q:'大きな羽根のゆっくりした回転を、発電機に合った速い回転に変える装置は？',c:['増速機（歯車の組み合わせ）','変圧器','復水器','接続箱'],h:'自転車のギアのように、歯車を組み合わせるよ。',ex:'増速機で、ゆっくりした回転を速い回転に変える。'}]},
+  {n:'発電じゃま ビリーゼロ',k:'spark',col:'#3a5a6a',eye:'#ffffff',intro:'電気なんか 1キロワットも つくらせないぞ！',
+   q:[{t:'c',q:'響灘の風車1基の出力は？',c:['9,600kW','96kW','96万kW','960kW'],h:'1万kWに、少し足りないくらい。',ex:'1基9,600kW。25基がならぶ。'},
+      {t:'c',q:'風力発電が発電するとき、CO₂は？',c:['出さない','たくさん出す','石炭火力と同じくらい出す','LNG火力より多く出す'],h:'燃料を燃やしているかな？',ex:'燃料を使わないので、発電するときにCO₂を出さない。'}]},
+  {n:'大波の手 ナミノマレ',k:'mist',col:'#2a5a7a',eye:'#ffe45c',intro:'大波で 風車を たおして やる！',
+   q:[{t:'word',q:'鉄骨を組んで海底に固定する、風車の土台「○○○○○式基礎」',a:'ジャケット',x:'パイル',h:'服の「上着」と同じ名前だよ。',ex:'ジャケット式基礎で海底に固定し、強い風や波にたえる。'},
+      {t:'c',q:'つくった電気を陸へ送る方法は？',c:['海の底にしいたケーブル','船で運ぶ','電波で飛ばす','空中の電線'],h:'タワーの中を通って、海底まで下りていくよ。',ex:'海底ケーブル（66,000V）で陸へ送る。'}]},
+  {n:'むら気 ムラッケ',k:'wind',col:'#7a6a5a',eye:'#ffe45c',intro:'発電量を むらむらに してやる！ 風まかせだ〜！',
+   q:[{t:'c',q:'風が弱いときにそなえて、風力発電と組み合わせて使うのは？',c:['出力を変えやすい火力発電や水力発電','もっと大きな扇風機','街灯','風鈴'],h:'すぐに出力を上げ下げできる発電所は？',ex:'風が弱いと発電できないので、出力を変えやすい発電と組み合わせる。'},
+      {t:'ord',q:'洋上風力で、電気が陸にとどくまでを順番にならべよう。',c:['羽根が風を受ける','増速機で回転を速くする','発電機で電気をつくる','海底ケーブルで陸へ送る'],h:'風 → 回転を速く → 電気 → 陸へ',ex:'風で羽根が回り、増速機で回転を速くし、発電機で電気にして、海底ケーブルで陸へ送る。'}]}]};
+/* ボス戦は 3 問正解でたおす。1 回まちがえてもよいように 4 問目を用意 */
+const BOSS4={
+ matsuura:{q:'石炭火力発電のよいところは？',c:['天気に関係なく、大きな電気を安定してつくれる','CO₂を出さない','燃料がいらない'],ex:'だからこそ、CO₂をへらす工夫が大切になる。'},
+ genkai:{q:'原子力発電のよいところは？',c:['発電するときにCO₂をほとんど出さない','使い終わった燃料がすぐに消える','燃料がいらない'],ex:'少ない燃料で大きな電気をつくれる。そのぶん、安全と使い終わった燃料の課題がある。'},
+ hatchobaru:{q:'日本に、地熱発電に向いた場所が多いのはなぜ？',c:['火山が多い国だから','海が広いから','雨が少ないから'],ex:'日本は火山が多く、地熱にめぐまれた国。'},
+ nanatsujima:{q:'太陽光発電のよいところは？',c:['燃料がいらず、発電中にCO₂を出さない','夜でも発電できる','せまい土地でたくさん発電できる'],ex:'燃料がいらず、屋根の上など空いた場所も使える。'},
+ shinoita:{q:'コンバインドサイクルで、燃料をむだなく使えるのはなぜ？',c:['ガスタービンで使ったあとの熱で、蒸気タービンも回すから','燃料を2回輸入するから','燃料を冷やして使うから'],ex:'捨てていた熱も発電に使うので、同じ燃料からより多くの電気をつくれる。'},
+ kamishiiba:{q:'水力発電のよいところは？',c:['燃料がいらず、CO₂を出さず、すぐに発電を始められる','雨が少ないほど発電量がふえる','どこにでもダムをつくれる'],ex:'たよれる調整役。ただし、雨の量の影響を受ける。'},
+ hibiki:{q:'洋上風力のよいところは？',c:['陸より強く安定した風が使え、音や景色の問題が少ない','風がなくても回る','燃料を燃やして回す'],ex:'燃料がいらず、CO₂を出さない。'}};
+
+/* ============ バトル（ステージの敵・ボス）============
+   1 回のバトルで 2 回まちがえると全滅 → ダンジョンの入口へ */
+const PHP=2;
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b.length>1&&b.every((v,i)=>v===a[i]))b.push(b.shift());return b};
+Object.keys(BOSS4).forEach(id=>{if(BOSS[id].q.length<4)BOSS[id].q.push(BOSS4[id])});
+const HEART=on=>`<svg class="hp" width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M10 17 L2 9 A4.5 4.5 0 0 1 10 3 A4.5 4.5 0 0 1 18 9 Z" fill="${on?'#ff5a6a':'#3a3a3a'}" stroke="#fff" stroke-width="1.2"/></svg>`;
+function hearts(){$('pHp').innerHTML=`<span class="sr">HP ${BT.php} / ${PHP}</span>${HEART(1).repeat(Math.max(0,BT.php))}${HEART(0).repeat(PHP-Math.max(0,BT.php))}${BT.php===1?'<small class="hpw">あと1回まちがえると全滅</small>':''}`;
+  $('bHp').style.width=(BT.hp/BT.max*100)+'%';$('bHpT').textContent=`${BT.hp} / ${BT.max}`}
+function battle(kind,si,onWin){
+  const boss=kind==='boss',e=boss?BOSS[cur.id]:EQ[cur.id][si];
+  const qs=(boss?e.q.map(q=>Object.assign({t:'c'},q)):e.q.map(q=>Object.assign({},q)));
+  Object.assign(BT,{on:true,kind,si,e,b:e,qs,qi:0,hp:boss?3:1,max:boss?3:1,php:PHP,st:{mini:!boss},onWin,sel:[],hint:0});
+  const bt=$('battle');bt.hidden=false;bt.classList.toggle('isboss',boss);
+  $('bName').textContent=e.n;$('bDem').textContent=boss?'デメリット：'+e.d:`STAGE ${si+1}「${stg()[si][0]}」をふさぐ闇の敵`;
+  $('bHpL').textContent=boss?'ボスHP':'てきHP';
+  $('bTeam').textContent=inStory()&&ST.plants.length?`きみと仲間たち（仲間 ${ST.plants.length}体）`:'きみ（指令員見習い）';hearts();
+  BT.tok++;const tok=BT.tok,cv=$('bossCv'),c=cv.getContext('2d'),t0=performance.now();
+  (function loop(now){if(tok!==BT.tok)return;const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    c.setTransform(dpr,0,0,dpr,0,0);drawBoss(c,W,H,reduce?0:(now-t0)/1000,e,BT.st);requestAnimationFrame(loop)})(t0);
+  typeMsg(boss?`${e.n}が あらわれた！\n「${e.intro}」\n3問 正解すれば たおせる。2回 まちがえると 全滅だ！`:`${e.n}が あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
+const QLAB={c:'4択',nazo:'なぞなぞ',ord:'順番パズル',word:'文字パズル'};
+function askQ(){if(!BT.qs[BT.qi])BT.qi=0;const q=BT.qs[BT.qi];BT.sel=[];BT.hint=0;
+  typeMsg(`【${QLAB[q.t]}】${BT.kind==='boss'?`　ボスの問題（あと${BT.hp}問）`:''}\n${q.q}`,qRender)}
+function qItems(q){return q.t==='ord'?q.c:[...q.a,...q.x]}
+function qLen(q){return q.t==='ord'?q.c.length:[...q.a].length}
+function qRender(){const q=BT.qs[BT.qi],box=$('bCmd');if(!q)return;BT.cmds=null;let h='';
+  if(q.t==='c'||q.t==='nazo'){const o=q.o||(q.o=shuffle(q.c.map((_,k)=>k)));h=`<div class="qopts">${o.map(k=>`<button data-qa="${k}">${rb(q.c[k])}</button>`).join('')}</div>`}
+  else{const items=qItems(q),n=qLen(q),tl=q.tl||(q.tl=shuffle(items.map((_,k)=>k)));
+    h=`<p class="qinst">${q.t==='ord'?'カードを、正しい順番にタップしよう。':'文字をタップして、ことばを完成させよう。'}<small>まちがえたら、上のわくをタップすると もどせるよ</small></p>
+    <div class="qslots ${q.t}">${Array.from({length:n},(_,i)=>{const k=BT.sel[i];return `<button class="qs${k==null?' empty':''}" data-qs="${i}" ${k==null?'disabled':''}>${q.t==='ord'?`<i>${i+1}</i>`:''}<span>${k==null?'':rb(items[k])}</span></button>`}).join('')}</div>
+    <div class="qtiles ${q.t}">${tl.map(k=>`<button data-qt="${k}" ${BT.sel.includes(k)?'disabled':''}>${rb(items[k])}</button>`).join('')}</div>
+    <div class="qtools"><button data-qclear ${BT.sel.length?'':'disabled'}>やり直す</button><button class="pri" data-qok ${BT.sel.length===n?'':'disabled'}>決定！</button></div>`}
+  h+=`<div class="qtools qh"><button data-qh ${BT.hint?'disabled':''}>ヒントを見る</button><span id="qHint" aria-live="polite">${BT.hint?'ヒント：'+rb(q.h||'説明を思い出そう。'):''}</span></div>`;
+  box.innerHTML=h;const f=box.querySelector('[data-qa],[data-qt]:not([disabled]),[data-qok]:not([disabled])');f&&f.focus({preventScroll:true})}
+$('bCmd').addEventListener('click',e=>{if(!BT.on)return;const q=BT.qs[BT.qi];if(!q||BT.cmds)return;
+  const a=e.target.closest('[data-qa]');if(a){judge(a.dataset.qa==='0');return}
+  const t=e.target.closest('[data-qt]');if(t&&!t.disabled){if(BT.sel.length<qLen(q)){BT.sel.push(+t.dataset.qt);qRender()}return}
+  const s=e.target.closest('[data-qs]');if(s&&!s.disabled){BT.sel.splice(+s.dataset.qs,1);qRender();return}
+  if(e.target.closest('[data-qclear]')){BT.sel=[];qRender();return}
+  if(e.target.closest('[data-qok]')){const it=qItems(q);judge(q.t==='ord'?BT.sel.every((k,i)=>k===i):BT.sel.map(k=>it[k]).join('')===q.a);return}
+  if(e.target.closest('[data-qh]')){BT.hint=1;qRender()}});
+function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';
+  const ans=q.t==='ord'?q.c.join(' → '):q.t==='word'?q.a:q.c[0];
+  if(ok){BT.hp--;BT.st.flash=1;BT.st.shake=1;setTimeout(()=>{BT.st.flash=0},160);setTimeout(()=>{BT.st.shake=0},450);hearts();
+    typeMsg(`せいかい！ きみたちの こうげき！\n${BT.e.n}に ダメージを あたえた！\n${q.ex}`,()=>cmds([{t:BT.hp?'つぎの問題へ':'とどめだ！',go:()=>{BT.qi++;BT.hp?askQ():win()}}]))}
+  else{BT.php--;bt.classList.remove('hurt');void bt.offsetWidth;bt.classList.add('hurt');hearts();
+    if(BT.php<=0)typeMsg(`ざんねん… 正解は「${ans}」\n${BT.e.n}の こうげき！\nチームは 全滅してしまった…`,()=>cmds([{t:'つぎへ',go:wipe}]));
+    else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
+function win(){const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
+  if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
+  typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
+    typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「九州を照らせ」で、チームに入れられるよ）`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
+function wipe(){BT.st.dead=0;$('bHp').style.width='100%';
+  typeMsg(`目の前が まっくらに なった…\n闇の力で、ダンジョンの 入口まで もどされてしまった。\nもう一度 STAGE 1から。読んだ解説は いつでも 読み返せるよ。`,()=>cmds([{t:'入口から やり直す',go:()=>{endBattle();const p=pg();p.g={};p.wipes=(p.wipes||0)+1;saveST();plantRefresh();enterDungeon()}}]))}
+function endBattle(){BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
+
+/* ============ ダンジョンの進み方：敵とたたかう → 解説 → 次へ ============ */
+const stg=()=>STG[cur.id];
+const stageOf=i=>stg().findIndex(s=>s[1].includes(i));
+const stageEnd=i=>{const s=stg()[stageOf(i)];return !!s&&s[1][s[1].length-1]===i};
+const stageFirst=si=>stg()[si][1][0],stageLast=si=>stg()[si][1].slice(-1)[0];
+const pgG=()=>{const p=pg();return p.g||(p.g={})};
+const frontier=()=>{const g=pgG(),n=stg().length;let f=0;while(f<n&&g[f])f++;return f};
+const cqTotal=()=>stg().length,cqDone=()=>frontier();
+const cqHTML=()=>'';
+function stageLab(si){const N=convNodes(),e=Math.max(...stg()[si][1].map(i=>cur.steps[i].e));const nd=N[e]||N[N.length-1];return{t:nd.main+'エネルギー',col:nd.col}}
+function stepsHTML(){return stg().map((s,si)=>`<li class="sth" data-s="${si}"><b>STAGE ${si+1}</b><span>${s[0]}</span></li>`+s[1].map((i,k)=>{const st=cur.steps[i];return `<li><button data-i="${i}"><b class="sfl">${si+1}-${k+1}</b><span>${rb(st.t)}${st.a?'<i class="mv" title="アニメーションあり">動</i>':''}</span></button></li>`}).join('')).join('')+`<li class="sth boss"><b>BOSS</b><span>${BOSS[cur.id].n}</span></li>`}
+function stepsRender(){const g=gated(),r=g?pg().r:1e9,G=g?pgG():{};
+  $('steps').querySelectorAll('button[data-i]').forEach(b=>{const j=+b.dataset.i;b.setAttribute('aria-current',j===stepIdx&&r>=0);b.disabled=j>r;b.classList.toggle('lk',j>r)});
+  const cs=r<0?-1:stageOf(stepIdx);
+  $('steps').querySelectorAll('.sth[data-s]').forEach(h=>{const si=+h.dataset.s;h.classList.toggle('now',si===cs);h.classList.toggle('done',g&&!!G[si]);h.classList.toggle('foe',g&&!G[si])});
+  routeRender()}
+function routeRender(){const el=$('route');if(!el||!cur)return;const g=gated(),p=g?pg():null,G=g?pgG():{},cs=g&&p.r<0?-1:stageOf(stepIdx),beat=ST.plants.includes(cur.id)&&inStory();
+  el.innerHTML='<span class="rtl">発電までの行程</span>'+stg().map((s,si)=>{const L=stageLab(si),open=!g||stageFirst(si)<=p.r,done=g&&!!G[si];
+    return `${si?'<i class="ra" aria-hidden="true">▶</i>':''}<button class="rn${done?' done':''}${g&&!done?' foe':''}${si===cs?' now':''}" data-rs="${si}" ${open?'':'disabled'}><small>STAGE ${si+1}</small><b>${s[0]}</b><em style="color:${L.col}">${L.t}</em></button>`}).join('')
+    +`<i class="ra" aria-hidden="true">▶</i><span class="rn boss${beat?' beat':''}"><small>BOSS${beat?'　たおした！':''}</small><b>${BOSS[cur.id].n.split(' ').pop()}</b><em>デメリット</em></span>`}
+function navRender(){const pv=$('prev'),nx=$('next'),g=gated();nx.classList.remove('go','fight');
+  if(!g){pv.disabled=false;nx.disabled=false;pv.textContent='← 前へ';nx.textContent='次へ →';return}
+  const p=pg(),n=stg().length,F=frontier();pv.textContent='← 前へ';nx.disabled=false;
+  if(p.r<0){pv.disabled=true;nx.textContent='STAGE 1の敵とたたかう ⚔';nx.classList.add('go','fight');return}
+  pv.disabled=stepIdx===0;const si=stageOf(stepIdx);
+  if(!stageEnd(stepIdx)){nx.textContent='次へ →';return}
+  if(stepIdx===cur.steps.length-1){nx.textContent=F>=n?'ボスの部屋へ ▶':`STAGE ${F+1}の敵とたたかう ⚔`;nx.classList.add('go','fight');return}
+  if(pgG()[si+1]){nx.textContent='次のステージへ ▶';nx.classList.add('go');return}
+  nx.textContent=`STAGE ${F+1}の敵とたたかう ⚔`;nx.classList.add('go','fight')}
+function navNext(){if(!gated()){showStep(stepIdx+1);return}const p=pg(),n=stg().length,F=frontier();
+  if(p.r<0){stageStart(0);return}
+  const si=stageOf(stepIdx);if(!stageEnd(stepIdx)){showStep(stepIdx+1);return}
+  if(stepIdx===cur.steps.length-1){F>=n?bossStart():stageStart(F);return}
+  if(pgG()[si+1]){showStep(stageFirst(si+1));return}
+  stageStart(F)}
+function stageStart(si){if(!cur)return;const L=stageLab(si);fxPlay('stage',{n:si+1,all:stg().length,name:stg()[si][0],lab:L.t,col:L.col,foe:EQ[cur.id][si].n},()=>{if(cur&&gated())battle('enemy',si,()=>stageWon(si))})}
+function stageWon(si){const p=pg();pgG()[si]=1;p.r=Math.max(p.r,stageLast(si));saveST();showStep(stageFirst(si));
+  const d=$('detail');if(d){d.classList.remove('fresh');void d.offsetWidth;d.classList.add('fresh');d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}}
+function bossStart(){const b=BOSS[cur.id];fxPlay('boss',{name:b.n,dem:b.d},()=>{if(cur&&gated())battle('boss',-1)})}
+function enterDungeon(){if(!cur||!gated())return;fxPlay('gate',{name:cur.name,col:cur.c,boss:BOSS[cur.id].n},()=>{if(cur&&gated()&&frontier()===0)stageStart(0)})}
+function plantRefresh(){if(!cur)return;$('plantScreen').classList.toggle('dark',gated());
+  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender();missionRender()}
+  else showStep(gated()?Math.min(stepIdx,pg().r):stepIdx,true)}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-rs]');if(r&&cur&&!r.disabled)showStep(stageFirst(+r.dataset.rs))});
+
+/* ============ 発電所の動画（外から鳥の目で見る） ============ */
+const VID={on:false};
+function playVideo(id,dark,done){const ov=$('vid'),v=$('vidEl'),p=PLANTS.find(q=>q.id===id);let fin=false;
+  const end=()=>{if(fin)return;fin=true;VID.on=false;VID.end=null;try{v.pause()}catch(e){}ov.hidden=true;v.removeAttribute('src');try{v.load()}catch(e){}done&&done()};
+  VID.end=end;VID.on=true;ov.hidden=false;ov.classList.toggle('dark',!!dark);v.controls=false;
+  $('vidCap').innerHTML=`<b>${p.name}</b>を外から見てみよう${dark?'<em>闇にのまれている…</em>':''}`;
+  v.onended=end;v.onerror=end;v.muted=true;v.src=`videos/${id}.mp4`;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{v.controls=true});
+  $('vidSkip').focus({preventScroll:true})}
+$('vidSkip').onclick=()=>VID.end&&VID.end();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VID.on&&VID.end)VID.end()});
+function afterOpen(){if(!cur)return;const id=cur.id,g=gated();playVideo(id,g,()=>{if(cur&&cur.id===id&&g)enterDungeon()})}
+
+/* ============ 浄化とまとめ ============ */
+function purify(){if(!cur)return;const id=cur.id,p=cur,first=ST.plants.length+1===CH1;
+  clearPlant();
+  const ov=$('pur'),v=$('purVid');ov.hidden=false;ov.classList.remove('clean','sum');void ov.offsetWidth;
+  v.muted=true;v.loop=true;v.src=`videos/${id}.mp4`;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
+  $('purTitle').innerHTML=`<small>浄化完了！</small>${p.name}が もとのすがたに もどった！`;
+  $('purSum').innerHTML=summaryHTML(id);const av=$('purAva');if(av)drawBoss(av.getContext('2d'),av.width,av.height,.6,BOSS[id],{friend:1});
+  PUR.first=first;setTimeout(()=>ov.classList.add('clean'),reduce?0:600);setTimeout(()=>{ov.classList.add('sum');const b=ov.querySelector('[data-pur]');b&&b.focus({preventScroll:true})},reduce?0:3600)}
+const PUR={};
+function summaryHTML(id){const p=PLANTS.find(q=>q.id===id),b=BOSS[id],nx=nextPlant();
+  return `<h2>まとめ：${p.name}</h2><p class="pchain">${p.chain.map((c,j)=>(j?'<i>→</i>':'')+`<span>${rb(c)}</span>`).join('')}</p>
+  <ol class="pst">${STG[id].map(([nm,ix],si)=>{const L=stageLab(si);return `<li><b>STAGE ${si+1}　${nm}</b><span>${ix.map(i=>rb(p.steps[i].t)).join(' → ')}</span><em style="color:${L.col}">${L.t}</em></li>`}).join('')}</ol>
+  <div class="pdem"><p><b>ボス＝デメリット</b>${rb(b.d)}</p><p><b>立ち向かう工夫</b>${rb(b.fix)}</p></div>
+  <div class="pally"><canvas id="purAva" width="150" height="104" aria-hidden="true"></canvas><p><b>${b.n}</b>が仲間になった！<br>「${rb(ALLY[id].a)}」</p></div>
+  <div class="btnrow">${nx?`<button class="btn pri" data-pur="next">次のダンジョンへ ▶ ${pName(nx)}</button>`:''}<button class="btn${nx?'':' pri'}" data-pur="map">地図にもどる</button><button class="btn" data-pur="look">この発電所をくわしく見る</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pur]');if(!b)return;const act=b.dataset.pur,ov=$('pur'),v=$('purVid');
+  ov.hidden=true;try{v.pause()}catch(er){}v.removeAttribute('src');
+  const go=()=>{if(act==='next'){const nx=nextPlant();goHome();if(nx)setTimeout(()=>zoomTo(nx),250)}else if(act==='map')goHome()};
+  if(PUR.first){PUR.first=false;talk(TALK.ch1,()=>{storyRender();missionRender();go()})}else go()});
+
+/* ============ 九州を照らせ（エピローグ：発電所選び＋調節ゲーム） ============ */
+const LT={
+ genkai:{t:'原子力',lv:[0,150,300,450],fix:1,co2:0,imp:1,tip:'いつも一定。出力は変えない'},
+ matsuura:{t:'石炭火力',lv:[0,150,300,450],min:.4,ramp:.25,co2:.86,imp:1,tip:'ゆっくりしか変えられない（1回に最大の25%まで）。先を読もう'},
+ shinoita:{t:'LNG火力',lv:[0,150,300,450],min:0,ramp:1,co2:.4,imp:1,tip:'すばやく変えられる'},
+ kamishiiba:{t:'水力',lv:[0,60,120,180],min:0,ramp:1,co2:0,imp:0,water:3.5,tip:'すばやく変えられる。ダムの水には限りがある'},
+ hatchobaru:{t:'地熱',lv:[0,10,20,30],fix:1,co2:0,imp:0,tip:'昼も夜も一定'},
+ nanatsujima:{t:'太陽光',lv:[0,400,800,1200],vre:'sun',co2:0,imp:0,tip:'天気と時刻しだい。おさえる（へらす）ことはできる'},
+ hibiki:{t:'風力',lv:[0,50,100,150],vre:'wind',co2:0,imp:0,tip:'風しだい。おさえる（へらす）ことはできる'}};
+const LH=[0,3,6,9,12,15,18,21],LD=[780,740,860,960,930,980,1080,940],LSUN=[0,0,.12,.62,.92,.6,.05,0],LWIND=[.45,.5,.35,.3,.35,.5,.4,.45];
+const LWX=[{n:'晴れ。風はふつう',sun:[1,1,1,1,1,1,1,1],w:1,ev:{}},
+ {n:'晴れのち くもり',sun:[1,1,1,1,.45,.35,1,1],w:1.1,ev:{4:'雲が出てきた！ 太陽光がへっている'}},
+ {n:'風の強い日',sun:[1,1,.9,.85,.85,.85,.9,1],w:1.9,ev:{0:'今日は風が強い。風力が活やくしそう'}},
+ {n:'風がやんだ くもりの日',sun:[1,1,.6,.55,.6,.55,.6,1],w:.35,ev:{2:'風がほとんどない…'}}];
+const LORD=['鹿児島県','宮崎県','長崎県','熊本県','大分県','佐賀県','福岡県'];
+const L={};
+const lCap=id=>LT[id].lv[TM[id]||0];
+function lStart(){const ids=ORDER.filter(id=>TM[id]>0&&isAlly(id));if(!ids.length)return;
+  Object.assign(L,{ids,turn:0,wx:LWX[Math.floor(Math.random()*LWX.length)],out:{},prev:{},water:{},lit:[],co2:0,imp:0,tot:0,waste:0,borrow:0,bLeft:3,b:0,busy:false});
+  ids.forEach(id=>{const T=LT[id],cap=lCap(id);L.prev[id]=T.fix?cap:T.vre?0:Math.round(cap*.7/5)*5;if(T.water)L.water[id]=cap*T.water});
+  $('tPhase1').hidden=true;$('tPhase2').hidden=false;$('lRes').hidden=true;lMapBuild();lTurn();
+  setMission('tMission','いまやること',`天気予報は「${L.wx.n}」。発電所ごとのスライダーで発電する量を決め、「この時間の電気を送る」をおそう。使う量とぴったり合えば、九州じゅうに明かりがともる。8回（1日）乗りきろう！`);window.scrollTo(0,0)}
+function lB(id){const T=LT[id],cap=lCap(id),i=L.turn;
+  if(T.fix)return[cap,cap];
+  if(T.vre){const f=T.vre==='sun'?LSUN[i]*L.wx.sun[i]:Math.min(1,LWIND[i]*L.wx.w);return[0,Math.round(cap*f/5)*5]}
+  let lo=cap*T.min,hi=cap;if(T.ramp<1){lo=Math.max(lo,L.prev[id]-cap*T.ramp);hi=Math.min(hi,L.prev[id]+cap*T.ramp)}if(T.water!=null)hi=Math.min(hi,L.water[id]);
+  lo=Math.ceil(lo/5)*5;hi=Math.max(lo,Math.floor(hi/5)*5);return[lo,hi]}
+function lTurn(){const i=L.turn;L.b=0;L.ids.forEach(id=>{const[lo,hi]=lB(id);L.out[id]=LT[id].vre?hi:Math.max(lo,Math.min(hi,L.prev[id]))});
+  $('lClock').textContent=`${LH[i]}:00〜${(LH[i]+3)%24}:00`;$('lTurn').textContent=`${i+1} / 8`;$('lWx').textContent=`天気：${L.wx.n}`;
+  const night=LH[i]<6||LH[i]>=18;$('lMapWrap').classList.toggle('night',night);
+  $('lEv').textContent=L.wx.ev[i]||['夜中：使う電気は少なめ','明け方：1日でいちばん使う電気が少ない','朝：みんなが動き出す。太陽がのぼってくる','午前：工場や学校で電気が使われる','昼：太陽光がいちばん強い','午後：エアコンなどで使う量がふえる','夕方：太陽がしずむのに、使う量は1日で最大！','夜：家で過ごす人がふえる'][i];
+  lCtlRender();lCalc();$('lGo').disabled=false}
+function lCtlRender(){$('lCtl').innerHTML=`<h3 class="h">発電所の出力を決める</h3>`+L.ids.map(id=>{const T=LT[id],p=PLANTS.find(q=>q.id===id),[lo,hi]=lB(id),cap=lCap(id);
+    return `<div class="lc" style="--c:${p.c}"><div class="lch"><b>${T.t}</b><small>${BOSS[id].n.split(' ').pop()}</small><output id="lo-${id}">${L.out[id]} 万kW</output></div>
+    ${T.fix?`<div class="lfix" aria-hidden="true"><i></i></div>`:`<input type="range" data-lr="${id}" min="${lo}" max="${Math.max(hi,lo)}" step="5" value="${L.out[id]}" ${lo>=hi?'disabled':''} aria-label="${T.t}の出力">`}
+    <p class="lt">${T.tip}${T.vre?`<br>いま使える量：最大 ${hi} 万kW`:''}${T.water!=null?`<br>ダムの水：のこり ${Math.round(L.water[id]/(cap*T.water)*100)}%`:''}${T.ramp&&T.ramp<1?`<br>この時間は ${lo}〜${hi} 万kW`:''}</p></div>`}).join('')
+    +`<div class="lc borrow"><div class="lch"><b>本州から借りる</b><small>関門連系線・あと${L.bLeft}回</small><output id="lo-b">${L.b} 万kW</output></div><div class="seg">${[0,50,100].map(v=>`<button data-lb="${v}" aria-pressed="${L.b===v}" ${v&&!L.bLeft?'disabled':''}>${v?v+'万kW':'借りない'}</button>`).join('')}</div><p class="lt">足りないときの助っ人。1日3回まで。</p></div>`}
+function lSum(){return L.ids.reduce((s,id)=>s+L.out[id],0)+L.b}
+function lEval(S,D){const r=S/D;if(Math.abs(r-1)<=.04)return{dark:0,kind:'ok'};if(r<1)return{dark:Math.min(7,Math.ceil((.96-r)/.04-1e-9)),kind:'low'};return{dark:Math.min(7,Math.ceil((r-1.04)/.05-1e-9)),kind:'high'}}
+function lCalc(){const i=L.turn,D=LD[i],S=lSum(),ev=lEval(S,D);
+  $('lD').textContent=D+' 万kW';$('lS').textContent=S+' 万kW';
+  $('lNeedle').style.left=(50+Math.max(-1,Math.min(1,(S-D)/D/.25))*50)+'%';
+  const m=$('lMsg');m.className='lmsg '+ev.kind;
+  m.innerHTML=ev.kind==='ok'?'ぴったり！ このままなら、九州じゅうに明かりがともる':ev.kind==='low'?`電気が ${D-S} 万kW 足りない。このままだと <b>${ev.dark}県</b>が停電`:`電気が ${S-D} 万kW 多すぎる。周波数が上がって、<b>${ev.dark}県</b>で停電`;
+  lMapSet(ev.dark,true)}
+document.addEventListener('input',e=>{const r=e.target.closest('[data-lr]');if(!r)return;L.out[r.dataset.lr]=+r.value;$('lo-'+r.dataset.lr).textContent=r.value+' 万kW';lCalc()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b&&!b.disabled){L.b=+b.dataset.lb;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('lo-b').textContent=L.b+' 万kW';lCalc()}});
+function lMapBuild(){const s=Object.entries(PREFD).map(([n,p])=>`<path class="${p.k?'lp':'lfar'}" data-pf="${n}" d="${p.d}"/>`).join('')
+    +PREFS.map(([n,lo,la])=>{const[x,y]=PRJ([lo,la]);return `<text class="lpn" x="${x}" y="${y}">${n}</text>`}).join('')
+    +L.ids.map(id=>{const p=PLANTS.find(q=>q.id===id),[x,y]=PRJ([p.lon,p.lat]);return `<circle class="lpl" cx="${x}" cy="${y}" r="8" style="--c:${p.c}"/>`}).join('');
+  $('lMap').innerHTML=s;$('lHist').innerHTML=LH.map((h,i)=>`<span data-lh="${i}"><small>${h}時</small><b></b></span>`).join('')}
+function lMapSet(dark,preview){LORD.forEach((n,i)=>{const el=document.querySelector(`#lMap [data-pf="${n}"]`);if(el){el.classList.toggle('off',i<dark);el.classList.toggle('pv',!!preview)}})}
+$('lGo').onclick=()=>{if(L.busy)return;const i=L.turn,D=LD[i],S=lSum(),ev=lEval(S,D),lit=7-ev.dark;L.busy=true;$('lGo').disabled=true;
+  L.lit.push(lit);L.ids.forEach(id=>{const T=LT[id],o=L.out[id];L.co2+=.003*o*T.co2;L.tot+=o;L.imp+=o*T.imp;if(T.vre)L.waste+=(lB(id)[1]-o)*3;if(T.water!=null)L.water[id]=Math.max(0,L.water[id]-o);L.prev[id]=o});
+  if(L.b){L.borrow++;L.bLeft--;L.tot+=L.b}
+  lMapSet(ev.dark,false);const c=document.querySelector(`#lHist [data-lh="${i}"]`);if(c){c.className=lit===7?'ok':lit>=5?'mid':'bad';c.querySelector('b').textContent=lit===7?'全県':`${lit}県`}
+  const m=$('lMsg');m.className='lmsg big '+ev.kind;m.innerHTML=lit===7?'九州じゅうに明かりがともった！':`${ev.dark}県で停電してしまった…`;
+  setTimeout(()=>{L.busy=false;L.turn++;if(L.turn>=8)lEnd();else lTurn()},reduce?300:1500)};
+function lEnd(){const lit=Math.round(L.lit.reduce((a,b)=>a+b,0)/56*100),co2=L.co2,imp=L.tot?Math.round(L.imp/L.tot*100):0,waste=Math.round(L.waste);
+  const rank=lit===100&&co2<=5&&waste<=2000&&L.borrow<=1?'S':lit===100?'A':lit>=85?'B':'C';
+  const tips=[];
+  if(L.lit[6]<7)tips.push('夕方（18時）は、太陽がしずむのに使う量が1日で最大。石炭火力は前の時間から少しずつ上げておき、LNG火力や水力を多めに用意しよう。');
+  if(L.lit[4]<7||L.lit[3]<7)tips.push('昼は太陽光が強く、電気があまりやすい。太陽光をおさえたり、石炭火力を下げておいたりしよう。');
+  if(co2>5)tips.push(`CO₂が多め（${co2.toFixed(1)}万t）。昼に太陽光を生かし、石炭火力をへらすくふうをしてみよう。`);
+  if(waste>2000)tips.push(`おさえた太陽光・風力が多い（${waste}万kWh）。太陽光を多くしすぎると、昼にあまってしまう。`);
+  if(!ORDER.every(isAlly))tips.push('まだ仲間になっていない発電所がある。ダンジョンをクリアして仲間をふやすと、チームの組み方が広がるよ。');
+  if(!tips.length)tips.push('使う量に合わせて、発電所ごとの得意を生かせた。指令員として完ぺきな1日だ！');
+  const r=$('lRes');r.hidden=false;r.className='card pad res';
+  r.innerHTML=`<h3>1日の結果</h3><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div class="rank">${rank}</div><table><tr><td>明かりがともった割合</td><td>${lit}%</td></tr><tr><td>CO₂の排出（目安）</td><td>${co2.toFixed(1)} 万t</td></tr><tr><td>輸入燃料にたよった割合</td><td>${imp}%</td></tr><tr><td>おさえた太陽光・風力</td><td>${waste} 万kWh</td></tr><tr><td>本州から借りた回数</td><td>${L.borrow}回</td></tr></table></div><ul>${tips.map(t=>'<li>'+rb(t)+'</li>').join('')}</ul>
+  <div class="btnrow"><button class="btn pri" id="lAgain">もう一度（天気が変わる）</button><button class="btn" id="lBack">チームを組みなおす</button></div>`;
+  r.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});$('lGo').disabled=true;
+  const first=!ST.team,prev=ST.team;ST.tm=TM;if(!ST.team||lit>(ST.team.lit||0)||(lit===ST.team.lit&&'CBAS'.indexOf(rank)>'CBAS'.indexOf(ST.team.rank)))ST.team={rank,lit,at:Date.now()};saveST();storyRender();
+  const finish=()=>{if(inStory()&&first)talk(TALK.fin)};
+  if(lit===100&&(!prev||prev.lit<100))grandFinal(finish);else finish()}
+document.addEventListener('click',e=>{if(e.target.closest('#lAgain'))lStart();else if(e.target.closest('#lBack')){$('tPhase1').hidden=false;$('tPhase2').hidden=true;openTeam();window.scrollTo(0,0)}});
+function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州全域を照らした！</h2><p>仲間の発電所を組み合わせて、1日じゅう「使う量」と「発電する量」を合わせ続けた。九州じゅうに明かりがともっている。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div>';GR.after=then;grandOpen()}
 
 /* ============ モードの切りかえ ============ */
 const MODES={soden:['labScreen',openLab],shirei:['gameScreen',openGame],quiz:['quizScreen',qStart],team:['teamScreen',openTeam]};
