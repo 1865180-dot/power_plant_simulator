@@ -440,39 +440,50 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 .pally canvas{width:120px;height:auto;border-radius:8px;background:radial-gradient(ellipse at 50% 70%,#22354d,#05080d 75%);flex:none}.pally p{margin:0;font-size:15px;line-height:1.7}
 @media (max-width:700px){.pst li{grid-template-columns:1fr}}
 
-/* ===== 九州を照らせ ===== */
-.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;align-items:start}
-.lmapc{display:flex;flex-direction:column;gap:10px}
-.ltop{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:'DotGothic16',var(--body)}
-#lClock{font-size:28px;color:#ffe08a}#lTurn{background:var(--panel2);border-radius:999px;padding:2px 12px}#lWx{color:#bfe3f5}
-#lEv{margin:0;color:#ffd3c8;font-size:15px}
-#lMapWrap{border-radius:12px;background:linear-gradient(#bfe0f5,#8cc3e3);transition:background 1s;padding:6px;display:flex;justify-content:center}
-#lMapWrap.night{background:linear-gradient(#050b18,#0b1a2c)}
-#lMap{width:100%;max-height:52vh}
-.lp{fill:#ffe08a;stroke:#fff6d0;stroke-width:1.2;filter:drop-shadow(0 0 5px #ffbf3c);transition:fill .5s,filter .5s}
-.lp.off{fill:#243240;stroke:#3a4c5a;filter:none}
-.lp.pv.off{fill:#3a2433;stroke:#ff6b5a;stroke-dasharray:4 3}
-.lfar{fill:#7c8f9a;opacity:.4}
-.lpn{font-size:15px;font-weight:700;fill:#1f2a33;text-anchor:middle;pointer-events:none}
-#lMapWrap.night .lpn{fill:#e9f2f3}
-.lpl{fill:var(--c);stroke:#fff;stroke-width:2.5}
-.lbal{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px}.lbal b{font-size:20px;margin-left:6px}
-.lmeter{grid-column:1/-1;position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#e2574c,#ffb347 35%,#57c27a 46%,#57c27a 54%,#ffb347 65%,#e2574c)}
-.lmeter i{position:absolute;top:-4px;width:4px;height:22px;background:#fff;border:1px solid #000;transform:translateX(-50%);transition:left .3s}
-.lmsg{grid-column:1/-1;margin:4px 0 0;font-weight:700;font-size:15.5px}.lmsg.ok{color:#7fe0a3}.lmsg.low,.lmsg.high{color:#ff9d8a}.lmsg.big{font-size:20px}
-#lGo{font-size:18px;padding:12px}
-#lHist{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-#lHist span{background:var(--panel2);border-radius:6px;text-align:center;padding:3px 0;font-size:12px;line-height:1.3}#lHist small{display:block;color:var(--mute)}
-#lHist span.ok{background:#1f5a3a}#lHist span.mid{background:#6a5a1a}#lHist span.bad{background:#6a1f1f}
-.lctl{display:flex;flex-direction:column;gap:10px}
-.lc{border:1.5px solid var(--line);border-left:6px solid var(--c,#9db6c2);border-radius:10px;padding:8px 12px;background:var(--panel2)}
-.lch{display:flex;align-items:baseline;gap:8px}.lch b{font-size:16px}.lch small{color:var(--mute);font-size:12px}.lch output{margin-left:auto;font-weight:700;font-size:17px;color:#ffe08a}
-.lc input[type=range]{width:100%;accent-color:var(--c,#ffbf3c)}
+/* ===== 九州を照らせ（エネルギー戦略ゲーム） ===== */
+.esg{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:12px;align-items:start;flex:1;min-height:0}
+.esl{display:flex;flex-direction:column;gap:10px;padding:12px 14px!important}
+.esyr{display:flex;align-items:baseline;gap:8px;font-family:'DotGothic16',var(--body)}.esyr b{font-size:30px;color:#ffe08a}.esyr span{color:var(--mute)}.esyr .btn{margin-left:auto;font-size:13px;padding:4px 12px;font-family:var(--body)}
+.esev{border:2px solid var(--ec,#9db6c2);border-radius:12px;padding:10px 12px;background:var(--panel2);animation:esPop .45s ease-out}
+.esev small{display:inline-block;background:var(--ec);color:#111;border-radius:999px;padding:0 9px;font-weight:900;font-size:12px}
+.esev b{display:block;font-size:19px;margin:4px 0 2px;font-family:'DotGothic16',var(--body)}.esev p{margin:0;font-size:14.5px;line-height:1.6}
+@keyframes esPop{0%{transform:scale(.85);opacity:0}70%{transform:scale(1.04)}100%{transform:none;opacity:1}}
+.esm{display:flex;flex-direction:column;gap:4px}.esmh{display:flex;justify-content:space-between;align-items:baseline}.esmh span{font-weight:900;font-size:17px}
+.esbar{position:relative;height:16px;border-radius:8px;background:#0a1c29;border:1px solid var(--line);overflow:visible}
+.esbar i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:#57c27a;transition:width .3s,background .3s}.esbar.money i{background:#ffbf3c}
+.esbar s{position:absolute;top:-5px;bottom:-5px;width:3px;background:#fff;border-radius:2px}
+.esm p{margin:0;font-size:13.5px;font-weight:700}.esm p.low{color:#ff9d8a}.esm p.ok{color:#7fe0a3}.esm .esnote{font-weight:400;color:var(--mute);font-size:12.5px}
+#esGo{font-size:18px;padding:11px}
+.esgs{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.esgs div{display:grid;grid-template-columns:52px 1fr 54px;align-items:center;gap:8px;font-size:14px}.esgs b{font-size:15px}
+.esgs .esbar{height:12px}.esgs em{font-style:normal;font-weight:900;text-align:right}
+.esp{padding:12px 14px!important;overflow:auto;min-height:0}.esp .h small{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+#esP{display:flex;flex-direction:column;gap:7px}
+.esr{display:grid;grid-template-columns:72px minmax(0,1fr) auto 118px;gap:10px;align-items:center;border:1.5px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:6px 10px 6px 6px;background:var(--panel2)}
+.esr img{width:72px;height:48px;object-fit:cover;border-radius:6px}
+.esn b{font-size:15.5px}.esn small{color:var(--mute);margin-left:6px;font-size:12.5px}.esn p{margin:2px 0 0;padding:0;background:none;font-size:12.5px;line-height:1.45}.esn .eg{color:#9fe6b4}.esn .ex{color:#ffb4a6}
+.esn .tag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:900;border-radius:999px;padding:0 8px;background:#ffbf3c;color:#1a1200}.esn .tag.ng{background:#e2574c;color:#fff}
+.esst{display:flex;align-items:center;gap:6px}.esst button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#0a1c29;font-size:20px;font-weight:900;line-height:1}
+.esst button:not(:disabled):hover{border-color:var(--amber)}.esst button:disabled{opacity:.3;cursor:default}
+.esdots{display:flex;gap:3px;min-width:52px;justify-content:center}.esdots i{width:12px;height:12px;border-radius:50%;background:#0a1c29;border:1.5px solid var(--c)}.esdots i.on{background:var(--c)}
+.esv{font-size:13px;line-height:1.5;text-align:right}.esv b{font-size:15px}
+.esr.off{opacity:.45}.esr.off .esst{display:none}
+#esRes:not([hidden]){position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);max-height:92vh;overflow:auto;background:var(--panel);border:2px solid var(--amber);border-radius:16px;padding:18px 22px;box-shadow:0 0 0 100vmax rgba(0,0,0,.65),0 20px 60px rgba(0,0,0,.6)}
+#esRes h3{margin:0 0 8px;font-family:'DotGothic16',var(--body);font-size:24px;color:#ffe08a}
+#esRes .big{font-size:20px;font-weight:900;margin:4px 0 10px}#esRes .big.ok{color:#7fe0a3}#esRes .big.ng{color:#ff9d8a}
+.esacc{background:#5a1414;border:2px solid #ff5a4c;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.6}
+.esd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.esd>div{background:var(--panel2);border-radius:10px;padding:8px 10px}.esd b{font-size:16px}.esd em{font-style:normal;font-weight:900;font-size:20px;margin-left:6px}.esd em.up{color:#7fe0a3}.esd em.dn{color:#ff9d8a}
+.esd ul{margin:4px 0 0;padding-left:16px;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.esrk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.esrk div{background:var(--panel2);border-radius:12px;padding:10px;text-align:center}.esrk b{display:block;font-size:15px}.esrk i{display:block;font-style:normal;font-family:'DotGothic16',var(--body);font-size:52px;line-height:1.1;color:#ffe08a}.esrk small{color:var(--mute)}
+.estot{text-align:center;font-size:18px;font-weight:900;margin:6px 0}.estot span{font-family:'DotGothic16',var(--body);font-size:46px;color:#ffe08a;margin:0 6px}
+.esrules{margin:6px 0 12px;padding-left:20px;line-height:1.8;font-size:15.5px}
+@media (max-width:900px){.esg{grid-template-columns:1fr}.esr{grid-template-columns:56px minmax(0,1fr) auto}.esr img{width:56px;height:40px}.esv{grid-column:2/-1;text-align:left}}
 .lt{margin:2px 0 0;font-size:12.5px;color:#cbd6dd;line-height:1.5}
 .lc.borrow{--c:#9db6c2}
 .lfix{height:8px;border-radius:4px;background:var(--c);opacity:.7;margin:10px 0 6px}.lc.borrow .lch{flex-wrap:wrap}
 .tcap{margin:4px 0 0;font-size:12.5px;color:#ffe08a;line-height:1.5}.tcap small{color:#cbd6dd}
-@media (max-width:900px){.lgrid{grid-template-columns:1fr}}
 
 /* 電力指令ゲーム */
 .ggrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:12px;align-items:start}
@@ -605,35 +616,8 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
   #gameScreen .gtop{padding:6px 12px}
   /* 確認クイズ */
   #quizScreen .quiz{overflow:auto;min-height:0}
-  /* 九州を照らせ：チームを組む */
-  #tPhase1{flex:1;min-height:0}
-  #tPhase1 .tgrid{height:100%;align-items:stretch}
-  .tcards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:auto;min-height:0;align-content:start}
-  .tc2{padding:7px;gap:4px}
-  .tph{height:clamp(64px,13vh,104px)}.tph b{font-size:13.5px}
-  .tinfo b{font-size:13.5px}.tinfo small{font-size:11px}
-  .tm,.tdm{font-size:11.5px;line-height:1.45;margin-top:2px}
-  .tcap{font-size:11.5px}.tcap small{display:none}
-  .seg button{padding:3px 0;font-size:12px}
-  .tside{overflow:auto;min-height:0;padding:10px 12px!important}
-  .tside .note{display:none}
-  .tbar{margin-bottom:4px}
-  #tMsg ul{margin:2px 0 6px;font-size:12.5px;line-height:1.5}
-  /* 九州を照らせ：1日の調節 */
-  #tPhase2{flex:1;min-height:0;display:flex;flex-direction:column}
-  #tPhase2>.note{display:none}
-  #tPhase2 .lgrid{flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1fr) 400px}
-  .lmapc{min-height:0;padding:10px 12px!important;gap:6px}
-  #lMapWrap{flex:1;min-height:0}
-  #lMap{height:100%;max-height:none}
-  #lClock{font-size:22px}
-  .lbal{font-size:14px}.lbal b{font-size:17px}
-  #lGo{padding:8px;font-size:16px}
-  .lctl{overflow:auto;min-height:0;padding:10px 12px!important;gap:6px}
-  .lc{padding:5px 10px}.lch b{font-size:14.5px}.lch output{font-size:15px}
-  .lt{font-size:11.5px;line-height:1.4}
-  .lfix{margin:6px 0 4px}
-  #lRes:not([hidden]){position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:92vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6)}
+  #teamScreen .esg{flex:1;min-height:0;align-items:stretch}
+  #teamScreen .esl{overflow:auto;min-height:0}
   /* まとめ（浄化） */
   #purSum{margin:16px auto;padding:14px 20px}
   #purSum h2{font-size:22px;margin-bottom:4px}
@@ -776,22 +760,20 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 <div id="pur" hidden role="dialog" aria-label="発電所の浄化とまとめ"><video id="purVid" muted playsinline loop></video><div class="pdark"></div><div class="pflash"></div><div class="psp"></div><p id="purTitle" aria-live="polite"></p><div id="purSum"></div></div>
 <div id="fx" hidden><canvas id="fxCv" aria-hidden="true"></canvas><p id="fxTxt" class="vh" aria-live="polite"></p><button id="fxSkip">スキップ ▶</button></div>
 <div id="teamScreen" class="scr" hidden>
-  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>九州を照らせ！</h2><span class="chip" style="--c:var(--amber)">エピローグ</span><span class="where">発電所を組み合わせて、1日の電気をまかなおう</span></div>
+  <div class="top"><button class="back backHome">← 九州の地図へ</button><h2>九州を照らせ！</h2><span class="chip" style="--c:var(--amber)">エピローグ</span><span class="where">エネルギー戦略ゲーム：5年間、九州の電気を守ろう</span></div>
   <div class="mission" id="tMission"></div>
-  <div id="tPhase1"><div class="tgrid"><div class="tcards" id="tCards"></div>
-    <div class="card pad tside"><h3 class="h">チームの力</h3><div id="tMix"></div><div id="tBars"></div><div id="tMsg"></div><button class="btn pri" id="tDecide" style="width:100%">このチームで1日をはじめる ▶</button><p class="note">それぞれの力や発電所の大きさは、学習用にかんたんにした目安です。発電所の種類ごとに、九州全体の発電所をまとめて表しています。</p></div></div></div>
-  <div id="tPhase2" hidden>
-    <div class="lgrid"><div class="card pad lmapc">
-      <div class="ltop"><span id="lClock">0:00</span><span id="lTurn">1 / 8</span><span id="lWx"></span></div>
-      <p id="lEv" aria-live="polite"></p>
-      <div id="lMapWrap"><svg id="lMap" viewBox="40 60 640 790" role="img" aria-label="九州の地図。明かりがともっている県と、停電している県"></svg></div>
-      <div class="lbal"><div>使う量<b id="lD"></b></div><div>発電する量<b id="lS"></b></div><div class="lmeter" aria-hidden="true"><i id="lNeedle" style="left:50%"></i></div><p class="lmsg" id="lMsg" aria-live="polite"></p></div>
-      <button class="btn pri" id="lGo">この時間の電気を送る ▶</button>
-      <div id="lHist" aria-label="1日の記録"></div>
-    </div><div class="card pad lctl" id="lCtl"></div></div>
-    <div id="lRes" hidden></div>
-    <p class="note">使う量・発電所の大きさ・CO₂は、九州の春の1日をイメージしたゲーム用の目安です。</p>
+  <div class="esg">
+    <div class="card pad esl">
+      <div class="esyr"><b id="esYear">1年目</b><span>/ 5年</span><button class="btn" id="esRule">ルール</button></div>
+      <div class="esev" id="esEv" aria-live="polite"></div>
+      <div class="esm"><div class="esmh"><b>電気</b><span id="esMade"></span></div><div class="esbar"><i id="esMadeBar"></i><s id="esNeedMk"></s></div><p id="esMadeMsg"></p></div>
+      <div class="esm"><div class="esmh"><b>お金（税金）</b><span id="esCost"></span></div><div class="esbar money"><i id="esCostBar"></i></div><p class="esnote">お金をたくさん使うほど、市民の負担がふえて「社会」が下がる。</p></div>
+      <button class="btn pri" id="esGo">この計画で1年すすめる ▶</button>
+      <div class="esgs" id="esGs"></div>
+    </div>
+    <div class="card pad esp"><h3 class="h">発電所をえらぶ <small>＋／−で動かす量を決めよう</small></h3><div id="esP"></div></div>
   </div>
+  <div id="esRes" hidden role="dialog" aria-modal="true"></div>
 </div>
 <div id="battle" hidden role="dialog" aria-label="バトル">
   <div class="bt-stage"><canvas id="bossCv" role="img" aria-label="ボス"></canvas><div id="bMini" hidden></div>
@@ -1472,7 +1454,7 @@ const TALK={
  ch3ok:[['A','60Hzを守りきったね。おつかれさま！'],['A','昼は太陽光があまって、夕方は足りなくなる。発電所ごとの得意を組み合わせるのが、私たち指令員の仕事なんだ。'],['A','さあ、最後は指令員の認定試験。ここまでに見てきたことを思い出せば、きっとだいじょうぶ。']],
  ch3ng:[['A','あぶない場面もあったけど、なんとか1日を乗りきったね。'],['A','石炭火力は早めに動かす。急な変化はLNGや水力で合わせる。昼は揚水でくみ上げる。この3つを意識して、もう一度ちょうせんしてみるのもおすすめだよ。'],['A','準備ができたら、最後の認定試験に進もう。']],
  end:[['A','合格！ おめでとう。きみは今日から、正式な指令員だ。'],['A','さいごの仕事が残っているよ。明日の九州の電気を、きみのチームでまかなってほしいんだ。'],['A','きみが闇からすくった発電所は、いま元気に動いている。その発電所を組み合わせて、1日じゅう九州全域を照らそう！']],
- fin:[['A','1日、おつかれさま！'],['A','昼は太陽光があまり、夕方は足りなくなる。どの発電所にも、よいところと弱点がある。弱点をおぎない合うように組み合わせることが大切なんだ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
+ fin:[['A','5年間、おつかれさま！'],['A','安さ、環境、安全、くらし…。全部を100点にできる発電所はない。どの発電所にも、よいところと悪いところがある。悪いところをおぎない合うように組み合わせることが大切なんだ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
  fail:[['A','おしい！ あと少しだったね。'],['A','まちがえた問題を見直して、もう一度受けてみよう。発電所にもどったり、送電のアニメーションを見なおしたりしてもいいよ。']]};
 const AVA='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="24" fill="#ffd9b3"/><path d="M14 40 Q14 12 40 12 Q66 12 66 40 Z" fill="#ffbf3c"/><rect x="10" y="38" width="60" height="7" rx="3.5" fill="#e09a12"/><rect x="36" y="12" width="8" height="26" fill="#e09a12"/><circle cx="31" cy="52" r="3" fill="#2b2b2b"/><circle cx="49" cy="52" r="3" fill="#2b2b2b"/><path d="M32 61 Q40 68 48 61" fill="none" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const TK={q:[],i:0,then:null};
@@ -1488,7 +1470,7 @@ function storyRender(){setTimeout(sndLbl,0);
     {t:'幕間　電気が家にとどくまで',s:ST.lab?'九州に明かりがもどった（アニメーション）':'送電線と変電所を通って、電気がとどくようすを見る',done:ST.lab,open:c1,go:'@grand'},
     {t:'第2章　60Hzを守れ',s:ST.game?'結果：'+ST.game+' ランク':'電力指令ゲームで、1日の電気を守る',done:!!ST.game,open:ST.lab,go:'shirei'},
     {t:'最終章　指令員認定試験',s:ST.quiz!=null?'12問中 '+ST.quiz+'問 正解'+(ST.quiz>=9?'(合格)':'(9問で合格)'):'確認クイズ。9問正解で合格',done:ST.quiz>=9,open:!!ST.game,go:'quiz'},
-    {t:'エピローグ　九州を照らせ',s:ST.team&&ST.team.rank?`結果：${ST.team.rank}ランク（明かり ${ST.team.lit}%）`:'発電所を組み合わせて、1日の電気をまかなう',done:!!ST.team,open:ST.quiz>=9,go:'team'}];
+    {t:'エピローグ　九州を照らせ',s:ST.team&&ST.team.score!=null?`結果：総合 ${ST.team.score}点（社会${ST.team.r[0]}・環境${ST.team.r[1]}・経済${ST.team.r[2]}）`:ST.team&&ST.team.rank?`結果：${ST.team.rank}ランク`:'予算の中で発電所を選び、5年間の電気を守る',done:!!ST.team,open:ST.quiz>=9,go:'team'}];
    b.innerHTML=rows.map(r=>{const op=r.open||ST.free;return `<div class="chap ${r.done?'done':''} ${op?'':'lock'}"><i>${r.done?'✓':op?'▶':'・'}</i><div><b>${r.t}</b><small>${r.s}</small></div>${r.go?`<button class="btn${op&&!r.done?' pri':''}" ${r.go==='@grand'?'data-grandplay="1"':`data-mode="${r.go}"`} ${op?'':'disabled'}>${op?(r.done?'もう一度':r.go==='@grand'?'見る':'進む'):'まだ'}</button>`:`<span class="chapnote">地図から</span>`}</div>`}).join('')
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／認定試験 ${ST.quiz}問正解</span></div>`:'')
@@ -1533,7 +1515,7 @@ function missionRender(){
   else if(!ST.lab)setMission('mMission','いまやること','幕間「電気が家にとどくまで」の「見る」をおして、電気が家にとどくようすを見よう。'+(nextPlant()?`残りのダンジョン（次は「${pName(nextPlant())}」）にも挑戦できるよ。`:''));
   else if(!ST.game)setMission('mMission','いまやること','第2章「60Hzを守れ」の「進む」をおそう。');
   else if(!(ST.quiz>=9))setMission('mMission','いまやること','最終章「指令員認定試験」の「進む」をおそう。');
-  else if(!ST.team)setMission('mMission','いまやること','エピローグ「九州を照らせ」の「進む」をおそう。発電所を組み合わせて、九州全域を照らそう。');
+  else if(!ST.team)setMission('mMission','いまやること','エピローグ「九州を照らせ」の「進む」をおそう。予算の中で発電所を組み合わせて、5年間、九州の電気を守ろう。');
   else setMission('mMission','完了','すべての章をクリアしました。発電所の探検や、ゲームのやり直しもできるよ。');
   if(!cur)return;
   if(!gated()){if(inStory()){const nx=nextPlant();setMission('pMission','クリア！',nx?`ボスをたおした！右の「次のダンジョンへ」をおして「${pName(nx)}」に進もう。`:'すべてのダンジョンをクリア！地図にもどって次の章へ進もう。')}
@@ -1738,29 +1720,8 @@ function fxStage(c,W,H,t,d,kind){const boss=kind==='boss',cx=W/2,cy=H*.5,col=bos
 document.addEventListener('click',e=>{if(e.target.closest('#fx')&&FX.end)FX.end()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FX.end)FX.end()});
 
-/* 発電所選び */
-let TM={};
-function openTeam(){$('tPhase1').hidden=false;$('tPhase2').hidden=true;setMission('tMission','いまやること','動き出した発電所を、どれくらいの大きさで使うかえらぼう（使わない／少なく／ふつう／多く）。「チームの力」を確かめたら「このチームで1日をはじめる」。1日8回、使う量に合わせて発電量を調節し、九州全域を照らそう！');TM=Object.assign({},ST.tm||{});ORDER.forEach(id=>{if(TM[id]==null)TM[id]=isAlly(id)?2:0;if(!isAlly(id))TM[id]=0});
-  $('tCards').innerHTML=ORDER.map(id=>{const b=BOSS[id],a=ALLY[id],p=PLANTS.find(q=>q.id===id),ok=isAlly(id);
-    return `<div class="tc2${ok?'':' locked'}" style="--c:${p.c}"><div class="tph"><img src="videos/posters/${id}.jpg" alt="${p.name}の外観" loading="lazy"><span class="tpk">${p.type}</span><b>${p.name}</b>${ok?'':'<i class="tlk">まだ止まっている</i>'}</div><div class="tinfo">${ok?`<p class="tm">よいところ：${rb(a.m)}</p><p class="tdm">弱点：${rb(b.d)}</p><p class="tcap" data-tcap="${id}"></p>`:'<p class="tdm">ダンジョンをクリアして発電所を起こすと、使えるようになる。</p>'}</div>
-      <div class="seg" role="group" aria-label="${p.name}をどれくらい使うか">${['使わない','少なく','ふつう','多く'].map((l,v)=>`<button data-tv="${id}:${v}" aria-pressed="${TM[id]===v}" ${ok?'':'disabled'}>${l}</button>`).join('')}</div></div>`}).join('');
-  teamRender()}
+/* 九州を照らせ：発電所の使用可否 */
 const isAlly=id=>!inStory()||ST.plants.includes(id);
-function teamRender(){const ids=ORDER.filter(id=>TM[id]>0),tot=ids.reduce((s,id)=>s+TM[id],0);
-  $('tMix').innerHTML=tot?`<div class="mixbar">${ids.map(id=>`<i style="width:${TM[id]/tot*100}%;background:${PLANTS.find(p=>p.id===id).c}" title="${pName(id)}"></i>`).join('')}</div><div class="mixleg">${ids.map(id=>{const p=PLANTS.find(q=>q.id===id);return `<span style="--k:${p.c}">${p.type} ${Math.round(TM[id]/tot*100)}%</span>`}).join('')}</div>`:'<p class="lockmsg">まだ だれも選んでいません。</p>';
-  const v=AX.map((_,k)=>tot?ids.reduce((s,id)=>s+ALLY[id].st[k]*TM[id],0)/tot:0);
-  $('tBars').innerHTML=AX.map((n,k)=>`<div class="tbar"><span>${n}</span><em>${!tot?'—':v[k]>=2.4?'強い':v[k]>=1.8?'ふつう':'弱い'}</em><div class="tr"><i style="width:${v[k]/3*100}%;background:${v[k]>=2.4?'#57c27a':v[k]>=1.8?'#ffbf3c':'#e2574c'}"></i></div></div>`).join('');
-  const good=[],bad=[];if(tot){
-    if(v[0]>=2.4)good.push('天気や時刻に関係なく、安定して発電できる。');else if(v[0]<1.8)bad.push('夜や風のない日、雨の少ない年に、電気が足りなくなるおそれがある。');
-    if(v[1]>=2.4)good.push('使う量が急に変わっても、すばやく合わせられる。');else if(v[1]<1.8)bad.push('使う量が急に変わったとき、合わせにくい。');
-    if(v[2]>=2.4)good.push('CO₂が少なく、地球温暖化への影響が小さい。');else if(v[2]<1.8)bad.push('CO₂を多く出し、地球温暖化への影響が大きい。');
-    if(v[3]>=2.4)good.push('燃料を国内でまかなえ、世界のできごとの影響を受けにくい。');else if(v[3]<1.8)bad.push('燃料の多くを輸入にたより、値段が変わりやすい。');
-    if(ids.length===1)bad.push('1つの発電方法だけにたよると、その弱点がそのままチームの弱点になる。')}
-  $('tMsg').innerHTML=tot?`<b class="tg">このチームの強み</b><ul>${good.map(x=>`<li>${x}</li>`).join('')||'<li>とくに強いところはない。</li>'}</ul><b class="tb">このチームの弱点</b><ul>${bad.map(x=>`<li>${x}</li>`).join('')||'<li>大きな弱点は見当たらない。ほかの見方（安全・費用・土地など）でも考えてみよう。</li>'}</ul>`:'';
-  document.querySelectorAll('[data-tcap]').forEach(el=>{const id=el.dataset.tcap,T=LT[id];el.innerHTML=`${T.t}：${TM[id]?'最大 '+lCap(id)+' 万kW':'使わない'}　<small>${T.tip}</small>`});
-  $('tDecide').disabled=!tot}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(b&&!b.disabled){const[id,v]=b.dataset.tv.split(':');TM[id]=+v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));ST.tm=TM;saveST();teamRender();return}
-  if(e.target.closest('#tDecide')){ST.tm=TM;saveST();lStart()}});
 
 /* ============ ステージの敵（その工程のクイズ）============
    t: c=4択 / nazo=なぞなぞ（4択） / ord=順番パズル（c が正しい順） / word=文字パズル（a が答え、x はまぎらわしい文字）
@@ -2067,82 +2028,105 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-pur]');if(
   const go=()=>{if(act==='next'){const nx=nextPlant();goHome();if(nx)setTimeout(()=>zoomTo(nx),250)}else if(act==='map')goHome()};
   if(PUR.first){PUR.first=false;talk(TALK.ch1,()=>{storyRender();missionRender();playSoden(go)})}else go()});
 
-/* ============ 九州を照らせ（エピローグ：発電所選び＋調節ゲーム） ============ */
-const LT={
- genkai:{t:'原子力',lv:[0,150,300,450],fix:1,co2:0,imp:1,tip:'いつも一定。出力は変えない'},
- matsuura:{t:'石炭火力',lv:[0,150,300,450],min:.4,ramp:.25,co2:.86,imp:1,tip:'ゆっくりしか変えられない（1回に最大の25%まで）。先を読もう'},
- shinoita:{t:'LNG火力',lv:[0,150,300,450],min:0,ramp:1,co2:.4,imp:1,tip:'すばやく変えられる'},
- kamishiiba:{t:'水力',lv:[0,60,120,180],min:0,ramp:1,co2:0,imp:0,water:3.5,tip:'すばやく変えられる。ダムの水には限りがある'},
- hatchobaru:{t:'地熱',lv:[0,10,20,30],fix:1,co2:0,imp:0,tip:'昼も夜も一定'},
- nanatsujima:{t:'太陽光',lv:[0,400,800,1200],vre:'sun',co2:0,imp:0,tip:'天気と時刻しだい。おさえる（へらす）ことはできる'},
- hibiki:{t:'風力',lv:[0,50,100,150],vre:'wind',co2:0,imp:0,tip:'風しだい。おさえる（へらす）ことはできる'}};
-const LH=[0,3,6,9,12,15,18,21],LD=[780,740,860,960,930,980,1080,940],LSUN=[0,0,.12,.62,.92,.6,.05,0],LWIND=[.45,.5,.35,.3,.35,.5,.4,.45];
-const LWX=[{n:'晴れ。風はふつう',sun:[1,1,1,1,1,1,1,1],w:1,ev:{}},
- {n:'晴れのち くもり',sun:[1,1,1,1,.45,.35,1,1],w:1.1,ev:{4:'雲が出てきた！ 太陽光がへっている'}},
- {n:'風の強い日',sun:[1,1,.9,.85,.85,.85,.9,1],w:1.9,ev:{0:'今日は風が強い。風力が活やくしそう'}},
- {n:'風がやんだ くもりの日',sun:[1,1,.6,.55,.6,.55,.6,1],w:.35,ev:{2:'風がほとんどない…'}}];
-const LORD=['鹿児島県','宮崎県','長崎県','熊本県','大分県','佐賀県','福岡県'];
-const L={},LSN={matsuura:'松浦発電所',genkai:'玄海原子力発電所',hatchobaru:'八丁原発電所',nanatsujima:'七ツ島メガソーラー',shinoita:'新大分発電所',kamishiiba:'上椎葉発電所',hibiki:'響灘ウインドファーム'};
-const lCap=id=>LT[id].lv[TM[id]||0];
-function lStart(){const ids=ORDER.filter(id=>TM[id]>0&&isAlly(id));if(!ids.length)return;sfx('start');
-  Object.assign(L,{ids,turn:0,wx:LWX[Math.floor(Math.random()*LWX.length)],out:{},prev:{},water:{},lit:[],co2:0,imp:0,tot:0,waste:0,borrow:0,bLeft:3,b:0,busy:false});
-  ids.forEach(id=>{const T=LT[id],cap=lCap(id);L.prev[id]=T.fix?cap:T.vre?0:Math.round(cap*.7/5)*5;if(T.water)L.water[id]=cap*T.water});
-  $('tPhase1').hidden=true;$('tPhase2').hidden=false;$('lRes').hidden=true;lMapBuild();lTurn();
-  setMission('tMission','いまやること',`天気予報は「${L.wx.n}」。発電所ごとのスライダーで発電する量を決め、「この時間の電気を送る」をおそう。使う量とぴったり合えば、九州じゅうに明かりがともる。8回（1日）乗りきろう！`);window.scrollTo(0,0)}
-function lB(id){const T=LT[id],cap=lCap(id),i=L.turn;
-  if(T.fix)return[cap,cap];
-  if(T.vre){const f=T.vre==='sun'?LSUN[i]*L.wx.sun[i]:Math.min(1,LWIND[i]*L.wx.w);return[0,Math.round(cap*f/5)*5]}
-  let lo=cap*T.min,hi=cap;if(T.ramp<1){lo=Math.max(lo,L.prev[id]-cap*T.ramp);hi=Math.min(hi,L.prev[id]+cap*T.ramp)}if(T.water!=null)hi=Math.min(hi,L.water[id]);
-  lo=Math.ceil(lo/5)*5;hi=Math.max(lo,Math.floor(hi/5)*5);return[lo,hi]}
-function lTurn(){const i=L.turn;L.b=0;L.ids.forEach(id=>{const[lo,hi]=lB(id);L.out[id]=LT[id].vre?hi:Math.max(lo,Math.min(hi,L.prev[id]))});
-  $('lClock').textContent=`${LH[i]}:00〜${(LH[i]+3)%24}:00`;$('lTurn').textContent=`${i+1} / 8`;$('lWx').textContent=`天気：${L.wx.n}`;
-  const night=LH[i]<6||LH[i]>=18;$('lMapWrap').classList.toggle('night',night);
-  $('lEv').textContent=L.wx.ev[i]||['夜中：使う電気は少なめ','明け方：1日でいちばん使う電気が少ない','朝：みんなが動き出す。太陽がのぼってくる','午前：工場や学校で電気が使われる','昼：太陽光がいちばん強い','午後：エアコンなどで使う量がふえる','夕方：太陽がしずむのに、使う量は1日で最大！','夜：家で過ごす人がふえる'][i];
-  lCtlRender();lCalc();$('lGo').disabled=false}
-function lCtlRender(){$('lCtl').innerHTML=`<h3 class="h">発電所の出力を決める</h3>`+L.ids.map(id=>{const T=LT[id],p=PLANTS.find(q=>q.id===id),[lo,hi]=lB(id),cap=lCap(id);
-    return `<div class="lc" style="--c:${p.c}"><div class="lch"><b>${LSN[id]}</b><small>${T.t}</small><output id="lo-${id}">${L.out[id]} 万kW</output></div>
-    ${T.fix?`<div class="lfix" aria-hidden="true"><i></i></div>`:`<input type="range" data-lr="${id}" min="${lo}" max="${Math.max(hi,lo)}" step="5" value="${L.out[id]}" ${lo>=hi?'disabled':''} aria-label="${T.t}の出力">`}
-    <p class="lt">${T.tip}${T.vre?`<br>いま使える量：最大 ${hi} 万kW`:''}${T.water!=null?`<br>ダムの水：のこり ${Math.round(L.water[id]/(cap*T.water)*100)}%`:''}${T.ramp&&T.ramp<1?`<br>この時間は ${lo}〜${hi} 万kW`:''}</p></div>`}).join('')
-    +`<div class="lc borrow"><div class="lch"><b>本州から借りる</b><small>関門連系線・あと${L.bLeft}回</small><output id="lo-b">${L.b} 万kW</output></div><div class="seg">${[0,50,100].map(v=>`<button data-lb="${v}" aria-pressed="${L.b===v}" ${v&&!L.bLeft?'disabled':''}>${v?v+'万kW':'借りない'}</button>`).join('')}</div><p class="lt">足りないときの助っ人。1日3回まで。</p></div>`}
-function lSum(){return L.ids.reduce((s,id)=>s+L.out[id],0)+L.b}
-function lEval(S,D){const r=S/D;if(Math.abs(r-1)<=.04)return{dark:0,kind:'ok'};if(r<1)return{dark:Math.min(7,Math.ceil((.96-r)/.04-1e-9)),kind:'low'};return{dark:Math.min(7,Math.ceil((r-1.04)/.05-1e-9)),kind:'high'}}
-function lCalc(){const i=L.turn,D=LD[i],S=lSum(),ev=lEval(S,D);
-  $('lD').textContent=D+' 万kW';$('lS').textContent=S+' 万kW';
-  $('lNeedle').style.left=(50+Math.max(-1,Math.min(1,(S-D)/D/.25))*50)+'%';
-  const m=$('lMsg');m.className='lmsg '+ev.kind;
-  m.innerHTML=ev.kind==='ok'?'ぴったり！ このままなら、九州じゅうに明かりがともる':ev.kind==='low'?`電気が ${D-S} 万kW 足りない。このままだと <b>${ev.dark}県</b>が停電`:`電気が ${S-D} 万kW 多すぎる。周波数が上がって、<b>${ev.dark}県</b>で停電`;
-  lMapSet(ev.dark,true)}
-document.addEventListener('input',e=>{const r=e.target.closest('[data-lr]');if(!r)return;L.out[r.dataset.lr]=+r.value;$('lo-'+r.dataset.lr).textContent=r.value+' 万kW';lCalc()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(b&&!b.disabled){L.b=+b.dataset.lb;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('lo-b').textContent=L.b+' 万kW';lCalc()}});
-function lMapBuild(){const s=Object.entries(PREFD).map(([n,p])=>`<path class="${p.k?'lp':'lfar'}" data-pf="${n}" d="${p.d}"/>`).join('')
-    +PREFS.map(([n,lo,la])=>{const[x,y]=PRJ([lo,la]);return `<text class="lpn" x="${x}" y="${y}">${n}</text>`}).join('')
-    +L.ids.map(id=>{const p=PLANTS.find(q=>q.id===id),[x,y]=PRJ([p.lon,p.lat]);return `<circle class="lpl" cx="${x}" cy="${y}" r="8" style="--c:${p.c}"/>`}).join('');
-  $('lMap').innerHTML=s;$('lHist').innerHTML=LH.map((h,i)=>`<span data-lh="${i}"><small>${h}時</small><b></b></span>`).join('')}
-function lMapSet(dark,preview){LORD.forEach((n,i)=>{const el=document.querySelector(`#lMap [data-pf="${n}"]`);if(el){el.classList.toggle('off',i<dark);el.classList.toggle('pv',!!preview)}})}
-$('lGo').onclick=()=>{if(L.busy)return;const i=L.turn,D=LD[i],S=lSum(),ev=lEval(S,D),lit=7-ev.dark;L.busy=true;$('lGo').disabled=true;
-  L.lit.push(lit);L.ids.forEach(id=>{const T=LT[id],o=L.out[id];L.co2+=.003*o*T.co2;L.tot+=o;L.imp+=o*T.imp;if(T.vre)L.waste+=(lB(id)[1]-o)*3;if(T.water!=null)L.water[id]=Math.max(0,L.water[id]-o);L.prev[id]=o});
-  if(L.b){L.borrow++;L.bLeft--;L.tot+=L.b}
-  lMapSet(ev.dark,false);const c=document.querySelector(`#lHist [data-lh="${i}"]`);if(c){c.className=lit===7?'ok':lit>=5?'mid':'bad';c.querySelector('b').textContent=lit===7?'全県':`${lit}県`}
-  sfx(lit===7?'light':'dark');const m=$('lMsg');m.className='lmsg big '+ev.kind;m.innerHTML=lit===7?'九州じゅうに明かりがともった！':`${ev.dark}県で停電してしまった…`;
-  setTimeout(()=>{L.busy=false;L.turn++;if(L.turn>=8)lEnd();else lTurn()},reduce?300:1500)};
-function lEnd(){sfx('rank');const lit=Math.round(L.lit.reduce((a,b)=>a+b,0)/56*100),co2=L.co2,imp=L.tot?Math.round(L.imp/L.tot*100):0,waste=Math.round(L.waste);
-  const rank=lit===100&&co2<=5&&waste<=2000&&L.borrow<=1?'S':lit===100?'A':lit>=85?'B':'C';
-  const tips=[];
-  if(L.lit[6]<7)tips.push('夕方（18時）は、太陽がしずむのに使う量が1日で最大。石炭火力は前の時間から少しずつ上げておき、LNG火力や水力を多めに用意しよう。');
-  if(L.lit[4]<7||L.lit[3]<7)tips.push('昼は太陽光が強く、電気があまりやすい。太陽光をおさえたり、石炭火力を下げておいたりしよう。');
-  if(co2>5)tips.push(`CO₂が多め（${co2.toFixed(1)}万t）。昼に太陽光を生かし、石炭火力をへらすくふうをしてみよう。`);
-  if(waste>2000)tips.push(`おさえた太陽光・風力が多い（${waste}万kWh）。太陽光を多くしすぎると、昼にあまってしまう。`);
-  if(!ORDER.every(isAlly))tips.push('まだ止まっている発電所がある。ダンジョンをクリアして発電所を起こすと、組み合わせ方が広がるよ。');
-  if(!tips.length)tips.push('使う量に合わせて、発電所ごとの得意を生かせた。指令員として完ぺきな1日だ！');
-  const r=$('lRes');r.hidden=false;r.className='card pad res';
-  r.innerHTML=`<h3>1日の結果</h3><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div class="rank">${rank}</div><table><tr><td>明かりがともった割合</td><td>${lit}%</td></tr><tr><td>CO₂の排出（目安）</td><td>${co2.toFixed(1)} 万t</td></tr><tr><td>輸入燃料にたよった割合</td><td>${imp}%</td></tr><tr><td>おさえた太陽光・風力</td><td>${waste} 万kWh</td></tr><tr><td>本州から借りた回数</td><td>${L.borrow}回</td></tr></table></div><ul>${tips.map(t=>'<li>'+rb(t)+'</li>').join('')}</ul>
-  <div class="btnrow"><button class="btn pri" id="lAgain">もう一度（天気が変わる）</button><button class="btn" id="lBack">チームを組みなおす</button><button class="btn" id="lClose">とじる（地図を見る）</button></div>`;
-  r.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});$('lGo').disabled=true;
-  const first=!ST.team,prev=ST.team;ST.tm=TM;if(!ST.team||lit>(ST.team.lit||0)||(lit===ST.team.lit&&'CBAS'.indexOf(rank)>'CBAS'.indexOf(ST.team.rank)))ST.team={rank,lit,at:Date.now()};saveST();storyRender();
-  const finish=()=>{if(inStory()&&first)talk(TALK.fin)};
-  if(lit===100&&(!prev||prev.lit<100))grandFinal(finish);else finish()}
-document.addEventListener('click',e=>{if(e.target.closest('#lClose')){$('lRes').hidden=true;return}if(e.target.closest('#lAgain'))lStart();else if(e.target.closest('#lBack')){$('tPhase1').hidden=false;$('tPhase2').hidden=true;openTeam();window.scrollTo(0,0)}});
-function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州全域を照らした！</h2><p>発電所を組み合わせて、1日じゅう「使う量」と「発電する量」を合わせ続けた。九州じゅうに明かりがともっている。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div>';GR.after=then;grandOpen()}
+/* ============ 九州を照らせ（エピローグ：エネルギー戦略ゲーム） ============ */
+const ES={
+ matsuura:{t:'石炭火力',max:3,e:3,m:5,co2:3,imp:1,nat:0,g:'安く、たくさん発電できる',x:'CO₂をいちばん多く出す。燃料は輸入'},
+ shinoita:{t:'天然ガス火力',max:3,e:3,m:8,co2:1.5,imp:1,nat:0,g:'石炭よりCO₂が少ない',x:'燃料はほぼ輸入。値段が変わりやすい'},
+ genkai:{t:'原子力',max:3,e:4,m:6,co2:0,imp:1,nat:0,risk:.04,g:'CO₂を出さず、安くたくさん発電',x:'万が一の事故は取り返しがつかない（毎年4%）'},
+ hatchobaru:{t:'地熱',max:2,e:1,m:7,co2:0,imp:0,nat:.3,g:'天気に関係なく、国内の熱で発電',x:'少ししか発電できず、お金がかかる'},
+ kamishiiba:{t:'水力',max:3,e:2,m:4,co2:0,imp:0,nat:.4,wx:'rain',g:'安くてCO₂ゼロ。国内の水で発電',x:'雨が少ないと発電がへる'},
+ nanatsujima:{t:'太陽光',max:3,e:2,m:4,co2:0,imp:0,nat:.5,wx:'sun',g:'燃料がいらず、CO₂ゼロ',x:'天気しだい。広い土地が必要'},
+ hibiki:{t:'風力',max:3,e:2,m:6,co2:0,imp:0,nat:.4,wx:'wind',g:'燃料がいらず、CO₂ゼロ',x:'風しだい。海の上は建設費が高い'}};
+const ESY=5,ESB=50,ESNEED=16,ESC={天気:'#7fc8f0',くらし:'#9fe6b4',世界:'#ffbf3c',災害:'#ff8a7a',技術:'#c9a6ff',平年:'#c8d3da'};
+const EV=[
+ {k:'天気',n:'快晴がつづく',d:'太陽光がいつもより多く発電できる（×1.5）。',sun:1.5},
+ {k:'天気',n:'梅雨の長雨',d:'太陽光はへる（×0.4）。ダムの水がふえて、水力はふえる（×1.5）。',sun:.4,rain:1.5},
+ {k:'天気',n:'台風が来た',d:'風が強すぎて、風力は安全のため止める。太陽光もへる（×0.3）。',wind:0,sun:.3},
+ {k:'天気',n:'強い季節風',d:'風力がいつもより多く発電できる（×1.5）。',wind:1.5},
+ {k:'天気',n:'雨が少ない年',d:'ダムの水がへって、水力の発電がへる（×0.4）。',rain:.4},
+ {k:'くらし',n:'記録的な猛暑',d:'エアコンで使う電気が大きくふえる（必要な電気 +4）。',need:4},
+ {k:'くらし',n:'省エネが広まった',d:'みんなが節電して、必要な電気がへる（−3）。',need:-3},
+ {k:'くらし',n:'大きな工場ができた',d:'必要な電気がふえる（+3）。足りれば、仕事がふえて経済 +6。',need:3,eco:6},
+ {k:'世界',n:'燃料が値上がり',d:'世界の争いで、石炭・天然ガス・ウランが値上がり。輸入燃料のお金 ×1.5、経済への影響も2倍。',fuel:1.5,imp:2},
+ {k:'世界',n:'燃料が値下がり',d:'輸入燃料が安くなった。輸入燃料のお金 ×0.7、経済への影響も半分。',fuel:.7,imp:.5},
+ {k:'災害',n:'大きな地震',d:'原子力発電所は安全のため、この年は止める。',nukeStop:1},
+ {k:'技術',n:'太陽光・風力が安くなった',d:'新しい技術で、太陽光と風力のお金 ×0.6。',re:.6}];
+const EG={};
+const esRank=v=>v>=85?'S':v>=70?'A':v>=50?'B':'C',esCol=v=>v>=85?'#ffe08a':v>=70?'#7fe0a3':v>=50?'#ffbf3c':'#ff8a7a';
+const esUse=id=>isAlly(id)&&!(id==='genkai'&&(EG.dead||EG.ev.nukeStop));
+function esMul(id){const s=ES[id];if(!s.wx)return 1;const v=EG.ev[s.wx];return v==null?1:v}
+function esCostOf(id,lv){const s=ES[id];let m=s.m*lv;if(s.imp&&EG.ev.fuel)m*=EG.ev.fuel;if((s.wx==='sun'||s.wx==='wind')&&EG.ev.re)m*=EG.ev.re;return Math.round(m*10)/10}
+function esPlan(){let made=0,cost=0,co2=0,imp=0,nat=0;ORDER.forEach(id=>{const lv=EG.lv[id]||0;if(!lv)return;const s=ES[id];made+=s.e*lv*esMul(id);cost+=esCostOf(id,lv);co2+=s.co2*lv;imp+=s.imp*lv;nat+=s.nat*lv});
+  return{made:Math.round(made*10)/10,cost:Math.round(cost*10)/10,co2,imp,nat,need:ESNEED+(EG.ev.need||0)}}
+function openTeam(){setMission('tMission','いまやること','5年間、九州の電気を守る「エネルギー戦略ゲーム」。毎年なにかが起きる。予算（税金）の中で発電所を選び、「社会」「環境」「経済」のバランスをとろう。');esStart(true)}
+function esStart(rules){const deck=EV.slice().sort(()=>Math.random()-.5);
+  Object.assign(EG,{y:0,deck,sc:{s:100,e:100,k:100},lv:{},dead:false,full:true,log:[]});
+  const prev=ST.es||{};ORDER.forEach(id=>{EG.lv[id]=isAlly(id)?Math.min(prev[id]||0,ES[id].max):0});
+  esYear();if(rules)esRules()}
+function esRules(){const r=$('esRes');r.hidden=false;r.innerHTML=`<h3>エネルギー戦略ゲームのルール</h3><ol class="esrules">
+  <li>毎年、天気や世界のできごとなど<b>イベント</b>が1つ起きる。よいことも、悪いこともある。</li>
+  <li>予算（市民からの税金）<b>${ESB}億円</b>の中で、発電所を ＋／− でえらび、<b>必要な電気</b>をつくる。</li>
+  <li>結果で<b>社会・環境・経済</b>の点数が変わる。<br><small>お金を使いすぎる→市民の負担で社会が下がる／火力が多い→CO₂で環境が下がる／輸入燃料が多い→経済が下がる／電気が足りない→停電で社会と経済が下がる／原子力→事故が起きると取り返しがつかない</small></li>
+  <li>5年後に、3つの評価（C〜S）と<b>100点満点の総合点</b>が出る。</li></ol>
+  <div class="btnrow"><button class="btn pri" id="esClose">はじめる ▶</button></div>`;setTimeout(()=>$('esClose').focus(),30)}
+function esYear(){EG.ev=EG.deck[EG.y];sfx(EG.ev.n==='大きな地震'||EG.ev.n==='台風が来た'||EG.ev.n==='燃料が値上がり'?'alarm':'stage');
+  ORDER.forEach(id=>{if(!esUse(id))EG.lv[id]=0});
+  $('esYear').textContent=`${EG.y+1}年目`;const ev=EG.ev,c=ESC[ev.k];const el=$('esEv');el.style.setProperty('--ec',c);
+  el.innerHTML=`<small>${ev.k}</small><b>${ev.n}</b><p>${ev.d}</p>`;el.style.animation='none';void el.offsetWidth;el.style.animation='';
+  esRender()}
+function esRender(){const P=esPlan();
+  $('esP').innerHTML=ORDER.map(id=>{const s=ES[id],p=PLANTS.find(q=>q.id===id),ok=isAlly(id),lv=EG.lv[id]||0,use=esUse(id),mul=esMul(id);
+    let tag='';if(id==='genkai'&&EG.dead)tag='<span class="tag ng">事故で停止</span>';else if(id==='genkai'&&EG.ev.nukeStop)tag='<span class="tag ng">地震で停止</span>';else if(s.wx&&mul!==1)tag=`<span class="tag${mul<1?' ng':''}">${mul===0?'停止':'発電×'+mul}</span>`;else if(s.imp&&EG.ev.fuel)tag=`<span class="tag ng">値段×${EG.ev.fuel}</span>`;
+    if((s.wx==='sun'||s.wx==='wind')&&EG.ev.re)tag+=`<span class="tag">値段×${EG.ev.re}</span>`;
+    const nextC=esCostOf(id,lv+1)-esCostOf(id,lv);
+    return `<div class="esr${ok&&use?'':' off'}" style="--c:${p.c}"><img src="videos/posters/${id}.jpg" alt="" loading="lazy">
+    <div class="esn"><b>${pName(id)}</b><small>${s.t}</small>${tag}${ok?`<p class="eg">○ ${s.g}</p><p class="ex">▲ ${s.x}</p>`:'<p class="ex">まだ止まっている（ダンジョンをクリアすると使える）</p>'}</div>
+    <div class="esst"><button data-es="${id}:-1" aria-label="${pName(id)}をへらす" ${lv<=0?'disabled':''}>−</button><span class="esdots" aria-label="${lv} / ${s.max}">${Array.from({length:s.max},(_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span><button data-es="${id}:1" aria-label="${pName(id)}をふやす" ${lv>=s.max||P.cost+nextC>ESB+1e-9?'disabled':''}>＋</button></div>
+    <div class="esv">電気 <b>${Math.round(s.e*lv*mul*10)/10}</b><br>お金 <b>${esCostOf(id,lv)}</b>億円</div></div>`}).join('');
+  const need=P.need,mx=Math.max(need*1.4,P.made);
+  $('esMade').textContent=`${P.made} / 必要 ${need}`;$('esMadeBar').style.width=Math.min(100,P.made/mx*100)+'%';$('esMadeBar').style.background=P.made>=need?'#57c27a':'#e2574c';$('esNeedMk').style.left=(need/mx*100)+'%';
+  const mm=$('esMadeMsg');mm.className=P.made>=need?'ok':'low';mm.textContent=P.made>=need?'足りている！':`あと ${Math.round((need-P.made)*10)/10} 足りない。このままだと停電する`;
+  $('esCost').textContent=`${P.cost} / ${ESB}億円`;$('esCostBar').style.width=Math.min(100,P.cost/ESB*100)+'%';
+  esGauges()}
+function esGauges(){$('esGs').innerHTML=[['社会','s'],['環境','e'],['経済','k']].map(([n,k])=>{const v=Math.round(EG.sc[k]);return `<div><b>${n}</b><span class="esbar"><i style="width:${v}%;background:${esCol(v)}"></i></span><em style="color:${esCol(v)}">${v}点</em></div>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-es]');if(b&&!b.disabled){const[id,d]=b.dataset.es.split(':');EG.lv[id]=Math.max(0,Math.min(ES[id].max,(EG.lv[id]||0)+ +d));sfx(+d>0?'pi':'cur');esRender();return}
+  if(e.target.closest('#esClose')){$('esRes').hidden=true;return}
+  if(e.target.closest('#esRule')){esRules();return}
+  if(e.target.closest('#esNext')){$('esRes').hidden=true;EG.y++;esYear();return}
+  if(e.target.closest('#esAgain')){$('esRes').hidden=true;esStart(false);return}
+  if(e.target.closest('#esMap')){$('esRes').hidden=true;goHome();return}
+  if(e.target.closest('#esGo'))esGo()});
+function esGo(){const P=esPlan(),ev=EG.ev,d={s:[],e:[],k:[]},add=(k,v,why)=>{if(v)d[k].push([v,why])};
+  const short=Math.max(0,Math.round((P.need-P.made)*10)/10);
+  if(P.cost>30)add('s',-(P.cost-30)*.35,`税金を${P.cost}億円使った（市民の負担）`);else add('s',2,'税金を節約できた');
+  if(short){add('s',-3*short,`電気が${short}足りず停電`);add('k',-3*short,'停電で工場やお店が止まった');EG.full=false}
+  if(P.co2)add('e',-P.co2*.8,'火力発電のCO₂');else add('e',2,'CO₂を出さなかった');
+  if(P.nat)add('e',-P.nat*.5,'太陽光パネル・ダム・風車などの土地や自然への影響');
+  if(EG.lv.genkai)add('e',-EG.lv.genkai*.5,'原子力の放射性廃棄物');
+  if(P.imp)add('k',-P.imp*(ev.imp||1),'輸入燃料にたよった（お金が海外へ）');else add('k',2,'国内のエネルギーだけでまかなえた');
+  if(ev.eco&&!short)add('k',ev.eco,'新しい工場が動き、仕事がふえた');
+  let acc=false;if(EG.lv.genkai&&Math.random()<ES.genkai.risk){acc=true;EG.dead=true;add('s',-40,'原子力発電所の事故。避難が必要に');add('e',-30,'放射性物質が広がった');add('k',-20,'農業・漁業・観光に大きな被害')}
+  const before={...EG.sc};['s','e','k'].forEach(k=>{EG.sc[k]=Math.max(0,Math.min(100,EG.sc[k]+d[k].reduce((a,[v])=>a+v,0)))});
+  ST.es={...EG.lv};saveST();
+  sfx(acc?'defeat':short?'dark':'light');esGauges();
+  const last=EG.y>=ESY-1,r=$('esRes');r.hidden=false;
+  r.innerHTML=`<h3>${EG.y+1}年目の結果</h3><p class="big ${short?'ng':'ok'}">${short?`電気が ${short} 足りず、停電が起きた…`:'1年間、九州に明かりがともりつづけた！'}</p>
+  ${acc?'<div class="esacc"><b>⚠ 原子力発電所で事故が起きた</b><br>確率は小さくても、起きると取り返しがつかない。玄海原子力発電所は、もう使えない。</div>':''}
+  <div class="esd">${[['社会','s'],['環境','e'],['経済','k']].map(([n,k])=>{const v=Math.round(EG.sc[k]-before[k]);return `<div><b>${n}</b><em class="${v>0?'up':v<0?'dn':''}">${v>0?'▲+'+v:v<0?'▼'+v:'±0'}</em><ul>${d[k].map(([x,w])=>`<li>${w}（${x>0?'+':''}${Math.round(x*10)/10}）</li>`).join('')}</ul></div>`}).join('')}</div>
+  <div class="btnrow"><button class="btn pri" id="${last?'esFin':'esNext'}">${last?'5年間の最終結果を見る ▶':'次の年へ ▶'}</button></div>`;
+  if(last)$('esFin').onclick=esEnd;setTimeout(()=>{const b=r.querySelector('.btn.pri');if(b)b.focus()},30)}
+function esEnd(){sfx('rank');const v={s:Math.round(EG.sc.s),e:Math.round(EG.sc.e),k:Math.round(EG.sc.k)},tot=Math.round((v.s+v.e+v.k)/3);
+  const low=[['s','社会','税金の使いすぎや停電に気をつけよう。安い発電所を組み合わせたり、必要な分だけ動かしたりしてみよう。'],['e','環境','石炭火力を少しへらして、CO₂を出さない発電所をふやしてみよう。'],['k','経済','輸入燃料にたよりすぎると、値上がりのときに苦しくなる。国内のエネルギーをふやしてみよう。']].sort((a,b)=>v[a[0]]-v[b[0]]);
+  const tip=v[low[0][0]]>=85?'3つのバランスがとれた、すばらしい戦略だ！':`いちばん低いのは「${low[0][1]}」。${low[0][2]}`;
+  const r=$('esRes');
+  const html=`<h3>5年間の最終結果</h3><div class="esrk">${[['社会','s'],['環境','e'],['経済','k']].map(([n,k])=>`<div><b>${n}</b><i style="color:${esCol(v[k])}">${esRank(v[k])}</i><small>${v[k]}点</small></div>`).join('')}</div>
+  <p class="estot">総合<span>${tot}</span>点 / 100点</p><p style="line-height:1.7;margin:6px 0 4px">${tip}</p><p style="color:var(--mute);font-size:13.5px;margin:0 0 10px">どの発電所にも、よいところと悪いところがある。全部を100点にする発電所はない。だから組み合わせが大切なんだ。</p>
+  <div class="btnrow"><button class="btn pri" id="esAgain">もう一度（できごとが変わる）</button><button class="btn" id="esMap">九州の地図へ</button></div>`;
+  const show=()=>{r.innerHTML=html;r.hidden=false;setTimeout(()=>$('esAgain').focus(),30)};
+  const first=!ST.team,prev=ST.team;if(!ST.team||ST.team.score==null||tot>ST.team.score)ST.team={rank:esRank(tot),score:tot,r:[esRank(v.s),esRank(v.e),esRank(v.k)],full:EG.full||(prev&&prev.full),at:Date.now()};saveST();storyRender();
+  const finish=()=>{show();if(inStory()&&first)talk(TALK.fin)};
+  if(EG.full&&!(prev&&prev.full)){r.hidden=true;grandFinal(finish)}else finish()}
+function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州全域を照らした！</h2><p>5年間、一度も停電させずに、九州の明かりを守りぬいた。発電所を組み合わせ、よいところで悪いところをおぎない合った。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div>';GR.after=then;grandOpen()}
 
 /* ============ モードの切りかえ ============ */
 const MODES={shirei:['gameScreen',openGame],quiz:['quizScreen',qStart],team:['teamScreen',openTeam]};
