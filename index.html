@@ -344,11 +344,33 @@ h3.h{margin:0 0 8px;font-size:16px}
 
 /* ===== 闇落ち（クリア前）と浄化 ===== */
 #scene{transition:filter 2.4s ease}
-#plantScreen.dark #scene{filter:saturate(calc(.3 + .45*var(--pur,0))) brightness(calc(.5 + .3*var(--pur,0))) contrast(1.15) hue-rotate(calc(-18deg + 12deg*var(--pur,0)))}
+#scene>*{transition:filter 1.4s ease,opacity .4s}
+svg.dk>:not(.part):not(defs):not(#stgMarks):not(.smg){filter:saturate(calc(.3 + .6*var(--pur,0))) brightness(calc(.5 + .4*var(--pur,0))) hue-rotate(calc(-18deg + 18deg*var(--pur,0)))}
+svg.dk>.part:not(.clean){filter:saturate(.18) brightness(.38) hue-rotate(-22deg)}
+svg.dk>.part.cur:not(.clean){filter:saturate(.3) brightness(.55) hue-rotate(-22deg) drop-shadow(0 0 7px #b98bff)}
+svg>.part.cur.clean{animation:curglow 1.8s ease-in-out infinite}
+@keyframes curglow{50%{filter:drop-shadow(0 0 8px #ffbf3c)}}
+svg>.part.purge{animation:purge 1.8s ease-out}
+@keyframes purge{0%{filter:brightness(2.6) drop-shadow(0 0 18px #fff)}100%{filter:none}}
+svg.dk.has-sel .part:not(.on){opacity:.65}
+.smk{cursor:pointer}
+.smc{fill:#3a2459;stroke:#b98bff;stroke-width:2.5}
+.smt{fill:#e0c4ff;font:700 19px 'DotGothic16',sans-serif;text-anchor:middle;pointer-events:none}
+.smk.done .smc{fill:#ffbf3c;stroke:#fff}.smk.done .smt{fill:#1a1200}
+.smk.now .smc{stroke:#fff;stroke-width:3.5}
+.smr{fill:none;stroke:#ffbf3c;stroke-width:3;animation:smr 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes smr{from{transform:scale(1);opacity:1}to{transform:scale(2.3);opacity:0}}
+.smlab rect{fill:#ffbf3c;stroke:#1a1200;stroke-width:1.5}.smlab text{fill:#1a1200;font:700 16px 'DotGothic16',sans-serif}
+.smk:not(.done) .smlab rect{fill:#e0c4ff}
+#bMini{position:absolute;left:50%;top:calc(50% + 30px);transform:translate(-50%,-50%);width:min(680px,84%);background:rgba(7,3,12,.78);border:2px solid #b98bff;border-radius:14px;padding:6px 8px 8px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:2}
+#bMini[hidden]{display:none}
+#bMini p{margin:0 0 4px;color:#e0c4ff;font:700 14px 'DotGothic16',var(--body)}
+#bMini svg{width:100%;height:auto;display:block;border-radius:8px;background:#0b1622}
+#battle.pre .bt-boss{z-index:3}
 #plantScreen.dark .stage::after{opacity:calc(1 - .6*var(--pur,0))}
 #plantScreen .stage{position:relative}
 #plantScreen.dark .stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse 60% 50% at 25% 30%,rgba(130,50,190,.35),transparent 70%),radial-gradient(ellipse 55% 60% at 80% 55%,rgba(80,20,120,.4),transparent 70%);animation:miasma 6s ease-in-out infinite alternate;mix-blend-mode:screen}
-#plantScreen.dark .stage::before{content:"闇にのまれている…";position:absolute;left:14px;top:12px;z-index:3;padding:3px 12px;border-radius:999px;background:rgba(40,10,60,.88);color:#e0c4ff;font:700 13px 'DotGothic16',var(--body);border:1px solid #9b6be0}
+#plantScreen.dark .stage::before{content:attr(data-dk);position:absolute;left:14px;top:12px;z-index:3;padding:3px 12px;border-radius:999px;background:rgba(40,10,60,.88);color:#e0c4ff;font:700 13px 'DotGothic16',var(--body);border:1px solid #9b6be0}
 @keyframes miasma{from{filter:brightness(.7)}to{filter:brightness(1.2)}}
 .mk.sleep circle.dot{fill:#2a1d3d;stroke:#9b6be0}.mk.sleep circle.ring{animation:none;opacity:.5;stroke:#9b6be0}
 .pbtn.sleep i{background:#2a1d3d;outline-color:#9b6be0}
@@ -599,7 +621,7 @@ h3.h{margin:0 0 8px;font-size:16px}
   </div>
 </div>
 <div id="battle" hidden role="dialog" aria-label="バトル">
-  <div class="bt-stage"><canvas id="bossCv" role="img" aria-label="ボス"></canvas>
+  <div class="bt-stage"><canvas id="bossCv" role="img" aria-label="ボス"></canvas><div id="bMini" hidden></div>
     <div class="bt-boss"><b id="bName"></b><div class="bt-dem" id="bDem"></div><div class="hpwrap"><span id="bHpL">ボスHP</span><span class="hpbar"><i id="bHp"></i></span><span id="bHpT"></span></div></div>
     <button id="bRun">にげる（あとで）</button></div>
   <div class="bt-ui">
@@ -1736,10 +1758,11 @@ function battle(kind,si,onWin){
     else{const k=BT.st.appear&&!reduce?Math.min(1,(now-BT.st.appear)/450):1;if(k<1){c.clearRect(0,0,W,H);c.save();const x=k-1,sc=.15+.85*(1+2.7*x*x*x+1.7*x*x);c.translate(W/2,H*.6);c.scale(sc,sc);c.translate(-W/2,-H*.6);drawBoss(c,W,H,tt,e,BT.st);c.restore()}else drawBoss(c,W,H,tt,e,BT.st)}
     requestAnimationFrame(loop)})(t0);
   bt.classList.remove('pre','ambush');
-  if(!boss&&e.pre){BT.st.hide=1;bt.classList.add('pre');$('bName').textContent=`STAGE ${si+1}`;$('bDem').textContent=stg()[si][0];
+  $('bMini').hidden=true;
+  if(!boss&&e.pre){BT.st.hide=1;bt.classList.add('pre');miniMap(si);$('bName').textContent=`STAGE ${si+1}`;$('bDem').textContent=stg()[si][0];
     typeMsg(`STAGE ${si+1}「${stg()[si][0]}」\n${e.pre}`,()=>cmds([{t:'先へ進む…',go:ambush}]));return}
   typeMsg(boss?`${e.n}が あらわれた！\n「${e.intro}」\n3問 正解すれば たおせる。2回 まちがえると 全滅だ！`:`${e.n}が あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
-function ambush(){const e=BT.e,bt=$('battle');BT.st.hide=0;BT.st.appear=performance.now();bt.classList.remove('pre','ambush');void bt.offsetWidth;bt.classList.add('ambush');
+function ambush(){const e=BT.e,bt=$('battle');$('bMini').hidden=true;BT.st.hide=0;BT.st.appear=performance.now();bt.classList.remove('pre','ambush');void bt.offsetWidth;bt.classList.add('ambush');
   $('bName').textContent=e.n;$('bDem').textContent=`STAGE ${BT.si+1}「${stg()[BT.si][0]}」をふさぐ闇の敵`;
   typeMsg(`！？ そのとき――\n${e.n}が とつぜん あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
 function drawCorridor(c,W,H,t){c.clearRect(0,0,W,H);const cx=W/2,cy=H*.55;
@@ -1779,7 +1802,7 @@ function win(){const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterv
     typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「九州を照らせ」で、チームに入れられるよ）`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
 function wipe(){BT.st.dead=0;$('bHp').style.width='100%';
   typeMsg(`目の前が まっくらに なった…\n闇の力で、ダンジョンの 入口まで もどされてしまった。\nもう一度 STAGE 1から。読んだ解説は いつでも 読み返せるよ。`,()=>cmds([{t:'入口から やり直す',go:()=>{endBattle();const p=pg();p.g={};p.wipes=(p.wipes||0)+1;saveST();plantRefresh();enterDungeon()}}]))}
-function endBattle(){BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
+function endBattle(){$('bMini').hidden=true;BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
 
 /* ============ ダンジョンの進み方：敵とたたかう → 解説 → 次へ ============ */
 const stg=()=>STG[cur.id];
@@ -1793,6 +1816,8 @@ const cqHTML=()=>'';
 function stageLab(si){const N=convNodes(),e=Math.max(...stg()[si][1].map(i=>cur.steps[i].e));const nd=N[e]||N[N.length-1];return{t:nd.main+'エネルギー',col:nd.col}}
 function stepsHTML(){return stg().map((s,si)=>`<li class="sth" data-s="${si}"><b>STAGE ${si+1}</b><span>${s[0]}</span></li>`+s[1].map((i,k)=>{const st=cur.steps[i];return `<li><button data-i="${i}"><b class="sfl">${si+1}-${k+1}</b><span>${rb(st.t)}${st.a?'<i class="mv" title="アニメーションあり">動</i>':''}</span></button></li>`}).join('')).join('')+`<li class="sth boss"><b>BOSS</b><span>${BOSS[cur.id].n}</span></li>`}
 function stepsRender(){const g=gated(),r=g?pg().r:1e9,G=g?pgG():{};$('plantScreen').style.setProperty('--pur',g?String(frontier()/stg().length):'1');
+  const stEl=document.querySelector('#plantScreen .stage');if(stEl)stEl.dataset.dk=g?`闇にのまれている…（はれた ${frontier()} / ${stg().length}）`:'';
+  sceneMarks();
   $('steps').querySelectorAll('button[data-i]').forEach(b=>{const j=+b.dataset.i;b.setAttribute('aria-current',j===stepIdx&&r>=0);b.disabled=j>r;b.classList.toggle('lk',j>r)});
   const cs=r<0?-1:stageOf(stepIdx);
   $('steps').querySelectorAll('.sth[data-s]').forEach(h=>{const si=+h.dataset.s;h.classList.toggle('now',si===cs);h.classList.toggle('done',g&&!!G[si]);h.classList.toggle('foe',g&&!G[si])});
@@ -1818,10 +1843,36 @@ function navNext(){if(!gated()){showStep(stepIdx+1);return}const p=pg(),n=stg().
   stageStart(F)}
 function stageStart(si){if(!cur)return;const L=stageLab(si);fxPlay('stage',{n:si+1,all:stg().length,name:stg()[si][0],lab:L.t,col:L.col},()=>{if(cur&&gated())battle('enemy',si,()=>stageWon(si))})}
 function stageWon(si){const p=pg();pgG()[si]=1;p.r=Math.max(p.r,stageLast(si));saveST();showStep(stageFirst(si),true);
+  stageParts(si).forEach(pp=>{const el=scene.querySelector(`.part[data-part="${pp}"]`);if(el){el.classList.remove('purge');void el.getBBox();el.classList.add('purge')}});
+  const stEl=document.querySelector('#plantScreen .stage');if(stEl){stEl.classList.remove('boom');void stEl.offsetWidth;stEl.classList.add('boom')}
   const d=$('detail');if(d){d.classList.remove('fresh');void d.offsetWidth;d.classList.add('fresh');showDetail(true)}}
 function showDetail(force){const d=$('detail');if(!d||$('plantScreen').hidden)return;const r=d.getBoundingClientRect();if(force||r.top<60||r.top>innerHeight*.55)window.scrollTo({top:Math.max(0,r.top+scrollY-(innerWidth>900?140:70)),behavior:reduce?'auto':'smooth'})}
 function bossStart(){const b=BOSS[cur.id];fxPlay('boss',{name:b.n,dem:b.d},()=>{if(cur&&gated())battle('boss',-1)})}
 function enterDungeon(){if(!cur||!gated())return;fxPlay('gate',{name:cur.name,col:cur.c,boss:BOSS[cur.id].n},()=>{if(cur&&gated()&&frontier()===0)stageStart(0)})}
+/* ステージごとに闇がはれる。図の上に STAGE 番号と「いまここ」を出す */
+function stageParts(si){return [...new Set(stg()[si][1].map(i=>cur.steps[i].p))]}
+function stageAnchors(){if(cur._anc)return cur._anc;const m=scene.getScreenCTM();if(!m||scene.getBoundingClientRect().width<50)return null;
+  const inv=m.inverse(),pt=scene.createSVGPoint(),toU=(x,y)=>{pt.x=x;pt.y=y;const q=pt.matrixTransform(inv);return[q.x,q.y]};
+  const A=stg().map((s,si)=>{const g=scene.querySelector(`.part[data-part="${stageParts(si)[0]}"]`);if(!g)return[500,280];let best=null,sc=-1;
+    g.querySelectorAll('rect,circle,ellipse,polygon,path').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return;const a=toU(r.left,r.top),b=toU(r.right,r.bottom),w=b[0]-a[0],h=b[1]-a[1];if(w>600||h>420)return;const v=Math.min(w,h);if(v>sc){sc=v;best=[a[0],a[1],w,h]}});
+    if(!best){const r=g.getBoundingClientRect(),a=toU(r.left,r.top),b=toU(r.right,r.bottom);best=[a[0],a[1],b[0]-a[0],b[1]-a[1]]}
+    return[Math.max(24,Math.min(976,best[0]+best[2]/2)),Math.max(24,Math.min(536,best[1]+best[3]*.35))]});
+  for(let j=1;j<A.length;j++)for(let i=0;i<j;i++)if(Math.hypot(A[i][0]-A[j][0],A[i][1]-A[j][1])<40){A[j][0]+=A[j][0]>920?-42:42;A[j][1]+=12}
+  return cur._anc=A}
+function sceneMarks(si){if(!cur||!scene)return;scene.querySelector('#stgMarks')?.remove();const gt=gated(),G=gt?pgG():{},n=stg().length,p=gt?pg():null;
+  const csi=si!=null?si:(gt&&p.r<0?frontier():stageOf(stepIdx));
+  scene.classList.toggle('dk',gt);scene.style.setProperty('--pur',gt?String(frontier()/n):'1');
+  scene.querySelectorAll('.part').forEach(el=>el.classList.remove('clean','cur'));
+  stg().forEach((s,k)=>stageParts(k).forEach(pp=>{const el=scene.querySelector(`.part[data-part="${pp}"]`);if(!el)return;if(!gt||G[k])el.classList.add('clean');if(k===csi)el.classList.add('cur')}));
+  const A=stageAnchors();if(!A)return;
+  const h=stg().map((s,k)=>{const[x,y]=A[k],done=!gt||!!G[k],now=k===csi,lw=176,lx=x>760?-22-lw:22;
+    return `<g class="smk${done?' done':''}${now?' now':''}" data-rs="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>STAGE ${k+1} ${s[0]}</title>${now?'<circle class="smr" r="17"/>':''}<circle class="smc" r="17"/><text class="smt" y="7">${k+1}</text>${now?`<g class="smlab" transform="translate(${lx},-15)"><rect rx="13" width="${lw}" height="30"/><text x="14" y="21">STAGE ${k+1}　いまここ</text></g>`:''}</g>`}).join('');
+  scene.insertAdjacentHTML('beforeend',`<g id="stgMarks" class="smg">${h}</g>`)}
+function miniMap(si){const mm=$('bMini');if(!mm||!cur)return;sceneMarks(si);const cl=scene.cloneNode(true);sceneMarks();
+  cl.removeAttribute('id');cl.classList.add('peeking');cl.classList.remove('has-sel');cl.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));cl.querySelector('#stgMarks')?.removeAttribute('id');
+  cl.querySelectorAll('[data-rs]').forEach(x=>x.removeAttribute('data-rs'));cl.setAttribute('aria-hidden','true');
+  mm.innerHTML=`<p>いまの場所：STAGE ${si+1}「${stg()[si][0]}」（光っているところ）</p>`;mm.appendChild(cl);mm.hidden=false;
+  const st=mm.parentNode;if(st&&st.clientHeight)mm.style.width=Math.max(260,Math.min(680,st.clientWidth*.84,(st.clientHeight-130)*1000/560))+'px'}
 function plantRefresh(){if(!cur)return;$('plantScreen').classList.toggle('dark',gated());
   if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender();missionRender()}
   else showStep(gated()?Math.min(stepIdx,pg().r):stepIdx,true)}
