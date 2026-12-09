@@ -16,6 +16,9 @@ window.DEMO = { width: W, height: H, fps: 30, duration: DUR };
 const Q = new URLSearchParams(location.search);
 const id = Q.get('plant') || 'matsuura';
 const S = SCENES[id];
+// dark=1：闇にのまれた夜の発電所（オープニング用）／ui=0：文字を出さない
+const DARK = Q.get('dark') === '1', NOUI = DARK || Q.get('ui') === '0';
+if (DARK) Object.assign(S, { sky: ['#06030d', '#1d0e34', '#4a2466'], fog: '#2b1640', fogNear: 100, fogFar: 360, exposure: 0.85 });
 
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
@@ -32,7 +35,7 @@ const pm = new THREE.PMREMGenerator(renderer);
     vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 a,b,c,g; varying vec3 vp; void main(){ float y = vp.y; vec3 col = y > 0.0 ? mix(c, mix(b, a, smoothstep(0.25, 1.0, y)), smoothstep(0.0, 0.25, y)) : mix(c, g, smoothstep(0.0, -0.2, y)); gl_FragColor = vec4(col * 1.15, 1.0); }' })));
   scene.environment = pm.fromScene(es, 0.02).texture; }
-scene.environmentIntensity = 0.75;
+scene.environmentIntensity = DARK ? 0.3 : 0.75;
 
 // 空（上は青、地平線は白っぽく）とかすみ
 const skyC = document.createElement('canvas'); skyC.width = 4; skyC.height = 256;
@@ -41,8 +44,8 @@ const skyC = document.createElement('canvas'); skyC.width = 4; skyC.height = 256
 const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; scene.background = skyT;
 scene.fog = new THREE.Fog(S.fog || '#dfe8ec', S.fogNear ?? 140, S.fogFar ?? 420);
 
-scene.add(new THREE.HemisphereLight('#d7e8ff', '#6e7458', 0.9));
-const sun = new THREE.DirectionalLight('#fff3df', 2.7);
+scene.add(new THREE.HemisphereLight(DARK ? '#8d66d6' : '#d7e8ff', DARK ? '#160c20' : '#6e7458', DARK ? 0.8 : 0.9));
+const sun = new THREE.DirectionalLight(DARK ? '#c0a8ff' : '#fff3df', DARK ? 1.0 : 2.7);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.06; sun.shadow.radius = 3;
 const sb = S.shadow ?? 80; Object.assign(sun.shadow.camera, { left: -sb, right: sb, top: sb, bottom: -sb, near: 1, far: 600 });
 scene.add(sun, sun.target);
@@ -69,6 +72,7 @@ document.documentElement.style.setProperty('--pc', S.col);
 ui.insertAdjacentHTML('beforeend', `
   <div class="title" id="title"><span class="kind">${S.kind}</span><b>${S.name}</b><span class="sub">${S.place}<i>｜</i>出力 ${S.out}</span></div>
   <div class="end" id="end"><b>外からは見えない「中」へ、入ってみよう！</b></div>`);
+if (NOUI) { ui.style.display = 'none'; svg.style.display = 'none'; }
 const LABS = built.labels.map((L, i) => {
   const el = document.createElement('div'); el.className = 'lab'; el.innerHTML = L.text; ui.appendChild(el);
   const ln = document.createElementNS('http://www.w3.org/2000/svg', 'g');

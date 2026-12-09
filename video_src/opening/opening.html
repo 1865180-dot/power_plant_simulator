@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/dela-gothic-one/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/dotgothic16/index.css">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<canvas id="cv" width="1280" height="720"></canvas>
+<script src="lib.js"></script>
+<script>
+// エナジークエスト オープニング：draw(t) が時刻 t のコマを描く（t だけで決まる）
+const W = 1280, H = 720, cv = document.getElementById('cv'), c = cv.getContext('2d');
+const TAU2 = Math.PI * 2;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const sm = (a, b, t) => { const x = cl((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eob = x => { x = cl(x); const k = 1.7, k3 = k + 1; return 1 + k3 * Math.pow(x - 1, 3) + k * Math.pow(x - 1, 2); };
+function rng(seed) { let s = seed >>> 0; return () => { s += 0x6D2B79F5; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const PX = '"DotGothic16", sans-serif', LOGO = '"Dela Gothic One", sans-serif';
+
+// ---------- 素材 ----------
+const ORD = ['matsuura', 'genkai', 'hatchobaru', 'nanatsujima', 'shinoita', 'kamishiiba', 'hibiki'];
+const PL = { matsuura: ['石炭火力', '松浦発電所'], genkai: ['原子力', '玄海原子力発電所'], hatchobaru: ['地熱', '八丁原発電所'], nanatsujima: ['太陽光', '七ツ島メガソーラー'], shinoita: ['LNG火力', '新大分発電所'], kamishiiba: ['水力', '上椎葉発電所'], hibiki: ['洋上風力', '響灘ウインドファーム'] };
+const PCOL = Object.fromEntries(PLANTS.map(p => [p.id, p.c]));
+const land = new Path2D(Object.values(PREFD).filter(p => p.k).map(p => p.d).join(''));
+const far = new Path2D(Object.values(PREFD).filter(p => !p.k).map(p => p.d).join(''));
+const stars = (() => { const r = rng(11), a = []; for (let i = 0; i < 320; i++) a.push({ x: r() * W, y: r() * H * 0.8, s: 0.6 + r() * 1.6, ph: r() * 6.28, sp: 0.6 + r() * 2 }); return a; })();
+// 町の明かり（地図座標）
+const lamps = (() => {
+  const r = rng(7), g = () => (r() + r() + r() + r() - 2) * 1.1, cx = document.createElement('canvas').getContext('2d');
+  const cs = CITY.map(([n, lo, la, w]) => { const [x, y] = PRJ([lo, la]).map(Number); return { x, y, w }; }), tw = cs.reduce((s, q) => s + q.w, 0);
+  const L = []; let guard = 0;
+  while (L.length < 2600 && guard++ < 80000) {
+    let x, y;
+    if (r() < 0.7) { let k = r() * tw, ci = cs[0]; for (const q of cs) { k -= q.w; if (k <= 0) { ci = q; break; } } const s = 9 + Math.sqrt(ci.w) * 9; x = ci.x + g() * s; y = ci.y + g() * s; }
+    else { x = r() * 690; y = r() * 850; }
+    if (!cx.isPointInPath(land, x, y)) continue;
+    const d = Math.hypot(x - 120, y - 820);
+    L.push({ x, y, s: 1.1 + r() * 1.6, ph: r() * 6.28, warm: r() < 0.8, off: 8.35 + d / 900 * 1.3 + r() * 0.18, on: 32.0 + Math.hypot(x - 330, y - 330) / 520 * 2.0 + r() * 0.25 });
+  }
+  return L;
+})();
+const cities = CITY.map(([n, lo, la, w]) => { const [x, y] = PRJ([lo, la]).map(Number); return { x, y, w, off: 8.35 + Math.hypot(x - 120, y - 820) / 900 * 1.3, on: 32.0 + Math.hypot(x - 330, y - 330) / 520 * 2.0 }; });
+const IMG = {};
+function frame(id, k) { k = Math.max(1, Math.min(48, k)); const key = id + k; if (!IMG[key]) { const im = new Image(); im.src = `../frames/${id}/f${String(k).padStart(3, '0')}.jpg`; IMG[key] = im.decode().then(() => im); } return IMG[key]; }
+const bossCv = document.createElement('canvas'); bossCv.width = 220; bossCv.height = 240; const bc = bossCv.getContext('2d');
+
+// ---------- 共通の部品 ----------
+function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function vignette(a) { const g = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${a})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function black(a) { if (a <= 0) return; c.fillStyle = `rgba(0,0,0,${cl(a)})`; c.fillRect(0, 0, W, H); }
+function white(a, col = '255,255,255') { if (a <= 0) return; c.fillStyle = `rgba(${col},${cl(a)})`; c.fillRect(0, 0, W, H); }
+// RPG のメッセージウインドウ（文字を1文字ずつ出す）
+function msg(text, t0, t, alpha = 1, cps = 17) {
+  const a = cl((t - t0 + 0.25) / 0.25) * alpha; if (a <= 0) return;
+  const x = 150, y = 548, w = 980, h = 148;
+  c.save(); c.globalAlpha = a;
+  rr(x, y, w, h, 14); c.fillStyle = 'rgba(2,2,10,.88)'; c.fill();
+  c.lineWidth = 5; c.strokeStyle = '#fff'; rr(x + 6, y + 6, w - 12, h - 12, 10); c.stroke();
+  const n = Math.max(0, Math.floor((t - t0) * cps)); let shown = 0;
+  c.font = `34px ${PX}`; c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+  const lines = text.split('\n');
+  lines.forEach((ln, i) => { const part = [...ln].slice(0, Math.max(0, n - shown)).join(''); shown += [...ln].length; c.fillText(part, x + 44, y + 62 + i * 50); });
+  if (n >= shown && Math.floor(t * 2.4) % 2 === 0) { c.beginPath(); const mx = x + w / 2, my = y + h - 22; c.moveTo(mx - 10, my - 8); c.lineTo(mx + 10, my - 8); c.lineTo(mx, my + 4); c.closePath(); c.fill(); }
+  c.restore();
+}
+function sky(top, bot) { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, top); g.addColorStop(1, bot); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function drawStars(t, a) { c.save(); stars.forEach(s => { c.globalAlpha = a * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.sp + s.ph))); c.fillStyle = '#fff'; c.fillRect(s.x, s.y, s.s, s.s); }); c.restore(); }
+function glow(x, y, r, col, a) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+// 闇のもや（紫の雲がゆっくり動く）
+function miasma(t, a, seed = 3, n = 9) { if (a <= 0) return; const r = rng(seed); c.save(); for (let i = 0; i < n; i++) { const bx = r() * W, by = r() * H, rad = 220 + r() * 260, sp = 12 + r() * 26, dir = r() < 0.5 ? -1 : 1; const x = ((bx + dir * sp * t) % (W + 600) + W + 600) % (W + 600) - 300, y = by + Math.sin(t * 0.4 + i) * 30; glow(x, y, rad, i % 3 ? '70,24,110' : '110,40,150', 0.5 * a); } c.restore(); }
+function motes(t, a, seed = 5) { if (a <= 0) return; const r = rng(seed); c.save(); for (let i = 0; i < 70; i++) { const x = r() * W + Math.sin(t * 0.7 + i) * 20, sp = 30 + r() * 60, y = H - ((r() * H + t * sp) % (H + 40)), s = 1.5 + r() * 2.5; c.globalAlpha = a * (0.3 + 0.5 * r()); c.fillStyle = i % 4 ? '#b48cff' : '#e0c8ff'; c.fillRect(x, y, s, s); } c.restore(); }
+
+// ---------- 九州の地図 ----------
+function mapAt(ox, oy, s, t, o) {
+  c.save(); c.translate(ox, oy); c.scale(s, s);
+  c.fillStyle = o.farCol; c.fill(far);
+  c.fillStyle = o.landCol; c.fill(land);
+  c.lineWidth = 1.2 / s; c.strokeStyle = o.edge; c.stroke(land);
+  c.globalCompositeOperation = 'lighter';
+  cities.forEach(q => { const lv = o.level(q); if (lv <= 0) return; const r = 20 + Math.sqrt(q.w) * 18; glow(q.x, q.y, r, '255,190,90', 0.42 * lv); });
+  lamps.forEach(l => { const lv = o.level(l); if (lv <= 0) return; const tw = 0.72 + 0.28 * Math.sin(t * 3 + l.ph); c.fillStyle = l.warm ? `rgba(255,214,140,${lv * tw})` : `rgba(210,232,255,${lv * tw})`; c.fillRect(l.x - l.s / 2, l.y - l.s / 2, l.s, l.s); });
+  c.restore();
+}
+
+// ---------- シーン ----------
+function s1(t) { // 0–8 夜の九州
+  sky('#050817', '#0d1a33'); drawStars(t, 1);
+  glow(190, 128, 120, '200,220,255', 0.18); c.fillStyle = '#f3f1df'; c.beginPath(); c.arc(190, 128, 34, 0, TAU2); c.fill(); c.fillStyle = '#0a1226'; c.beginPath(); c.arc(206, 120, 30, 0, TAU2); c.fill();
+  const z = 0.60 + 0.04 * sm(0, 8, t);
+  mapAt(780 - 345 * z, 299 - 470 * z, z, t, { farCol: '#0a1520', landCol: '#11253a', edge: '#2d5672', level: () => 1 });
+  vignette(0.65);
+  msg('九州の 夜は、いつも 明かりに つつまれていた。', 1.3, t, 1 - sm(7.6, 8, t));
+  black(1 - sm(0, 1.2, t));
+}
+function s2(t) { // 8–12 明かりが消える
+  const sh = t < 8.7 ? Math.sin(t * 90) * 5 * (1 - sm(8.0, 8.7, t)) : 0;
+  c.save(); c.translate(sh, 0);
+  sky('#050817', '#0d1a33'); drawStars(t, 1 - 0.6 * sm(8.3, 10, t));
+  c.fillStyle = '#f3f1df'; c.globalAlpha = 1 - 0.7 * sm(8.3, 9.5, t); c.beginPath(); c.arc(190, 128, 34, 0, TAU2); c.fill(); c.fillStyle = '#0a1226'; c.beginPath(); c.arc(206, 120, 30, 0, TAU2); c.fill(); c.globalAlpha = 1;
+  const z = 0.64 + 0.025 * sm(8, 12, t), pk = sm(8.2, 10.2, t);
+  const flick = q => { if (t < q.off - 0.45) return 1; if (t >= q.off) return 0; return (Math.sin((t + q.x) * 70) > -0.2 ? 0.9 : 0.15); };
+  mapAt(780 - 345 * z, 299 - 470 * z, z, t, { farCol: '#0a1520', landCol: pk > 0 ? `rgb(${17 + 20 * pk},${37 - 20 * pk},${58 + 10 * pk})` : '#11253a', edge: '#4a2e72', level: flick });
+  miasma(t, sm(8.3, 10.5, t), 3, 10);
+  c.restore();
+  vignette(0.75);
+  msg('ある夜――\n九州じゅうの 明かりが、ふっと 消えた。', 8.9, t, 1 - sm(11.4, 11.8, t));
+  black(sm(11.6, 12, t));
+}
+async function s3(t) { // 12–22.5 闇にのまれた発電所
+  const k = Math.min(6, Math.floor((t - 12) / 1.5)), id = ORD[k], lt = t - 12 - k * 1.5;
+  const im = await frame(id, Math.floor(lt * 30) + 1);
+  const z = 1.0 + 0.06 * lt / 1.5; c.save(); c.translate(W / 2, H / 2); c.scale(z, z); c.drawImage(im, -W / 2, -H / 2, W, H); c.restore();
+  c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#a68cd8'; c.fillRect(0, 0, W, H); c.restore();
+  c.save(); c.globalCompositeOperation = 'screen'; miasma(t, 0.28, 9 + k, 7); c.restore();
+  motes(t, 0.9, 20 + k); vignette(0.85);
+  // 発電所の名札
+  const pa = eo(lt / 0.35), px = 40 - (1 - pa) * 60, col = PCOL[id], [ty, nm] = PL[id];
+  c.save(); c.globalAlpha = pa * (1 - sm(1.38, 1.5, lt) * (k < 6 ? 1 : 0));
+  c.font = `30px ${PX}`; const nw = Math.max(c.measureText(nm).width, 140) + 56;
+  rr(px, 36, nw, 96, 12); c.fillStyle = 'rgba(2,2,10,.86)'; c.fill(); c.lineWidth = 4; c.strokeStyle = '#fff'; rr(px + 5, 41, nw - 10, 86, 8); c.stroke();
+  c.font = `20px ${PX}`; c.fillStyle = col; c.fillText('■ ' + ty, px + 24, 74); c.font = `30px ${PX}`; c.fillStyle = '#fff'; c.fillText(nm, px + 24, 112);
+  c.restore();
+  msg('止まった 発電所は 闇に のまれ、\nダンジョンと なってしまった……', 12.5, t, 1 - sm(22.2, 22.45, t));
+  white(0.75 * (1 - cl(lt / 0.14)), '220,190,255');
+  black(1 - sm(12, 12.35, t)); black(sm(22.25, 22.5, t));
+}
+function s4(t) { // 22.5–26.5 ボス
+  const g = c.createRadialGradient(W / 2, 330, 40, W / 2, 330, 760); g.addColorStop(0, '#2a0f45'); g.addColorStop(1, '#05020a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  miasma(t, 0.7, 41, 8);
+  for (let i = 0; i < 7; i++) {
+    const id = ORD[i], t0 = 22.75 + i * 0.3, a = cl((t - t0) / 0.18); if (a <= 0) continue;
+    const x = 110 + i * 176.7, y = 300 - Math.abs(i - 3) * 10, sc = 1.5 * (0.6 + 0.4 * eob((t - t0) / 0.45)) * (i === 3 ? 1.08 : 1);
+    drawBoss(bc, 220, 240, t + i, BOSS[id], {});
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(sc, sc);
+    c.shadowColor = '#b483ff'; c.shadowBlur = 26; c.filter = 'brightness(.78) saturate(.85)';
+    c.drawImage(bossCv, -110, -150); c.restore();
+    glow(x, y - 30, 70, '200,150,255', 0.5 * (1 - cl((t - t0) / 0.35)));
+    c.save(); c.globalAlpha = a * 0.95; c.font = `20px ${PX}`; c.textAlign = 'center'; c.fillStyle = '#e4d2ff'; c.fillText(BOSS[id].n.split(' ').pop(), x, y + 112 + Math.abs(i - 3) * 10); c.restore();
+  }
+  const pulse = sm(25.0, 25.3, t) * (1 - sm(25.3, 26.2, t)); white(0.18 * pulse, '180,120,255');
+  vignette(0.8);
+  msg('その 奥では、発電所の『デメリット』が\nボスと なって まちかまえている……', 22.9, t, 1 - sm(26.1, 26.4, t));
+  black(1 - sm(22.5, 22.8, t)); black(sm(26.25, 26.5, t));
+}
+function hero(x, y, arm, t, rim) {
+  c.save(); c.fillStyle = '#06030c';
+  if (rim > 0) { c.shadowColor = `rgba(255,200,120,${0.9 * rim})`; c.shadowBlur = 18 * rim; }
+  // マフラー（風になびく）
+  c.beginPath(); c.moveTo(x - 6, y - 120); for (let i = 0; i <= 8; i++) { const u = i / 8; c.lineTo(x - 10 - u * 70, y - 118 + u * 10 + Math.sin(t * 9 + u * 5) * 6 * u); } for (let i = 8; i >= 0; i--) { const u = i / 8; c.lineTo(x - 10 - u * 70, y - 108 + u * 12 + Math.sin(t * 9 + u * 5 + 0.6) * 6 * u); } c.closePath(); c.fill();
+  // マント
+  c.beginPath(); c.moveTo(x - 18, y - 116); c.quadraticCurveTo(x - 40, y - 80, x - 52 - Math.sin(t * 6) * 6, y - 34); c.lineTo(x - 30 - Math.sin(t * 6 + 1) * 5, y - 30); c.quadraticCurveTo(x - 20, y - 70, x + 4, y - 116); c.closePath(); c.fill();
+  // 足
+  c.beginPath(); c.moveTo(x - 16, y - 62); c.lineTo(x - 22, y); c.lineTo(x - 8, y); c.lineTo(x - 2, y - 40); c.lineTo(x + 4, y); c.lineTo(x + 18, y); c.lineTo(x + 14, y - 62); c.closePath(); c.fill();
+  // 上着
+  c.beginPath(); c.moveTo(x - 20, y - 118); c.lineTo(x + 20, y - 118); c.lineTo(x + 26, y - 56); c.lineTo(x - 26, y - 56); c.closePath(); c.fill();
+  // 左腕
+  c.beginPath(); c.moveTo(x - 20, y - 116); c.lineTo(x - 28, y - 70); c.lineTo(x - 20, y - 68); c.lineTo(x - 14, y - 110); c.fill();
+  // 頭とヘルメット
+  c.beginPath(); c.arc(x, y - 134, 14, 0, TAU2); c.fill();
+  c.beginPath(); c.arc(x, y - 138, 17, Math.PI, 0); c.lineTo(x + 24, y - 136); c.lineTo(x - 20, y - 136); c.closePath(); c.fill();
+  // 右腕（だんだん上がる）
+  const sx = x + 18, sy = y - 112, ex = sx + Math.sin(arm) * 54, ey = sy + Math.cos(arm) * 54;
+  c.lineCap = 'round'; c.lineWidth = 11; c.strokeStyle = '#06030c'; c.beginPath(); c.moveTo(sx, sy); c.lineTo(ex, ey); c.stroke();
+  c.restore(); return [ex, ey];
+}
+function s5(t) { // 26.5–31.5 新人指令員
+  sky('#0c0518', '#2a1440'); drawStars(t, 0.35);
+  const r = rng(77); c.save(); for (let i = 0; i < 9; i++) { const x = ((r() * W + t * (8 + r() * 14)) % (W + 500)) - 250, y = 60 + r() * 200; glow(x, y, 200 + r() * 160, '40,18,60', 0.9); } c.restore();
+  // 雲の切れ間（光がさす）
+  const beam = sm(30.25, 30.7, t), hx = 486;
+  if (beam > 0) { c.save(); c.globalCompositeOperation = 'lighter'; glow(hx, 40, 380 * beam, '255,220,150', 0.55 * beam); c.restore(); }
+  // 遠くの山なみ（闇の九州）
+  c.fillStyle = '#170b26'; c.beginPath(); c.moveTo(0, 470); const r2 = rng(5); for (let x = 0; x <= W; x += 40) c.lineTo(x, 430 + Math.sin(x * 0.011) * 22 + r2() * 14); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+  c.save(); const r3 = rng(9); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(150,90,220,${0.25 + r3() * 0.3})`; c.fillRect(560 + r3() * 700, 470 + r3() * 80, 2, 2); } c.restore();
+  miasma(t, 0.45, 61, 6);
+  // がけ
+  c.fillStyle = '#05020a'; c.beginPath(); c.moveTo(0, 720); c.lineTo(0, 540); c.quadraticCurveTo(200, 488, 380, 482); c.lineTo(560, 478); c.lineTo(600, 520); c.lineTo(640, 720); c.closePath(); c.fill();
+  // 新人指令員
+  const up = eo((t - 28.4) / 1.1), arm = 0.25 + up * (Math.PI - 0.55), orb = sm(28.9, 29.8, t);
+  c.save(); c.translate(470, 480); c.scale(1.45, 1.45); const [hx0, hy0] = hero(0, 0, arm, t, orb); c.restore(); const ex = 470 + hx0 * 1.45, ey = 480 + hy0 * 1.45;
+  if (orb > 0) { c.save(); c.globalCompositeOperation = 'lighter'; glow(ex, ey - 8, 150 * orb + Math.sin(t * 7) * 6, '255,200,110', 0.7 * orb); glow(ex, ey - 8, 40 * orb, '255,255,235', 1); c.restore(); }
+  if (beam > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const bw = 6 + 70 * beam; const g = c.createLinearGradient(ex - bw, 0, ex + bw, 0); g.addColorStop(0, 'rgba(255,190,90,0)'); g.addColorStop(0.5, `rgba(255,248,220,${0.95 * beam})`); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(ex - bw, 0, bw * 2, ey - 8); c.restore(); }
+  // いなずま
+  [29.95, 30.95].forEach((lt, j) => { const a = 1 - cl((t - lt) / 0.16); if (t < lt || a <= 0) return; const rr2 = rng(31 + j); c.save(); c.strokeStyle = `rgba(235,215,255,${a})`; c.lineWidth = 3; c.shadowColor = '#c8a0ff'; c.shadowBlur = 20; c.beginPath(); let x = 760 + j * 280, y = 0; c.moveTo(x, y); while (y < 330) { x += (rr2() - 0.5) * 70; y += 20 + rr2() * 30; c.lineTo(x, y); } c.stroke(); c.restore(); white(0.35 * a, '220,200,255'); });
+  vignette(0.7);
+  msg('いま、ひとりの 新人指令員が\n立ち上がる！', 26.8, t, 1 - sm(29.9, 30.2, t));
+  black(1 - sm(26.5, 26.85, t));
+  white(sm(30.9, 31.5, t), '255,250,235');
+}
+const logoCv = document.createElement('canvas'); logoCv.width = 1200; logoCv.height = 220; const lc = logoCv.getContext('2d');
+function logoArt(shine) {
+  lc.clearRect(0, 0, 1200, 220); const txt = 'エナジークエスト', bx = 600, by = 158;
+  lc.font = `124px ${LOGO}`; lc.textAlign = 'center'; lc.lineJoin = 'round';
+  lc.fillStyle = 'rgba(0,0,0,.6)'; lc.fillText(txt, bx + 4, by + 12);
+  lc.lineWidth = 26; lc.strokeStyle = '#1c0a00'; lc.strokeText(txt, bx, by);
+  const gs = lc.createLinearGradient(0, by - 110, 0, by + 10); gs.addColorStop(0, '#ffe9a0'); gs.addColorStop(1, '#8a4a00'); lc.lineWidth = 13; lc.strokeStyle = gs; lc.strokeText(txt, bx, by);
+  const gf = lc.createLinearGradient(0, by - 100, 0, by + 6); gf.addColorStop(0, '#fffbe2'); gf.addColorStop(0.42, '#ffd84a'); gf.addColorStop(0.55, '#f08a06'); gf.addColorStop(1, '#ffe27a'); lc.fillStyle = gf; lc.fillText(txt, bx, by);
+  lc.lineWidth = 2; lc.strokeStyle = 'rgba(255,255,235,.7)'; lc.strokeText(txt, bx, by - 1);
+  if (shine > 0 && shine < 1) { lc.save(); lc.globalCompositeOperation = 'source-atop'; const sx = -200 + shine * 1600, g = lc.createLinearGradient(sx - 90, 0, sx + 90, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)'); lc.fillStyle = g; lc.setTransform(1, 0, -0.35, 1, 0, 0); lc.fillRect(sx - 120, 0, 240, 220); lc.restore(); }
+}
+function emblem(x, y, s, t) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.save(); c.globalCompositeOperation = 'lighter'; glow(0, 0, 120, '255,200,90', 0.35); c.restore();
+  c.fillStyle = '#1a0d02'; c.beginPath(); c.arc(0, 0, 54, 0, TAU2); c.fill();
+  c.lineWidth = 7; c.strokeStyle = '#ffcf4a'; c.beginPath(); c.arc(0, 0, 50, 0, TAU2); c.stroke();
+  c.lineWidth = 2; c.strokeStyle = '#fff2b8'; c.beginPath(); c.arc(0, 0, 43, 0, TAU2); c.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * TAU2 + t * 0.2; c.fillStyle = '#ffcf4a'; c.beginPath(); c.moveTo(Math.cos(a) * 58, Math.sin(a) * 58); c.lineTo(Math.cos(a + 0.12) * 66, Math.sin(a + 0.12) * 66); c.lineTo(Math.cos(a - 0.12) * 66, Math.sin(a - 0.12) * 66); c.fill(); }
+  const g = c.createLinearGradient(0, -34, 0, 34); g.addColorStop(0, '#fffbe2'); g.addColorStop(0.5, '#ffd23f'); g.addColorStop(1, '#f08a06'); c.fillStyle = g; c.strokeStyle = '#1c0a00'; c.lineWidth = 4; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(8, -36); c.lineTo(-20, 6); c.lineTo(-2, 6); c.lineTo(-10, 38); c.lineTo(22, -8); c.lineTo(4, -8); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+function sparkle(x, y, r, a) { c.save(); c.globalAlpha = a; c.fillStyle = '#fff6d0'; c.beginPath(); c.moveTo(x, y - r); c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r); c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r); c.fill(); c.restore(); }
+function s6(t) { // 31.5–46 タイトル
+  const g = c.createRadialGradient(W / 2, 250, 30, W / 2, 300, 820); g.addColorStop(0, '#1d2f63'); g.addColorStop(0.55, '#0a1330'); g.addColorStop(1, '#02040c'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  drawStars(t, 0.7);
+  // 回る光のすじ
+  c.save(); c.translate(W / 2, 250); c.rotate(t * 0.06); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 18; i++) { c.rotate(TAU2 / 18); c.fillStyle = `rgba(255,205,110,${0.05 + 0.02 * Math.sin(t + i)})`; c.beginPath(); c.moveTo(0, 0); c.lineTo(-60, -900); c.lineTo(60, -900); c.closePath(); c.fill(); } c.restore();
+  // 明かりがもどる九州
+  const z = 0.66; mapAt(W / 2 - 345 * z, 300, z, t, { farCol: 'rgba(16,30,48,.9)', landCol: '#142a44', edge: '#3d6a8a', level: q => sm(q.on, q.on + 0.5, t) });
+  const fade = c.createLinearGradient(0, 560, 0, H); fade.addColorStop(0, 'rgba(2,4,12,0)'); fade.addColorStop(1, 'rgba(2,4,12,.85)'); c.fillStyle = fade; c.fillRect(0, 560, W, 160);
+  // エンブレム
+  const ea = eob((t - 31.6) / 0.5); if (t > 31.6) emblem(W / 2, 118, 0.3 + 0.7 * ea, t);
+  // ロゴ
+  const la = cl((t - 31.65) / 0.3), ls = 1.35 - 0.35 * eob((t - 31.65) / 0.6);
+  const sh = (t > 33.0 && t < 33.9) ? (t - 33.0) / 0.9 : (t > 39.0 && t < 39.9) ? (t - 39.0) / 0.9 : 0;
+  logoArt(sh);
+  if (la > 0) { c.save(); c.globalAlpha = la; c.translate(W / 2, 262); c.scale(ls, ls); c.drawImage(logoCv, -600, -140); c.restore(); }
+  // リボン
+  const ra = eo((t - 32.6) / 0.45);
+  if (ra > 0) { c.save(); c.translate(W / 2, 352); c.scale(ra, 1); const rw = 300, rh = 30;
+    c.fillStyle = '#7a0f1c'; c.beginPath(); c.moveTo(-rw - 40, -rh + 12); c.lineTo(-rw + 10, -rh + 12); c.lineTo(-rw + 10, rh + 12); c.lineTo(-rw - 40, rh + 12); c.lineTo(-rw - 22, 12); c.closePath(); c.fill(); c.beginPath(); c.moveTo(rw + 40, -rh + 12); c.lineTo(rw - 10, -rh + 12); c.lineTo(rw - 10, rh + 12); c.lineTo(rw + 40, rh + 12); c.lineTo(rw + 22, 12); c.closePath(); c.fill();
+    const rg = c.createLinearGradient(0, -rh, 0, rh); rg.addColorStop(0, '#e2364a'); rg.addColorStop(1, '#a3162a'); c.fillStyle = rg; c.fillRect(-rw, -rh, rw * 2, rh * 2); c.strokeStyle = '#ffd77a'; c.lineWidth = 3; c.strokeRect(-rw + 6, -rh + 6, rw * 2 - 12, rh * 2 - 12);
+    c.font = `32px ${PX}`; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = '#3a0008'; c.lineJoin = 'round'; c.strokeText('〜 九州の明かりを取りもどせ 〜', 0, 11); c.fillStyle = '#fff'; c.fillText('〜 九州の明かりを取りもどせ 〜', 0, 11); c.restore(); }
+  // きらきら
+  const r = rng(99); for (let i = 0; i < 16; i++) { const x = 240 + r() * 800, y = 170 + r() * 200, ph = r() * 3, a = Math.max(0, Math.sin(t * 2.2 + ph * 2)) * sm(32.2, 33, t); sparkle(x, y, 6 + 9 * a, a); }
+  // ことば
+  const ta = sm(36.2, 37.2, t) * (0.75 + 0.25 * Math.sin(t * 3));
+  c.save(); c.globalAlpha = ta; c.font = `30px ${PX}`; c.textAlign = 'center'; c.fillStyle = '#fff'; c.shadowColor = '#000'; c.shadowBlur = 8; c.fillText('― きみの冒険が、いま はじまる ―', W / 2, 640); c.restore();
+  c.save(); c.globalAlpha = sm(37.2, 38.2, t) * 0.75; c.font = `18px ${PX}`; c.textAlign = 'center'; c.fillStyle = '#cfe0f0'; c.fillText('技術・家庭科　エネルギー変換の技術', W / 2, 690); c.restore();
+  white(1 - sm(31.5, 32.3, t), '255,250,235');
+}
+window.draw = async (t) => {
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.shadowBlur = 0; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.restore();
+  if (t < 8) s1(t); else if (t < 12) s2(t); else if (t < 22.5) await s3(t); else if (t < 26.5) s4(t); else if (t < 31.5) s5(t); else s6(t);
+};
+window.grab = () => cv.toDataURL('image/jpeg', 0.92).slice(23);
+(async () => {
+  const all = 'エナジークエスト九州の夜は、いつも明かりにつつまれていた。ある夜――じゅうがふっと消え止まった発電所闇のダンジョンなってしまった……その奥ではデメリット『』ボスとまちかまえているいま、ひとりの新人指令員立ち上がる！〜取りもどせ―きみ冒険じめ技術・家庭科エネルギー変換石炭火力原子力地熱太陽光LNG洋上風水松浦玄海八丁原七ツ島メガソーラー新大分上椎葉響灘ウインドファーム■カーボンハイキブツオンセンチヨルノヤミユニュウマンミズガレカゼマカセ';
+  await Promise.all([document.fonts.load(`124px ${LOGO}`, all), document.fonts.load(`34px ${PX}`, all)]);
+  await document.fonts.ready; window.__ready = true;
+})();
+</script>
+</body></html>
