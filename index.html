@@ -286,6 +286,7 @@ h3.h{margin:0 0 8px;font-size:16px}
 .bt-cmd button:hover,.bt-cmd button:focus-visible{background:#ffffff1c;outline:none}
 .bt-cmd button:hover::before,.bt-cmd button:focus-visible::before{content:"▶";position:absolute;left:10px}
 .bt-cmd button.wrong,.bt-cmd button:disabled{color:#6b6b6b;text-decoration:line-through;cursor:default}
+#bSnd{position:absolute;right:178px;top:12px;background:#000;border:2px solid #fff;color:#fff;border-radius:8px;padding:4px 12px;font-family:'DotGothic16',var(--body)}
 #bRun{position:absolute;right:14px;top:12px;background:#000;border:2px solid #fff;color:#fff;border-radius:8px;padding:4px 12px;font-family:'DotGothic16',var(--body)}
 #battle.hurt{animation:hurt .5s}@keyframes hurt{30%{background:#7a0a0a}}
 #battle.pre .hpwrap{visibility:hidden}
@@ -684,7 +685,7 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 <div id="ttl" role="dialog" aria-modal="true" aria-label="エナジークエスト タイトル画面">
   <div class="ttlBg" aria-hidden="true"></div>
   <video id="opVid" playsinline preload="none" hidden aria-label="オープニング映像"></video>
-  <div class="ttlMenu" id="ttlMenu"><button class="tbtn" id="ttlStart">はじめる</button><button class="tbtn" id="ttlOp">オープニングを見る</button></div>
+  <div class="ttlMenu" id="ttlMenu"><button class="tbtn" id="ttlStart">はじめる</button><button class="tbtn" id="ttlOp">オープニングを見る</button><button class="tbtn sndBtn" id="ttlSnd" aria-pressed="true">音：ON</button></div>
   <div class="opBar" id="opBar" hidden><button class="btn" id="opMute">音を消す</button><button class="btn pri" id="opSkip">スキップ ▶</button></div>
 </div>
 
@@ -795,7 +796,7 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 <div id="battle" hidden role="dialog" aria-label="バトル">
   <div class="bt-stage"><canvas id="bossCv" role="img" aria-label="ボス"></canvas><div id="bMini" hidden></div>
     <div class="bt-boss"><b id="bName"></b><div class="bt-dem" id="bDem"></div><div class="hpwrap"><span id="bHpL">ボスHP</span><span class="hpbar"><i id="bHp"></i></span><span id="bHpT"></span></div></div>
-    <button id="bRun">にげる（あとで）</button></div>
+    <button id="bSnd" class="sndBtn" aria-pressed="true">音：ON</button><button id="bRun">にげる（あとで）</button></div>
   <div class="bt-ui">
     <div class="rpg bt-st"><b id="bTeam">きみ（指令員見習い）</b><span id="pHp"></span></div>
     <div class="rpg bt-msg" id="bMsg" aria-live="polite"></div>
@@ -1059,6 +1060,52 @@ const RUBY=[['原子炉格納容器','げんしろかくのうようき'],['液�
 function rb(s){RUBY.forEach(([w],i)=>{s=s.split(w).join('\u0001'+i+'\u0002')});return s.replace(/\u0001(\d+)\u0002/g,(m,i)=>`<ruby>${RUBY[i][0]}<rt>${RUBY[i][1]}</rt></ruby>`)}
 
 /* ============ 見えないものを見るミニアニメーション ============ */
+/* ============ 効果音（WebAudio で鳴らすファミコン風の音。音声ファイルは使わない） ============ */
+const SFX={ctx:null,master:null,nb:null,on:(()=>{try{return localStorage.getItem('eq-sfx')!=='off'}catch(e){return true}})()};
+function sfxCtx(){if(!SFX.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{SFX.ctx=new AC();SFX.master=SFX.ctx.createGain();SFX.master.gain.value=.3;SFX.master.connect(SFX.ctx.destination)}catch(e){return null}}
+  if(SFX.ctx.state==='suspended')SFX.ctx.resume().catch(()=>{});return SFX.ctx}
+addEventListener('pointerdown',()=>{if(SFX.on)sfxCtx()},{capture:true,passive:true});
+addEventListener('keydown',()=>{if(SFX.on)sfxCtx()},{capture:true});
+function tn(f,d,o={}){const c=SFX.ctx;if(!c)return;const t=c.currentTime+.01+(o.at||0),os=c.createOscillator(),g=c.createGain(),v=o.v||.2,rel=Math.min(o.rel||.03,d*.5);
+  os.type=o.type||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.setValueAtTime(v,t+d-rel);g.gain.linearRampToValueAtTime(0,t+d);
+  os.connect(g);g.connect(SFX.master);os.start(t);os.stop(t+d+.03)}
+function nz(d,o={}){const c=SFX.ctx;if(!c)return;const t=c.currentTime+.01+(o.at||0);
+  if(!SFX.nb){const n=c.sampleRate;SFX.nb=c.createBuffer(1,n,n);const a=SFX.nb.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1}
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SFX.nb;s.loop=true;f.type=o.ft||'lowpass';f.frequency.setValueAtTime(o.f||3000,t);if(o.fto)f.frequency.exponentialRampToValueAtTime(o.fto,t+d);
+  g.gain.setValueAtTime(o.v||.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(SFX.master);s.start(t);s.stop(t+d+.03)}
+const NTF=m=>440*Math.pow(2,(m-69)/12);
+function arp(ns,step,o={}){ns.forEach((m,i)=>{if(m!=null)tn(NTF(m),o.d||step*.9,Object.assign({},o,{at:(o.at||0)+i*step}))})}
+const SFXL={
+ pi:()=>tn(1320,.035,{v:.12}),
+ cur:()=>tn(1760,.025,{v:.09}),
+ blip:()=>tn(640,.02,{v:.06}),
+ talk:()=>{tn(988,.035,{v:.12});tn(1319,.045,{v:.1,at:.035})},
+ enc:()=>{tn(1700,.25,{to:150,v:.18});nz(.3,{f:2000,v:.2});arp([64,67,70,73,76],.045,{at:.25,v:.16,d:.05});tn(NTF(52),.35,{at:.5,v:.2,type:'triangle'})},
+ hit:()=>{nz(.16,{f:3000,fto:300,v:.45});tn(440,.14,{to:90,v:.22})},
+ good:()=>arp([84,91],.07,{v:.15}),
+ ng:()=>tn(140,.28,{v:.16,type:'sawtooth'}),
+ dmg:()=>{nz(.28,{f:900,v:.4,at:.12});for(let i=0;i<4;i++)tn(98,.045,{at:.12+i*.065,v:.22})},
+ defeat:()=>{tn(900,.45,{to:70,v:.18});nz(.5,{f:4000,fto:200,v:.25})},
+ win:()=>{arp([72,76,79],.085,{v:.17});tn(NTF(84),.42,{at:.255,v:.17});tn(NTF(79),.42,{at:.255,v:.1})},
+ boss:()=>{nz(1.1,{f:260,v:.45});arp([45,46,45,46,45],.16,{type:'sawtooth',v:.12,d:.17});tn(NTF(33),1.1,{type:'triangle',v:.4})},
+ gate:()=>{nz(1.1,{f:180,fto:900,v:.35});arp([69,65,62,57],.12,{v:.13,type:'triangle'})},
+ stage:()=>arp([67,72,76],.07,{v:.13}),
+ wipe:()=>arp([67,66,65,63,62,null,58],.21,{v:.16,type:'triangle',d:.23}),
+ purify:()=>{arp([84,88,91,96,100,103,108],.055,{v:.1,type:'triangle'});nz(.9,{ft:'highpass',f:6000,v:.08})},
+ clear:()=>{arp([67,72,76],.1,{v:.17});tn(NTF(79),.5,{at:.3,v:.17});tn(NTF(72),.5,{at:.3,v:.11});tn(NTF(84),.7,{at:.82,v:.17});tn(NTF(76),.7,{at:.82,v:.1})},
+ power:()=>{tn(80,1.3,{to:420,type:'sawtooth',v:.08});arp([72,79,84],.12,{at:1.15,v:.12})},
+ light:()=>{arp([79,84,88],.06,{v:.12,type:'triangle'});tn(NTF(91),.45,{at:.18,v:.11,type:'triangle'})},
+ dark:()=>{tn(700,.6,{to:50,v:.15});nz(.5,{f:600,v:.2})},
+ alarm:()=>{tn(880,.11,{v:.1});tn(660,.11,{at:.13,v:.1})},
+ start:()=>arp([60,64,67,72],.055,{v:.13}),
+ rank:()=>{arp([67,71,74],.08,{v:.15});tn(NTF(79),.55,{at:.24,v:.16});tn(NTF(83),.55,{at:.24,v:.1})},
+ whoosh:()=>nz(.4,{ft:'bandpass',f:300,fto:3000,v:.3})};
+function sfx(n){if(!SFX.on||!SFXL[n])return;const c=sfxCtx();if(!c)return;try{SFXL[n]()}catch(e){}}
+function sndLbl(){document.querySelectorAll('.sndBtn').forEach(b=>{b.textContent=SFX.on?'音：ON':'音：OFF';b.setAttribute('aria-pressed',String(SFX.on))})}
+function sndToggle(){SFX.on=!SFX.on;try{localStorage.setItem('eq-sfx',SFX.on?'on':'off')}catch(e){}sndLbl();if(SFX.on)sfx('good')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('sndBtn')){sndToggle();return}if(!b.matches('[data-qa],[data-qok]'))sfx('pi')},true);
+document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))sndToggle()});
 const TAU=Math.PI*2,FONT='"Zen Kaku Gothic New",sans-serif';
 const dot=(c,x,y,r,col)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=col;c.fill()};
 const txt=(c,s,x,y,col='#e9f2f3',size=12,al='center')=>{c.font=`700 ${size}px ${FONT}`;c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y)};
@@ -1226,7 +1273,7 @@ function zoomTo(id){
     map.setAttribute('viewBox',from.map((a,i)=>(a+(to[i]-a)*t).toFixed(1)).join(' '));
     if(t<1)requestAnimationFrame(f);else{zooming=false;openPlant(id);afterOpen();map.setAttribute('viewBox','0 0 690 850')}})(t0);
 }
-function openPlant(id){
+function openPlant(id){sfx('whoosh');
   cur=PLANTS.find(q=>q.id===id);if(!cur)return;
   show('plantScreen');
   try{if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}catch(e){location.hash=id}
@@ -1302,7 +1349,7 @@ function grandBuild(){
 const GSTEP=[['発電所','発電機の2万6千Vを、変圧器で<b>50万V</b>に上げて送り出す'],['送電線（大きな鉄塔）','<b>50万V</b>の高い電圧で、遠くまで送る。電流が小さいので、ロスが少ない'],['変電所','<b>22万V → 6万6千V → 6,600V</b>と、少しずつ電圧を下げる'],['電柱の変圧器','<b>100V・200V</b>に下げて、家に引きこむ'],['家・学校・工場','明かりがつき、電気製品が動き出す']];
 const GCAP=['発電所で、電圧を上げて送り出す','高い電圧で、送電線を遠くまで送る','変電所で、少しずつ電圧を下げていく','電柱の変圧器で、100V・200Vに','九州じゅうに明かりがともった'];
 function grandOpen(){
-  if(!GR.built)grandBuild();$('grandSteps').innerHTML=GSTEP.map(([h,t])=>`<li><span class="gh">${h}</span>${t}</li>`).join('');const ov=$('grand'),cv=$('grandCv');ov.hidden=false;GR.on=true;$('grandEnd').classList.remove('show');$('grandCap').textContent='発電所が動き出した';
+  sfx('power');if(!GR.built)grandBuild();$('grandSteps').innerHTML=GSTEP.map(([h,t])=>`<li><span class="gh">${h}</span>${t}</li>`).join('');const ov=$('grand'),cv=$('grandCv');ov.hidden=false;GR.on=true;$('grandEnd').classList.remove('show');$('grandCap').textContent='発電所が動き出した';
   const c=cv.getContext('2d');let t0=performance.now(),shown=false;
   function frame(now){if(!GR.on)return;const dpr=Math.min(2,window.devicePixelRatio||1),W=ov.clientWidth,H=ov.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
     const t=reduce?GR.end+2:(now-t0)/1000*.55,s=Math.min(W/690,H/850)*.98,ox=(W-690*s)/2,oy=(H-850*s)/2;
@@ -1319,7 +1366,7 @@ function grandOpen(){
     PLANTS.forEach(p=>{const n=GR.N['@'+p.id],a=clamp((t-n.t)/.5);if(a<=0)return;const pu=1+Math.max(0,1-(t-n.t)/1.2)*3;c.globalAlpha=a*.35;dot(c,n.x,n.y,9*pu,p.c);c.globalAlpha=a;dot(c,n.x,n.y,4.5,p.c);dot(c,n.x,n.y,2,'#fff');c.globalAlpha=1});
     const lit=GR.L.reduce((k,l)=>k+(t>=l.t),0),gk=t<1.2?-1:t>=GR.end-.3||lit>=GR.L.length*.97?4:Math.min(3,Math.floor((t-1.2)/Math.max(.5,(GR.end-1.5)/4)));$('grandCap').textContent=gk<0?'夜の九州':GCAP[gk];
     document.querySelectorAll('#grandSteps li').forEach((li,k)=>li.classList.toggle('on',k<=gk));
-    if(!shown&&t>GR.end){shown=true;$('grandEnd').classList.add('show')}
+    if(!shown&&t>GR.end){shown=true;$('grandEnd').classList.add('show');sfx('light')}
     if(reduce){if(!shown){shown=true;$('grandEnd').classList.add('show')}return}
     requestAnimationFrame(frame)}
   requestAnimationFrame(frame);$('grandClose').focus();
@@ -1348,7 +1395,7 @@ function gStep(dt){
   if(Math.abs(G.f-60)<=.2)G.ok+=dt;G.co2+=(G.coal*9+lng*4.5)*dt;
   if(!G.hist.length||t-G.hist[G.hist.length-1].t>=.1)G.hist.push({t,parts,D});
   const hz=$('gHz'),st=$('gSt'),dv=G.f-60,ad=Math.abs(dv);hz.textContent=G.f.toFixed(2);
-  const col=ad<=.2?'#7fe0a3':ad<=.5?'#ffb347':'#ff6b5a';hz.style.color=col;st.style.color=col;st.textContent=ad<=.2?'Hz　安定':ad<=.5?(dv>0?'Hz　発電しすぎ':'Hz　発電が足りない'):(dv>0?'Hz　停電の危険(多すぎ)':'Hz　停電の危険(不足)');
+  const col=ad<=.2?'#7fe0a3':ad<=.5?'#ffb347':'#ff6b5a';hz.style.color=col;if(G.run&&ad>.5&&performance.now()-(G.al||0)>1100){G.al=performance.now();sfx('alarm')}st.style.color=col;st.textContent=ad<=.2?'Hz　安定':ad<=.5?(dv>0?'Hz　発電しすぎ':'Hz　発電が足りない'):(dv>0?'Hz　停電の危険(多すぎ)':'Hz　停電の危険(不足)');
   $('gNeedle').style.left=(50+Math.max(-1,Math.min(1,dv))*50)+'%';
   $('gD').textContent=Math.round(D)+' 万kW';$('gS').textContent=Math.round(S)+' 万kW';$('gSun').textContent=Math.round(sun+wind)+' 万kW';
   $('oCoal').textContent=Math.round(G.coal)+(Math.abs(cT-G.coal)>2?' → '+cT:'')+' 万kW';$('oLng').textContent=lng+' 万kW';$('oHyd').textContent=(G.water<=0?'水切れ ':'')+hyd+' 万kW';
@@ -1366,14 +1413,14 @@ function gDraw(){const cv=$('gChart'),dpr=Math.min(2,window.devicePixelRatio||1)
   if(H.length>1)line(c,H.map(p=>[X(p.t),Y(p.D)]),'#fff',3);
   line(c,[[X(G.t),15],[X(G.t),270]],'#ff6fa5',2);txt(c,'いま',X(G.t),12,'#ff6fa5',11)}
 function gLoop(now){if(!G.run)return;const dt=Math.min(.1,(now-G.last)/1000)*G.speed/7;G.last=now;G.t+=dt;gStep(dt);gDraw();if(G.t>=24){G.run=false;G.done=true;gEnd();return}requestAnimationFrame(gLoop)}
-function gEnd(){const pct=Math.round(G.ok/24*100),rank=pct>=90?'S':pct>=75?'A':pct>=50?'B':'C';$('gStart').textContent='もう一度';
+function gEnd(){sfx('rank');const pct=Math.round(G.ok/24*100),rank=pct>=90?'S':pct>=75?'A':pct>=50?'B':'C';$('gStart').textContent='もう一度';
   const tips=[];
   tips.push(G.pumpedIn>200?'昼にあまった電気で揚水の水をくみ上げた。電気を「水の高さ」に変えてためる工夫です。':'昼は太陽光で電気があまります。揚水発電で水をくみ上げると、あまった電気をためられます。');
   tips.push(G.pumpedOut>150?'ためた水を、電気が足りなくなる時間の発電に使えた。':'夕方は太陽光がなくなり、使う量は最大に。昼にくみ上げた水で発電すると乗りきれます。');
   tips.push(G.waste>150?'太陽光を'+Math.round(G.waste)+'万kWhぶん止めた。火力を早めに下げたり、くみ上げをふやしたりすると、むだをへらせます。':'太陽光をほとんどむだにしなかった。');
   tips.push('石炭火力は動きがおそいので先を読んで動かし、急な変化はLNG火力や水力で合わせる。発電所ごとの得意を組み合わせるのがコツです。');
   const r=$('gResult');r.hidden=false;r.className='pad res';r.innerHTML=`<h3>1日の結果</h3><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div class="rank">${rank}</div><table><tr><td>60Hzを守れた時間</td><td>${pct}%</td></tr><tr><td>CO₂の排出(目安)</td><td>${(G.co2/10000).toFixed(1)} 万t</td></tr><tr><td>止めた太陽光</td><td>${Math.round(G.waste)} 万kWh</td></tr></table></div><ul>${tips.map(t=>'<li>'+rb(t)+'</li>').join('')}</ul>`;r.scrollIntoView({block:'nearest'});storyGame(rank)}
-$('gStart').onclick=()=>{if(G.done){gReset()}G.run=!G.run;$('gStart').textContent=G.run?'一時停止':'再開';if(G.run){G.last=performance.now();requestAnimationFrame(gLoop)}};
+$('gStart').onclick=()=>{if(G.done){gReset()}G.run=!G.run;if(G.run)sfx('start');$('gStart').textContent=G.run?'一時停止':'再開';if(G.run){G.last=performance.now();requestAnimationFrame(gLoop)}};
 $('gReset').onclick=gReset;
 $('gSpeed').onclick=()=>{G.speed=G.speed===1?.5:G.speed===.5?2:1;$('gSpeed').textContent='速さ：'+(G.speed===1?'ふつう':G.speed===.5?'ゆっくり':'速い')};
 ['gCoal','gLng','gHyd','gPump','gCut'].forEach(id=>$(id).oninput=()=>{if(!G.run){gStep(0);gDraw()}});
@@ -1396,10 +1443,10 @@ const QUIZ=[
 const QZ={i:0,score:0,order:[],miss:[]};
 function qStart(){QZ.i=0;QZ.score=0;QZ.miss=[];QZ.order=QUIZ.map(q=>q.c.map((_,k)=>k).sort(()=>Math.random()-.5));qShow()}
 function qShow(){const b=$('quizBox');if(QZ.i>=QUIZ.length){const n=QUIZ.length,s=QZ.score;
-   b.innerHTML=`<p class="qn">結果</p><p class="qq">${n}問中 ${s}問 正解${s===n?'。全問正解！':''}</p>${QZ.miss.length?'<p class="msg">まちがえた問題：</p><ul>'+QZ.miss.map(k=>'<li>'+rb(QUIZ[k].q)+'<br><span style="color:#7fe0a3">答え：'+rb(QUIZ[k].c[0])+'</span></li>').join('')+'</ul>':'<p class="msg">発電から送電まで、しっかり理解できています。</p>'}<div class="btnrow" style="margin-top:12px"><button class="btn pri" id="qAgain">もう一度ちょうせん</button><button class="btn backHome">地図にもどる</button></div>`;$('qAgain').onclick=qStart;storyQuiz(s);return}
+   b.innerHTML=`<p class="qn">結果</p><p class="qq">${n}問中 ${s}問 正解${s===n?'。全問正解！':''}</p>${QZ.miss.length?'<p class="msg">まちがえた問題：</p><ul>'+QZ.miss.map(k=>'<li>'+rb(QUIZ[k].q)+'<br><span style="color:#7fe0a3">答え：'+rb(QUIZ[k].c[0])+'</span></li>').join('')+'</ul>':'<p class="msg">発電から送電まで、しっかり理解できています。</p>'}<div class="btnrow" style="margin-top:12px"><button class="btn pri" id="qAgain">もう一度ちょうせん</button><button class="btn backHome">地図にもどる</button></div>`;$('qAgain').onclick=qStart;sfx('rank');storyQuiz(s);return}
   const q=QUIZ[QZ.i];b.innerHTML=`<div class="qprog"><i style="width:${QZ.i/QUIZ.length*100}%"></i></div><p class="qn" style="margin-top:10px">第${QZ.i+1}問 / ${QUIZ.length}問</p><p class="qq">${rb(q.q)}</p><div class="qc">${QZ.order[QZ.i].map(k=>`<button data-k="${k}">${rb(q.c[k])}</button>`).join('')}</div><div id="qFb" aria-live="polite"></div>`}
 $('quizBox').addEventListener('click',e=>{const bt=e.target.closest('.qc button');if(!bt||bt.disabled)return;const q=QUIZ[QZ.i],ok=bt.dataset.k==='0';
-  $('quizBox').querySelectorAll('.qc button').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('right')});if(ok)QZ.score++;else{bt.classList.add('wrong');QZ.miss.push(QZ.i)}
+  $('quizBox').querySelectorAll('.qc button').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('right')});if(ok){QZ.score++;sfx('good')}else{bt.classList.add('wrong');QZ.miss.push(QZ.i);sfx('ng')}
   $('qFb').innerHTML=`<div class="qe"><b class="${ok?'o':'x'}">${ok?'正解！':'ざんねん'}</b>　${rb(q.e)}</div><div class="btnrow" style="margin-top:10px"><button class="btn pri" id="qNext">${QZ.i+1<QUIZ.length?'次の問題へ':'結果を見る'}</button></div>`;$('qNext').onclick=()=>{QZ.i++;qShow()};$('qNext').focus()});
 
 /* ============ ストーリー ============ */
@@ -1429,13 +1476,13 @@ const TALK={
  fail:[['A','おしい！ あと少しだったね。'],['A','まちがえた問題を見直して、もう一度受けてみよう。発電所にもどったり、送電のアニメーションを見なおしたりしてもいいよ。']]};
 const AVA='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="24" fill="#ffd9b3"/><path d="M14 40 Q14 12 40 12 Q66 12 66 40 Z" fill="#ffbf3c"/><rect x="10" y="38" width="60" height="7" rx="3.5" fill="#e09a12"/><rect x="36" y="12" width="8" height="26" fill="#e09a12"/><circle cx="31" cy="52" r="3" fill="#2b2b2b"/><circle cx="49" cy="52" r="3" fill="#2b2b2b"/><path d="M32 61 Q40 68 48 61" fill="none" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const TK={q:[],i:0,then:null};
-function talk(lines,then){TK.q=lines;TK.i=0;TK.then=then;$('talk').hidden=false;talkShow()}
+function talk(lines,then){sfx('talk');TK.q=lines;TK.i=0;TK.then=then;$('talk').hidden=false;talkShow()}
 function talkShow(){const[w,t]=TK.q[TK.i];$('talkAva').innerHTML=w==='A'?AVA:'';$('talk').classList.toggle('narr',w==='N');$('talkName').textContent=w==='A'?'あかり先輩':'';$('talkText').innerHTML=rb(t);$('talkNext').textContent=TK.i+1<TK.q.length?'次へ ▶':'OK';$('talkNext').focus()}
-function talkNext(){if(++TK.i<TK.q.length)talkShow();else{$('talk').hidden=true;const f=TK.then;TK.then=null;if(f)f()}}
-function storyRender(){
+function talkNext(){if(++TK.i<TK.q.length){sfx('talk');talkShow();return}{$('talk').hidden=true;const f=TK.then;TK.then=null;if(f)f()}}
+function storyRender(){setTimeout(sndLbl,0);
   const b=$('storyBox'),n=ST.plants.length,c1=n>=CH1,started=ST.started;
   document.body.classList.toggle('story-on',inStory());
-  if(!started){b.innerHTML=`<p class="steaser">ある夜、九州じゅうの明かりが消えた。きみは新人の指令員として、発電所を起こし、電気をとどけ、まちの明かりを取りもどす。</p><div class="btnrow"><button class="btn pri" id="stStart">物語をはじめる</button><button class="btn" id="stFree">物語なしで自由に使う</button></div>`}
+  if(!started){b.innerHTML=`<p class="steaser">ある夜、九州じゅうの明かりが消えた。きみは新人の指令員として、発電所を起こし、電気をとどけ、まちの明かりを取りもどす。</p><div class="btnrow"><button class="btn pri" id="stStart">物語をはじめる</button><button class="btn" id="stFree">物語なしで自由に使う</button><button class="btn sndBtn" aria-pressed="true">音：ON</button></div>`}
   else{const rows=[
     {t:'第1章　発電所ダンジョン',s:ST.free?'地図から発電所をえらぶ':`ボス撃破 ${n} / 7 か所${c1?(n<7?'(クリア。残りも起こせる)':'(全発電所が運転中)'):'(あと'+(CH1-n)+'か所で次へ)'}`,done:c1,open:true,go:''},
     {t:'幕間　電気が家にとどくまで',s:ST.lab?'九州に明かりがもどった（アニメーション）':'送電線と変電所を通って、電気がとどくようすを見る',done:ST.lab,open:c1,go:'@grand'},
@@ -1445,7 +1492,7 @@ function storyRender(){
    b.innerHTML=rows.map(r=>{const op=r.open||ST.free;return `<div class="chap ${r.done?'done':''} ${op?'':'lock'}"><i>${r.done?'✓':op?'▶':'・'}</i><div><b>${r.t}</b><small>${r.s}</small></div>${r.go?`<button class="btn${op&&!r.done?' pri':''}" ${r.go==='@grand'?'data-grandplay="1"':`data-mode="${r.go}"`} ${op?'':'disabled'}>${op?(r.done?'もう一度':r.go==='@grand'?'見る':'進む'):'まだ'}</button>`:`<span class="chapnote">地図から</span>`}</div>`}).join('')
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／認定試験 ${ST.quiz}問正解</span></div>`:'')
-    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
+    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button><button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
   const nx=inStory()?nextPlant():null;
   document.querySelectorAll('#map .mk').forEach(g=>{const id=g.dataset.id;g.classList.toggle('sleep',inStory()&&!ST.plants.includes(id));g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx)});
   document.querySelectorAll('#plist .pbtn').forEach(g=>{const id=g.dataset.id,on=ST.plants.includes(id);g.classList.toggle('sleep',inStory()&&!on);g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx);const st=g.querySelector('.stt');if(st)st.textContent=inStory()?(on?'運転中':id===nx?'つぎはここ！':'ロック中'):''});
@@ -1628,7 +1675,7 @@ function drawBoss(c,W,H,t,b,st){
 const BT={on:false,tok:0};
 function typeMsg(html,then){const el=$('bMsg');$('bCmd').innerHTML='';BT.cmds=null;BT.typing&&clearInterval(BT.typing);const plain=html;if(reduce){el.innerHTML=plain;then&&then();return}
   const tmp=document.createElement('div');tmp.innerHTML=plain;const full=tmp.textContent;let i=0;el.textContent='';BT.skip=()=>{clearInterval(BT.typing);BT.typing=null;el.innerHTML=plain;BT.skip=null;then&&then()};
-  BT.typing=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i>=full.length)BT.skip()},28)}
+  BT.typing=setInterval(()=>{i+=2;el.textContent=full.slice(0,i);if(i%4===0&&full[i-1]&&full[i-1]!=='\n')sfx('blip');if(i>=full.length)BT.skip()},28)}
 function cmds(list){$('bCmd').innerHTML=list.map((x,i)=>`<button data-bc="${i}" class="${x.cls||''}" ${x.dis?'disabled':''}>${rb(x.t)}</button>`).join('');BT.cmds=list;const f=$('bCmd').querySelector('button:not([disabled])');f&&f.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bc]');if(b&&BT.cmds){const x=BT.cmds[+b.dataset.bc];x&&x.go&&x.go();return}
   if(e.target.closest('#bMsg')&&BT.skip){BT.skip()}
@@ -1654,7 +1701,7 @@ const ALLY={
 const AX=['いつでも発電できる','使う量に合わせて調整できる','CO₂が少ない','燃料を国内でまかなえる'];
 /* 演出 */
 const FX={tok:0};
-function fxPlay(kind,d,done){if(reduce){done&&done();return}
+function fxPlay(kind,d,done){sfx(kind==='gate'?'gate':kind==='stage'?'stage':'boss');if(reduce){done&&done();return}
   const el=$('fx'),cv=$('fxCv'),c=cv.getContext('2d'),T={gate:3,stage:2,boss:2.3}[kind];el.hidden=false;FX.tok++;const tok=FX.tok,t0=performance.now();let fin=false;
   FX.end=()=>{if(fin)return;fin=true;FX.tok++;el.hidden=true;FX.end=null;done&&done()};
   $('fxTxt').textContent=kind==='gate'?d.name+'のダンジョンに入る':kind==='stage'?`ステージ${d.n} ${d.name}`:'ボスの部屋';
@@ -1870,8 +1917,9 @@ function battle(kind,si,onWin){
   $('bMini').hidden=true;
   if(!boss&&e.pre){BT.st.hide=1;bt.classList.add('pre');miniMap(si);$('bName').textContent=`STAGE ${si+1}`;$('bDem').textContent=stg()[si][0];
     typeMsg(`STAGE ${si+1}「${stg()[si][0]}」\n${e.pre}`,()=>cmds([{t:'先へ進む…',go:ambush}]));return}
+  if(!boss)sfx('enc');
   typeMsg(boss?`${e.n}が あらわれた！\n「${e.intro}」\n3問 正解すれば たおせる。2回 まちがえると 全滅だ！`:`${e.n}が あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
-function ambush(){const e=BT.e,bt=$('battle');$('bMini').hidden=true;BT.st.hide=0;BT.st.appear=performance.now();bt.classList.remove('pre','ambush');void bt.offsetWidth;bt.classList.add('ambush');
+function ambush(){sfx('enc');const e=BT.e,bt=$('battle');$('bMini').hidden=true;BT.st.hide=0;BT.st.appear=performance.now();bt.classList.remove('pre','ambush');void bt.offsetWidth;bt.classList.add('ambush');
   $('bName').textContent=e.n;$('bDem').textContent=`STAGE ${BT.si+1}「${stg()[BT.si][0]}」をふさぐ闇の敵`;
   typeMsg(`！？ そのとき――\n${e.n}が とつぜん あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
 function drawCorridor(c,W,H,t){c.clearRect(0,0,W,H);const cx=W/2,cy=H*.55;
@@ -1898,18 +1946,18 @@ $('bCmd').addEventListener('click',e=>{if(!BT.on)return;const q=BT.qs[BT.qi];if(
   if(e.target.closest('[data-qclear]')){BT.sel=[];qRender();return}
   if(e.target.closest('[data-qok]')){const it=qItems(q);judge(q.t==='ord'?BT.sel.every((k,i)=>k===i):BT.sel.map(k=>it[k]).join('')===q.a);return}
   if(e.target.closest('[data-qh]')){BT.hint=1;qRender()}});
-function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';
+function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';if(ok){sfx('hit');setTimeout(()=>sfx('good'),180)}else{sfx('ng');sfx('dmg')}
   const ans=q.t==='ord'?q.c.join(' → '):q.t==='word'?q.a:q.c[0];
   if(ok){BT.hp--;BT.st.flash=1;BT.st.shake=1;setTimeout(()=>{BT.st.flash=0},160);setTimeout(()=>{BT.st.shake=0},450);hearts();
     typeMsg(`せいかい！ きみたちの こうげき！\n${BT.e.n}に ダメージを あたえた！\n${q.ex}`,()=>cmds([{t:BT.hp?'つぎの問題へ':'とどめだ！',go:()=>{BT.qi++;BT.hp?askQ():win()}}]))}
   else{BT.php--;bt.classList.remove('hurt');void bt.offsetWidth;bt.classList.add('hurt');hearts();
     if(BT.php<=0)typeMsg(`ざんねん… 正解は「${ans}」\n${BT.e.n}の こうげき！\nチームは 全滅してしまった…`,()=>cmds([{t:'つぎへ',go:wipe}]));
     else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
-function win(){const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
+function win(){sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
   if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
   typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
     typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「九州を照らせ」で、この発電所を使えるよ）`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
-function wipe(){BT.st.dead=0;$('bHp').style.width='100%';
+function wipe(){sfx('wipe');BT.st.dead=0;$('bHp').style.width='100%';
   typeMsg(`目の前が まっくらに なった…\n闇の力で、ダンジョンの 入口まで もどされてしまった。\nもう一度 STAGE 1から。読んだ解説は いつでも 読み返せるよ。`,()=>cmds([{t:'入口から やり直す',go:()=>{endBattle();const p=pg();p.g={};p.wipes=(p.wipes||0)+1;saveST();plantRefresh();enterDungeon()}}]))}
 function endBattle(){$('bMini').hidden=true;BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
 
@@ -2000,7 +2048,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VID.on&&VID.end)VID
 function afterOpen(){if(!cur)return;const id=cur.id,g=gated();playVideo(id,g,()=>{if(cur&&cur.id===id&&g)enterDungeon()})}
 
 /* ============ 浄化とまとめ ============ */
-function purify(){if(!cur)return;const id=cur.id,p=cur,first=ST.plants.length+1===CH1;
+function purify(){if(!cur)return;sfx('purify');setTimeout(()=>sfx('clear'),1100);const id=cur.id,p=cur,first=ST.plants.length+1===CH1;
   clearPlant();
   const ov=$('pur'),v=$('purVid');ov.hidden=false;ov.classList.remove('clean','sum');void ov.offsetWidth;
   v.muted=true;v.loop=true;v.src=`videos/${id}.mp4`;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});
@@ -2036,7 +2084,7 @@ const LWX=[{n:'晴れ。風はふつう',sun:[1,1,1,1,1,1,1,1],w:1,ev:{}},
 const LORD=['鹿児島県','宮崎県','長崎県','熊本県','大分県','佐賀県','福岡県'];
 const L={},LSN={matsuura:'松浦発電所',genkai:'玄海原子力発電所',hatchobaru:'八丁原発電所',nanatsujima:'七ツ島メガソーラー',shinoita:'新大分発電所',kamishiiba:'上椎葉発電所',hibiki:'響灘ウインドファーム'};
 const lCap=id=>LT[id].lv[TM[id]||0];
-function lStart(){const ids=ORDER.filter(id=>TM[id]>0&&isAlly(id));if(!ids.length)return;
+function lStart(){const ids=ORDER.filter(id=>TM[id]>0&&isAlly(id));if(!ids.length)return;sfx('start');
   Object.assign(L,{ids,turn:0,wx:LWX[Math.floor(Math.random()*LWX.length)],out:{},prev:{},water:{},lit:[],co2:0,imp:0,tot:0,waste:0,borrow:0,bLeft:3,b:0,busy:false});
   ids.forEach(id=>{const T=LT[id],cap=lCap(id);L.prev[id]=T.fix?cap:T.vre?0:Math.round(cap*.7/5)*5;if(T.water)L.water[id]=cap*T.water});
   $('tPhase1').hidden=true;$('tPhase2').hidden=false;$('lRes').hidden=true;lMapBuild();lTurn();
@@ -2075,9 +2123,9 @@ $('lGo').onclick=()=>{if(L.busy)return;const i=L.turn,D=LD[i],S=lSum(),ev=lEval(
   L.lit.push(lit);L.ids.forEach(id=>{const T=LT[id],o=L.out[id];L.co2+=.003*o*T.co2;L.tot+=o;L.imp+=o*T.imp;if(T.vre)L.waste+=(lB(id)[1]-o)*3;if(T.water!=null)L.water[id]=Math.max(0,L.water[id]-o);L.prev[id]=o});
   if(L.b){L.borrow++;L.bLeft--;L.tot+=L.b}
   lMapSet(ev.dark,false);const c=document.querySelector(`#lHist [data-lh="${i}"]`);if(c){c.className=lit===7?'ok':lit>=5?'mid':'bad';c.querySelector('b').textContent=lit===7?'全県':`${lit}県`}
-  const m=$('lMsg');m.className='lmsg big '+ev.kind;m.innerHTML=lit===7?'九州じゅうに明かりがともった！':`${ev.dark}県で停電してしまった…`;
+  sfx(lit===7?'light':'dark');const m=$('lMsg');m.className='lmsg big '+ev.kind;m.innerHTML=lit===7?'九州じゅうに明かりがともった！':`${ev.dark}県で停電してしまった…`;
   setTimeout(()=>{L.busy=false;L.turn++;if(L.turn>=8)lEnd();else lTurn()},reduce?300:1500)};
-function lEnd(){const lit=Math.round(L.lit.reduce((a,b)=>a+b,0)/56*100),co2=L.co2,imp=L.tot?Math.round(L.imp/L.tot*100):0,waste=Math.round(L.waste);
+function lEnd(){sfx('rank');const lit=Math.round(L.lit.reduce((a,b)=>a+b,0)/56*100),co2=L.co2,imp=L.tot?Math.round(L.imp/L.tot*100):0,waste=Math.round(L.waste);
   const rank=lit===100&&co2<=5&&waste<=2000&&L.borrow<=1?'S':lit===100?'A':lit>=85?'B':'C';
   const tips=[];
   if(L.lit[6]<7)tips.push('夕方（18時）は、太陽がしずむのに使う量が1日で最大。石炭火力は前の時間から少しずつ上げておき、LNG火力や水力を多めに用意しよう。');
@@ -2103,7 +2151,7 @@ function openMode(m){cur=null;animTok++;CV.tok++;show(MODES[m][0]);try{history.r
 function goHome(){cur=null;animTok++;CV.tok++;G.run=false;if(G.t>0&&!G.done)$('gStart').textContent='再開';show('mapScreen');storyRender();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 document.addEventListener('click',e=>{const m=e.target.closest('[data-mode]');if(m){if(!m.disabled)openMode(m.dataset.mode);return}if(e.target.closest('.backHome'))goHome()});
 function route(){const id=location.hash.slice(1);if(PLANTS.some(p=>p.id===id)){if(!cur||cur.id!==id)openPlant(id)}else if(MODES[id]){if($(MODES[id][0]).hidden)openMode(id)}else if($('mapScreen').hidden)goHome()}
-addEventListener('hashchange',route);storyRender();route();
+addEventListener('hashchange',route);storyRender();route();sndLbl();
 /* ============ タイトル画面とオープニング ============ */
 const OP={v:$('opVid'),muted:false};
 function opLbl(){$('opMute').textContent=OP.muted?'音を出す':'音を消す'}
@@ -2117,7 +2165,7 @@ $('ttlStart').onclick=ttlHide;$('ttlOp').onclick=opPlay;$('opSkip').onclick=opEn
 $('opMute').onclick=()=>{OP.muted=!OP.muted;OP.v.muted=OP.muted;opLbl()};
 document.addEventListener('click',e=>{if(e.target.closest('#stOp'))ttlShow()});
 document.addEventListener('keydown',e=>{if($('ttl').hidden)return;if(e.key==='Escape'&&!OP.v.hidden){e.stopPropagation();opEnd()}
-  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&OP.v.hidden){const b=[$('ttlStart'),$('ttlOp')],i=b.indexOf(document.activeElement);b[(i+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus();e.preventDefault()}},true);
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&OP.v.hidden){const b=[$('ttlStart'),$('ttlOp'),$('ttlSnd')],i=b.indexOf(document.activeElement);b[(i+(e.key==='ArrowDown'?1:b.length-1))%b.length].focus();sfx('cur');e.preventDefault()}},true);
 setTimeout(()=>{if(!$('ttl').hidden)$('ttlStart').focus()},60);
 
 </script>
