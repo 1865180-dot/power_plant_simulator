@@ -362,7 +362,7 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 @keyframes smr{from{transform:scale(1);opacity:1}to{transform:scale(2.3);opacity:0}}
 .smlab rect{fill:#ffbf3c;stroke:#1a1200;stroke-width:1.5}.smlab text{fill:#1a1200;font:700 16px 'DotGothic16',sans-serif}
 .smk:not(.done) .smlab rect{fill:#e0c4ff}
-#bMini{position:absolute;left:50%;top:calc(50% + 30px);transform:translate(-50%,-50%);width:min(680px,84%);background:rgba(7,3,12,.78);border:2px solid #b98bff;border-radius:14px;padding:6px 8px 8px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:2}
+#bMini{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);width:min(680px,84%);background:rgba(7,3,12,.78);border:2px solid #b98bff;border-radius:14px;padding:6px 8px 8px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:2}
 #bMini[hidden]{display:none}
 #bMini p{margin:0 0 4px;color:#e0c4ff;font:700 14px 'DotGothic16',var(--body)}
 #bMini svg{width:100%;height:auto;display:block;border-radius:8px;background:#0b1622}
@@ -499,6 +499,152 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
   #map{max-height:none}
   .main{grid-template-columns:1fr}
 }
+/* ===== 1画面におさめる（パソコン・Chromebook の横長画面） ===== */
+.ptabs{display:flex;gap:4px;flex:none}
+.ptabs button{flex:1;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 4px;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.ptabs button[aria-selected="true"]{background:var(--amber);border-color:var(--amber);color:#1a1200}
+.pbody{display:flex;flex-direction:column;gap:10px}
+.pt{display:flex;flex-direction:column;gap:10px}
+.pttl{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+#lClose{margin-left:auto}
+@media (min-width:901px){
+  /* 共通 */
+  .scr{height:100vh;min-height:0;padding:8px 14px;gap:8px}
+  .scr>.lead2,.scr>.note{display:none}
+  .mission{padding:5px 12px;font-size:14px;line-height:1.5}
+  .top h2{font-size:24px}
+  /* 地図 */
+  #mapScreen{height:100vh;min-height:0;grid-template-columns:auto minmax(360px,1fr);padding:10px 16px;gap:16px;align-items:stretch;max-width:1400px}
+  .mapWrap{height:calc(100vh - 20px);display:flex;align-items:center;justify-content:center}
+  #map{height:100%;width:auto;max-height:none;max-width:56vw;aspect-ratio:690/850}
+  .side{height:calc(100vh - 20px);overflow:auto;min-height:0;display:flex;flex-direction:column}
+  .side h1{margin:0 0 4px;font-size:28px}
+  .side p.lead{margin:0 0 8px;font-size:13.5px;line-height:1.55}
+  #mapScreen .mission{margin:0 0 8px}
+  .story{padding:6px 10px;margin:0 0 8px}
+  .chap{padding:4px 2px;gap:8px}.chap b{font-size:14px}.chap small{font-size:12px}
+  .party{margin-top:6px;padding-top:6px}
+  .cert{margin-top:6px;padding:6px 10px}
+  .flowh{margin:0 0 4px}
+  .plist{grid-template-columns:1fr 1fr;gap:5px}
+  .pbtn{padding:5px 10px;gap:8px;grid-template-columns:12px 1fr auto}
+  .pbtn b{font-size:13.5px}.pbtn small{display:none}.pbtn em{font-size:12px}
+  .side>.note{font-size:11px;margin-top:8px}
+  /* 発電所（ダンジョン） */
+  #plantScreen{height:100vh;min-height:0;padding:8px 14px;gap:8px}
+  .ptop{flex-wrap:nowrap}
+  .ptop .back{white-space:nowrap}
+  .pttl{flex:none;max-width:34%}
+  .pttl h2{white-space:nowrap}
+  .pttl .where{font-size:12.5px}
+  .ptop .mission{flex:1;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 10px;font-size:13.5px}
+  .ptop .mission b.lbl{display:none}
+  .ptop .vbtn{flex:none;padding:6px 12px;font-size:14px}
+  #route{padding:5px 8px;gap:4px;flex-wrap:nowrap}
+  #route .rtl{display:none}
+  .rn{min-width:0;flex:1 1 0;padding:3px 8px;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0}
+  .rn small{width:100%;font-size:10.5px;line-height:1.3}
+  .rn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .rn em{font-size:11px}
+  .main{flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 450px;gap:10px;align-items:stretch}
+  .stage{display:flex;flex-direction:column;min-height:0}
+  .stage>.scroll{flex:1;min-height:0;overflow:hidden;display:flex;background:#0a1d2b}
+  #scene{min-width:0;width:100%;height:100%}
+  .ctrl{flex:none;padding:6px 10px;gap:8px 14px;flex-wrap:nowrap}
+  .ctrl .peek{padding:6px 12px;font-size:13.5px;white-space:nowrap}
+  .ctrl .sl{flex:1 1 200px;min-width:0}.ctrl .sl label{font-size:14px}
+  .ctrl .chain{border-top:0;padding:0;font-size:12px;flex:0 1 auto;flex-wrap:nowrap;gap:3px;min-width:0;overflow:hidden}
+  .ctrl .chain span{padding:2px 6px;white-space:nowrap}
+  .panel{min-height:0;padding:10px!important;gap:8px;overflow:hidden}
+  .pbody{flex:1;min-height:0;overflow:auto}
+  .panel>.nav{flex:none}
+  .detail{padding:12px 14px;border-width:2px}
+  .detail::before{display:none}
+  .detail h3{font-size:19px!important;margin-bottom:2px}
+  .detail p{font-size:15px;line-height:1.75;margin-bottom:6px}
+  .gist{font-size:15px!important}
+  .anim{margin:6px 0}.anim canvas{width:auto;height:150px;max-width:100%;margin:0 auto}
+  .pt[data-pt="data"] .gauges{grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .pt[data-pt="data"] .hint{border-top:0;padding:4px 2px;font-size:13.5px}
+  .steps button{padding:3px 8px}
+  .sth{margin:4px 0 1px}
+  /* 送電ラボ */
+  #labScreen{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto minmax(0,1fr);align-content:stretch}
+  #labScreen>.top,#labScreen>.mission{grid-column:1/-1}
+  #labScreen>.card{grid-column:1;grid-row:3;min-height:0;display:flex;flex-direction:column}
+  #labScreen>.card>.scroll{flex:1;min-height:0;display:flex;overflow:hidden}
+  #labSvg{width:100%;height:100%;min-width:0}
+  #labScreen .trow{flex:none;padding:8px 10px;gap:6px}
+  #labScreen .tc{padding:6px 8px;gap:4px}.tc .io{min-height:0;font-size:12.5px}
+  #labScreen>.labgrid{grid-column:2;grid-row:3;grid-template-columns:1fr;min-height:0;overflow:auto;align-content:start;gap:8px}
+  #labScreen .labgrid .card.pad{padding:10px 12px}
+  #labScreen ul.mission{grid-template-columns:1fr!important}
+  /* 電力指令ゲーム */
+  #gameScreen .ggrid{flex:1;min-height:0;align-items:stretch}
+  #gameScreen .ggrid>.card{min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #gChart{flex:1;min-height:0;height:auto;width:100%;aspect-ratio:auto}
+  #gameScreen .gs{overflow:auto;padding:10px 14px;gap:6px}
+  #gameScreen .gtop{padding:6px 12px}
+  /* 確認クイズ */
+  #quizScreen .quiz{overflow:auto;min-height:0}
+  /* 九州を照らせ：チームを組む */
+  #tPhase1{flex:1;min-height:0}
+  #tPhase1 .tgrid{height:100%;align-items:stretch}
+  .tcards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;overflow:auto;min-height:0;align-content:start}
+  .tc2{grid-template-columns:58px 1fr;padding:7px;gap:4px 8px}
+  .tc2 .tav{width:58px}
+  .tinfo b{font-size:13.5px}.tinfo small{font-size:11px}
+  .tm,.tdm{font-size:11.5px;line-height:1.45;margin-top:2px}
+  .tcap{font-size:11.5px}.tcap small{display:none}
+  .seg button{padding:3px 0;font-size:12px}
+  .tside{overflow:auto;min-height:0;padding:10px 12px!important}
+  .tside .note{display:none}
+  .tbar{margin-bottom:4px}
+  #tMsg ul{margin:2px 0 6px;font-size:12.5px;line-height:1.5}
+  /* 九州を照らせ：1日の調節 */
+  #tPhase2{flex:1;min-height:0;display:flex;flex-direction:column}
+  #tPhase2>.note{display:none}
+  #tPhase2 .lgrid{flex:1;min-height:0;align-items:stretch;grid-template-columns:minmax(0,1fr) 400px}
+  .lmapc{min-height:0;padding:10px 12px!important;gap:6px}
+  #lMapWrap{flex:1;min-height:0}
+  #lMap{height:100%;max-height:none}
+  #lClock{font-size:22px}
+  .lbal{font-size:14px}.lbal b{font-size:17px}
+  #lGo{padding:8px;font-size:16px}
+  .lctl{overflow:auto;min-height:0;padding:10px 12px!important;gap:6px}
+  .lc{padding:5px 10px}.lch b{font-size:14.5px}.lch output{font-size:15px}
+  .lt{font-size:11.5px;line-height:1.4}
+  .lfix{margin:6px 0 4px}
+  #lRes:not([hidden]){position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,92vw);max-height:92vh;overflow:auto;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 20px 60px rgba(0,0,0,.6)}
+  /* まとめ（浄化） */
+  #purSum{margin:16px auto;padding:14px 20px}
+  #purSum h2{font-size:22px;margin-bottom:4px}
+  .pst{gap:4px;margin-bottom:8px}.pst li{padding:4px 10px;font-size:13.5px}
+  .pdem{padding:6px 12px;font-size:13.5px;margin-bottom:8px}
+  .pally{padding:6px 12px;margin-bottom:10px}.pally canvas{width:90px}.pally p{font-size:14px}
+  /* バトル（低い画面） */
+  .bt-stage{min-height:150px}
+  .ctrl .sl{flex:1 1 220px;max-width:340px}.ctrl .sl input{min-width:60px}
+  .side p.lead{display:none}
+  .story{padding:4px 10px}.chap{padding:3px 2px}.chap .btn{padding:3px 10px;font-size:13px}.chap i{width:22px;height:22px}
+  #labScreen ul.mission{display:grid!important;grid-template-columns:1fr!important}
+  .lctl>.h{display:none}
+  .lt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:0}
+  .lc input[type=range]{margin:2px 0}
+  .lc .seg button{padding:2px 0}
+  #labScreen{grid-template-columns:minmax(0,1fr) 360px}
+  #labScreen #labMsg{font-size:13.5px;line-height:1.6}
+  #labScreen ul.mission li{font-size:13px;line-height:1.45;padding:3px 6px}
+  #labScreen .labgrid .h{margin:0 0 4px}
+  .lmapc{gap:4px}.lmsg{margin:0}#lEv{font-size:13.5px}#lHist span{padding:1px 0;font-size:11px}
+}
+@media (min-width:901px) and (max-height:720px){
+  .bt-ui{gap:6px}.bt-msg{min-height:0}
+  .bt-cmd .qopts button{padding:7px 12px 7px 30px;font-size:16px}
+  .bt-cmd .qslots .qs{min-height:36px;padding:4px 10px}
+  .qtools{margin-top:6px}.qtools.qh{margin-top:4px;padding-top:4px}
+}
+
 </style>
 </head>
 <body>
@@ -517,11 +663,12 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 </div>
 
 <div id="plantScreen" hidden>
-  <div class="top">
-    <button class="back" id="back">← 九州の地図へ</button>
-    <h2 id="pName"></h2><span class="chip" id="pType"></span><span class="where" id="pWhere"></span><button class="btn vbtn" id="vidBtn">▶ 外から見る（動画）</button>
+  <div class="top ptop">
+    <button class="back" id="back">← 地図へ</button>
+    <div class="pttl"><h2 id="pName"></h2><span class="chip" id="pType"></span><span class="where" id="pWhere"></span></div>
+    <div class="mission" id="pMission" aria-live="polite"></div>
+    <button class="btn vbtn" id="vidBtn">▶ 外から見る</button>
   </div>
-  <div class="mission" id="pMission" aria-live="polite"></div>
   <nav id="route" aria-label="発電までの行程"></nav>
   <div class="main">
     <div class="stage">
@@ -529,18 +676,20 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
       <div class="ctrl">
         <button class="peek" id="peek" aria-pressed="true">中を見ている</button>
         <div class="sl"><label for="sl" id="slLabel"></label><input type="range" id="sl"><output id="slOut" class="num" for="sl"></output></div>
+        <div class="chain" id="chain"></div>
       </div>
-      <div class="gauges" id="gauges"></div>
-      <div class="hint" id="hint"></div>
-      <div class="chain" id="chain"></div>
     </div>
     <div class="panel">
-      <div class="detail" id="detail" aria-live="polite"></div>
+      <div class="ptabs" role="tablist" aria-label="パネルの切りかえ">
+        <button role="tab" data-ptab="detail" aria-selected="true">解説</button><button role="tab" data-ptab="conv" aria-selected="false">エネルギーの変身</button><button role="tab" data-ptab="list" aria-selected="false">工程の一覧</button><button role="tab" data-ptab="data" aria-selected="false">データ</button>
+      </div>
+      <div class="pbody">
+        <div class="pt" data-pt="detail"><div class="detail" id="detail" aria-live="polite"></div></div>
+        <div class="pt" data-pt="conv" hidden><div id="bootBox"></div><p class="sum" id="pSum"></p></div>
+        <div class="pt" data-pt="list" hidden><ol class="steps" id="steps"></ol></div>
+        <div class="pt" data-pt="data" hidden><div class="gauges" id="gauges"></div><div class="hint" id="hint"></div><p class="spec" id="pSpec"></p></div>
+      </div>
       <div class="nav"><button id="prev">← 前の工程</button><button id="next">次の工程 →</button></div>
-      <div id="bootBox"></div>
-      <p class="sum" id="pSum"></p>
-      <p class="spec" id="pSpec"></p>
-      <ol class="steps" id="steps"></ol>
     </div>
   </div>
 </div>
@@ -1065,14 +1214,14 @@ function openPlant(id){
   const sl=$('sl'),c=cur.ctrl;sl.min=c.min;sl.max=c.max;sl.step=c.step;sl.value=c.val;$('slLabel').textContent=c.label;
   $('steps').innerHTML=stepsHTML();
   stepIdx=0;setPeek(false);update();
-  $('plantScreen').classList.toggle('dark',gated());
+  $('plantScreen').classList.toggle('dark',gated());ptab('detail');
   if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender()}else showStep(gated()?pg().r:0,true);
   bootRender();missionRender();
   setTimeout(()=>{if(cur&&cur.id===id)setPeek(true)},reduce?0:900);
   window.scrollTo(0,0);
 }
 function closePlant(){goHome()}
-function setPeek(on){scene.classList.toggle('peeking',on);const b=$('peek');b.setAttribute('aria-pressed',on);b.textContent=on?'中を見ている(外から見る)':'外から見ている(中を見る)'}
+function setPeek(on){scene.classList.toggle('peeking',on);const b=$('peek');b.setAttribute('aria-pressed',on);b.textContent=on?'外から見る':'中を見る';b.setAttribute('aria-label','中を見る');b.title=on?'いまは中を見ています':'いまは外から見ています'}
 function update(){
   const v=+$('sl').value,r=cur.calc(v);
   scene.style.setProperty('--k',Math.max(.25,.35+r.k*1.1).toFixed(2));
@@ -1084,7 +1233,7 @@ function update(){
 }
 function showStep(i,quiet){
   if(gated()){if(i<0||i>pg().r)return;stepIdx=i}else stepIdx=(i+cur.steps.length)%cur.steps.length;const s=cur.steps[stepIdx];if(!quiet)CV.sync=false;
-  if(!quiet){setPeek(true);scene.classList.add('has-sel')}
+  if(!quiet){setPeek(true);scene.classList.add('has-sel');ptab('detail')}
   scene.querySelectorAll('.part').forEach(g=>g.classList.toggle('on',!quiet&&g.dataset.part===s.p));
   stepsRender();
   $('detail').innerHTML=`<h3><span class="flr">STAGE ${stageOf(stepIdx)+1}-${stg()[stageOf(stepIdx)][1].indexOf(stepIdx)+1}</span>${rb(s.t)}</h3><p class="gist">${rb(s.g)}</p>${animHTML(s.a)}<p>${rb(s.d)}</p><ul class="facts" aria-label="実物のデータ"><li class="fl">実物のデータ</li>${s.f.map(f=>`<li>${rb(f)}</li>`).join('')}</ul>${cqHTML()}`;
@@ -1103,6 +1252,8 @@ map.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.d
 $('back').onclick=closePlant;
 $('peek').onclick=()=>setPeek(!scene.classList.contains('peeking'));
 $('vidBtn').onclick=()=>{if(cur)playVideo(cur.id,gated(),null)};
+function ptab(name){document.querySelectorAll('[data-ptab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.ptab===name)));document.querySelectorAll('.pt[data-pt]').forEach(p=>p.hidden=p.dataset.pt!==name);if(name==='conv'&&cur)startConv(false);if(name==='list'){const a=document.querySelector('#steps [aria-current="true"]');a&&a.scrollIntoView({block:'nearest'})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ptab]');if(b)ptab(b.dataset.ptab)});
 $('sl').oninput=update;
 $('prev').onclick=()=>showStep(stepIdx-1);$('next').onclick=navNext;
 /* ============ 送電ラボ ============ */
@@ -1382,9 +1533,9 @@ function missionRender(){
   if(!gated()){if(inStory()){const nx=nextPlant();setMission('pMission','クリア！',nx?`ボスをたおした！右の「次のダンジョンへ」をおして「${pName(nx)}」に進もう。`:'すべてのダンジョンをクリア！地図にもどって次の章へ進もう。')}
     else setMission('pMission','自由に見よう','上の「発電までの行程」か右の一覧から、ステージをえらんでしくみを確かめよう。スライダーで出力なども変えられるよ。');return}
   const p=pg(),n=stg().length,F=frontier();
-  if(p.r<0)setMission('pMission','ダンジョン入口',`STAGE 1「${stg()[0][0]}」を、闇の敵がふさいでいる。「STAGE 1の敵とたたかう」をおして、クイズでたおそう。1回のバトルで2回まちがえると全滅し、入口からやり直しになるよ。`);
-  else if(F>=n)setMission('pMission','ボスの部屋',`5つのステージの敵をすべてたおした！ 解説を読み終えたら「ボスの部屋へ」。この発電所のデメリット「${BOSS[cur.id].n}」が待っている。`);
-  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${n}`,`「${stg()[cs][0]}」の解説を読もう。読み終わったら下の「次へ」で先へ進む。（たおした敵 ${F} / ${n}）`)}
+  if(p.r<0)setMission('pMission','ダンジョン入口',`「STAGE 1の敵とたたかう」をおして、クイズで敵をたおそう。1回のバトルで2回まちがえると全滅！`);
+  else if(F>=n)setMission('pMission','ボスの部屋',`敵をすべてたおした！ 解説を読んだら「ボスの部屋へ」。デメリットのボス「${BOSS[cur.id].n}」が待っている。`);
+  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${n}`,`右の解説を読んだら「次へ」で進もう。（たおした敵 ${F} / ${n}）`)}
 }
 
 /* エネルギーの変身アニメーション */
@@ -1865,14 +2016,14 @@ function sceneMarks(si){if(!cur||!scene)return;scene.querySelector('#stgMarks')?
   scene.querySelectorAll('.part').forEach(el=>el.classList.remove('clean','cur'));
   stg().forEach((s,k)=>stageParts(k).forEach(pp=>{const el=scene.querySelector(`.part[data-part="${pp}"]`);if(!el)return;if(!gt||G[k])el.classList.add('clean');if(k===csi)el.classList.add('cur')}));
   const A=stageAnchors();if(!A)return;
-  const h=stg().map((s,k)=>{const[x,y]=A[k],done=!gt||!!G[k],now=k===csi,lw=176,lx=x>760?-22-lw:22;
-    return `<g class="smk${done?' done':''}${now?' now':''}" data-rs="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>STAGE ${k+1} ${s[0]}</title>${now?'<circle class="smr" r="17"/>':''}<circle class="smc" r="17"/><text class="smt" y="7">${k+1}</text>${now?`<g class="smlab" transform="translate(${lx},-15)"><rect rx="13" width="${lw}" height="30"/><text x="14" y="21">STAGE ${k+1}　いまここ</text></g>`:''}</g>`}).join('');
+  const h=stg().map((s,k)=>({s,k})).sort((a,b)=>(a.k===csi)-(b.k===csi)).map(({s,k})=>{const[x,y]=A[k],done=!gt||!!G[k],now=k===csi,lw=176,lx=Math.max(-x+4,Math.min(996-x-lw,-lw/2)),ly=y<70?24:-56;
+    return `<g class="smk${done?' done':''}${now?' now':''}" data-rs="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>STAGE ${k+1} ${s[0]}</title>${now?'<circle class="smr" r="17"/>':''}<circle class="smc" r="17"/><text class="smt" y="7">${k+1}</text>${now?`<g class="smlab" transform="translate(${lx},${ly})"><rect rx="13" width="${lw}" height="30"/><text x="14" y="21">STAGE ${k+1}　いまここ</text></g>`:''}</g>`}).join('');
   scene.insertAdjacentHTML('beforeend',`<g id="stgMarks" class="smg">${h}</g>`)}
 function miniMap(si){const mm=$('bMini');if(!mm||!cur)return;sceneMarks(si);const cl=scene.cloneNode(true);sceneMarks();
   cl.removeAttribute('id');cl.classList.add('peeking');cl.classList.remove('has-sel');cl.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));cl.querySelector('#stgMarks')?.removeAttribute('id');
   cl.querySelectorAll('[data-rs]').forEach(x=>x.removeAttribute('data-rs'));cl.setAttribute('aria-hidden','true');
   mm.innerHTML=`<p>いまの場所：STAGE ${si+1}「${stg()[si][0]}」（光っているところ）</p>`;mm.appendChild(cl);mm.hidden=false;
-  const st=mm.parentNode;if(st&&st.clientHeight)mm.style.width=Math.max(260,Math.min(680,st.clientWidth*.84,(st.clientHeight-130)*1000/560))+'px'}
+  const st=mm.parentNode;if(st&&st.clientHeight)mm.style.width=Math.max(260,Math.min(720,st.clientWidth*.84,(st.clientHeight-92)*1000/560))+'px'}
 function plantRefresh(){if(!cur)return;$('plantScreen').classList.toggle('dark',gated());
   if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender();missionRender()}
   else showStep(gated()?Math.min(stepIdx,pg().r):stepIdx,true)}
@@ -1979,12 +2130,12 @@ function lEnd(){const lit=Math.round(L.lit.reduce((a,b)=>a+b,0)/56*100),co2=L.co
   if(!tips.length)tips.push('使う量に合わせて、発電所ごとの得意を生かせた。指令員として完ぺきな1日だ！');
   const r=$('lRes');r.hidden=false;r.className='card pad res';
   r.innerHTML=`<h3>1日の結果</h3><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div class="rank">${rank}</div><table><tr><td>明かりがともった割合</td><td>${lit}%</td></tr><tr><td>CO₂の排出（目安）</td><td>${co2.toFixed(1)} 万t</td></tr><tr><td>輸入燃料にたよった割合</td><td>${imp}%</td></tr><tr><td>おさえた太陽光・風力</td><td>${waste} 万kWh</td></tr><tr><td>本州から借りた回数</td><td>${L.borrow}回</td></tr></table></div><ul>${tips.map(t=>'<li>'+rb(t)+'</li>').join('')}</ul>
-  <div class="btnrow"><button class="btn pri" id="lAgain">もう一度（天気が変わる）</button><button class="btn" id="lBack">チームを組みなおす</button></div>`;
+  <div class="btnrow"><button class="btn pri" id="lAgain">もう一度（天気が変わる）</button><button class="btn" id="lBack">チームを組みなおす</button><button class="btn" id="lClose">とじる（地図を見る）</button></div>`;
   r.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});$('lGo').disabled=true;
   const first=!ST.team,prev=ST.team;ST.tm=TM;if(!ST.team||lit>(ST.team.lit||0)||(lit===ST.team.lit&&'CBAS'.indexOf(rank)>'CBAS'.indexOf(ST.team.rank)))ST.team={rank,lit,at:Date.now()};saveST();storyRender();
   const finish=()=>{if(inStory()&&first)talk(TALK.fin)};
   if(lit===100&&(!prev||prev.lit<100))grandFinal(finish);else finish()}
-document.addEventListener('click',e=>{if(e.target.closest('#lAgain'))lStart();else if(e.target.closest('#lBack')){$('tPhase1').hidden=false;$('tPhase2').hidden=true;openTeam();window.scrollTo(0,0)}});
+document.addEventListener('click',e=>{if(e.target.closest('#lClose')){$('lRes').hidden=true;return}if(e.target.closest('#lAgain'))lStart();else if(e.target.closest('#lBack')){$('tPhase1').hidden=false;$('tPhase2').hidden=true;openTeam();window.scrollTo(0,0)}});
 function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州全域を照らした！</h2><p>仲間の発電所を組み合わせて、1日じゅう「使う量」と「発電する量」を合わせ続けた。九州じゅうに明かりがともっている。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div>';GR.after=then;grandOpen()}
 
 /* ============ モードの切りかえ ============ */
