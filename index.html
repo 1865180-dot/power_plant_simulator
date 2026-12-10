@@ -442,6 +442,14 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 .pally canvas{width:120px;height:auto;border-radius:8px;background:radial-gradient(ellipse at 50% 70%,#22354d,#05080d 75%);flex:none}.pally p{margin:0;font-size:15px;line-height:1.7}
 @media (max-width:700px){.pst li{grid-template-columns:1fr}}
 
+#purSum .gbx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.gb{border-radius:12px;padding:8px 12px;border:1px solid var(--line)}.gb b{font-size:15px}.gb ul{margin:4px 0 0;padding-left:18px;font-size:14.5px;line-height:1.55}.gb.g{background:#123a2a}.gb.g b{color:#9fe6b4}.gb.x{background:#3e1c1c}.gb.x b{color:#ffb4a6}
+#matome{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}#matome[hidden]{display:none}
+#matome .mtbox{background:var(--panel);border:2px solid var(--amber);border-radius:16px;padding:16px 20px;width:min(1000px,100%);max-height:96vh;display:flex;flex-direction:column;gap:8px}
+#matome h2{margin:0;font-family:'DotGothic16',var(--body);color:#ffe08a;font-size:22px}.mtt{overflow:auto;min-height:0}
+#matome table{width:100%;border-collapse:collapse;font-size:14px}#matome th,#matome td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+#matome tr:first-child th{background:var(--panel2);text-align:center}#matome td ul{margin:0;padding-left:16px;line-height:1.45}#matome td:nth-child(2){background:#123a2a}#matome td:nth-child(3){background:#3e1c1c}
+#matome tr th i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);margin-right:5px}#matome tr th small{display:block;color:var(--mute);font-weight:400}.mtn{margin:0;font-size:14.5px}
 /* ===== 九州を照らせ（エネルギー戦略ゲーム） ===== */
 .esg{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:12px;align-items:start;flex:1;min-height:0}
 .esl{display:flex;flex-direction:column;gap:10px;padding:12px 14px!important}
@@ -1481,7 +1489,7 @@ function storyRender(){setTimeout(sndLbl,0);
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(!ST.free?`<div class="party inv"><b>もちもの</b>${invHTML()}</div>`:'')
     +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／ラスボス ${ST.last?'クマドン撃破':'—'}</span></div>`:'')
-    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button><button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
+    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button>${ST.last||ST.free?'<button class="btn sm" id="stMatome">よいところ・わるいところ まとめ</button>':''}<button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
   const nx=inStory()?nextPlant():null;
   document.querySelectorAll('#map .mk').forEach(g=>{const id=g.dataset.id;g.classList.toggle('sleep',inStory()&&!ST.plants.includes(id));g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx)});
   document.querySelectorAll('#plist .pbtn').forEach(g=>{const id=g.dataset.id,on=ST.plants.includes(id);g.classList.toggle('sleep',inStory()&&!on);g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx);const st=g.querySelector('.stt');if(st)st.textContent=inStory()?(on?'運転中':id===nx?'つぎはここ！':'ロック中'):''});
@@ -1492,6 +1500,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#stStart')){ST.started=true;ST.free=false;saveST();talk(TALK.pro,storyRender);return}
   if(e.target.closest('#stFree')){ST.started=true;ST.free=true;saveST();storyRender();return}
   if(e.target.closest('#stStory')){ST.free=false;saveST();storyRender();return}
+  if(e.target.closest('#stMatome')){showMatome();return}
   if(e.target.closest('#stReset')){ST={started:false,free:false,plants:[],pg:{},lab:false,labTalk:false,game:null,quiz:null,ended:false,team:null,tm:null,inv:{potion:0,weapon:0,book:0},drop:{},last:false};saveST();storyRender();return}
 });
 function playSoden(then){GR.after=()=>{const first=!ST.lab;if(ST.started&&first){ST.lab=true;saveST()}storyRender();if(inStory()&&first&&!ST.labTalk){ST.labTalk=true;saveST();talk(TALK.ch2,()=>{storyRender();if(then)then()})}else if(then)then()};grandOpen()}
@@ -1971,7 +1980,7 @@ function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';if
     if(BT.php<=0)typeMsg(`ざんねん… 正解は「${ans}」\n${BT.e.n}の こうげき！\nチームは 全滅してしまった…`,()=>cmds([{t:'つぎへ',go:wipe}]));
     else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
 function win(){sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
-  if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();if(inStory())talk(TALK.lastwin,()=>playSoden())}}]));return}
+  if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();showMatome(()=>{if(inStory())talk(TALK.lastwin,()=>playSoden())})}}]));return}
   if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
   const dropMsg=()=>{const id=cur.id,dr=DROP[id];if(!dr||ST.drop[id])return'';ST.drop[id]=1;dr.forEach(k=>ST.inv[k]++);saveST();sfx('rank');return `\n${e.n}は 宝箱を 落とした！\n${dr.map(k=>ITEM[k].i+ITEM[k].n).join(' と ')} を 手に入れた！`};
   typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}${dropMsg()}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
@@ -2076,10 +2085,24 @@ function purify(){if(!cur)return;sfx('purify');setTimeout(()=>sfx('clear'),1100)
   $('purSum').innerHTML=summaryHTML(id);const av=$('purAva');if(av)drawBoss(av.getContext('2d'),av.width,av.height,.6,BOSS[id],{friend:1});
   PUR.first=first;setTimeout(()=>ov.classList.add('clean'),reduce?0:600);setTimeout(()=>{ov.classList.add('sum');const b=ov.querySelector('[data-pur]');b&&b.focus({preventScroll:true})},reduce?0:3600)}
 const PUR={};
+/* ============ よいところ・わるいところ（まとめ） ============ */
+const GB={
+ matsuura:{g:['天気に関係なく、大きな電気を安定してつくれる','燃料が安く、たくさん発電できる'],b:['二酸化炭素（CO₂）を多く出す','燃料の石炭を輸入にたよっている']},
+ genkai:{g:['発電するときにCO₂をほとんど出さない','少しの燃料で、たくさんの電気を安定してつくれる'],b:['使い終わった燃料の処分が難しい','事故が起きると、広い地域に長く影響が出る']},
+ hatchobaru:{g:['天気に関係なく、昼も夜も発電できる','燃料がいらず、CO₂もほとんど出さない'],b:['つくれる場所が火山の近くに限られる','調査や建設に長い時間と費用がかかる']},
+ nanatsujima:{g:['燃料がいらず、発電中にCO₂を出さない','屋根の上など、空いた場所も使える'],b:['夜や雨の日は発電できない（天気しだい）','たくさん発電するには広い土地が必要']},
+ kamishiiba:{g:['燃料がいらず、CO₂を出さない','すぐに発電を始められ、電気の量の調整役になる'],b:['大きなダムをつくれる場所が少なく、自然も変わる','雨が少ないと発電量がへる']},
+ hibiki:{g:['燃料がいらず、CO₂を出さない','海の上は強く安定した風が使え、音や景色の問題が少ない'],b:['風の強さで発電量が変わる（風まかせ）','海の上は建設や点検にお金がかかる']},
+ shinoita:{g:['石炭よりCO₂が少なく、燃料をむだなく使える','出力をすばやく変えられる'],b:['CO₂を出す','燃料のほとんどを輸入にたよっている']}};
+const gbHTML=id=>`<div class="gbx"><div class="gb g"><b>○ よいところ</b><ul>${GB[id].g.map(x=>`<li>${rb(x)}</li>`).join('')}</ul></div><div class="gb x"><b>▲ わるいところ</b><ul>${GB[id].b.map(x=>`<li>${rb(x)}</li>`).join('')}</ul></div></div>`;
+function showMatome(then){let o=$('matome');if(!o){o=document.createElement('div');o.id='matome';o.setAttribute('role','dialog');o.setAttribute('aria-label','発電所のまとめ');document.body.appendChild(o)}
+  o.innerHTML=`<div class="mtbox"><h2>まとめ：6つの発電所のよいところ・わるいところ</h2><div class="mtt"><table><tr><th>発電所</th><th>よいところ</th><th>わるいところ</th></tr>${ORDER.map(id=>{const p=PLANTS.find(q=>q.id===id);return `<tr><th style="--c:${p.c}"><i></i>${pName(id)}<small>${p.type}</small></th><td><ul>${GB[id].g.map(x=>`<li>${rb(x)}</li>`).join('')}</ul></td><td><ul>${GB[id].b.map(x=>`<li>${rb(x)}</li>`).join('')}</ul></td></tr>`}).join('')}</table></div><p class="mtn">どの発電所にも、よいところと わるいところがある。だから、組み合わせて使うことが大切なんだ。</p><div class="btnrow"><button class="btn pri" id="mtOk">つぎへ ▶</button></div></div>`;
+  o.hidden=false;$('mtOk').focus();$('mtOk').onclick=()=>{o.hidden=true;then&&then()}}
+
 function summaryHTML(id){const p=PLANTS.find(q=>q.id===id),b=BOSS[id],nx=nextPlant();
   return `<h2>まとめ：${p.name}</h2><p class="pchain">${p.chain.map((c,j)=>(j?'<i>→</i>':'')+`<span>${rb(c)}</span>`).join('')}</p>
   <ol class="pst">${STG[id].map(([nm,ix],si)=>{const L=stageLab(si);return `<li><b>STAGE ${si+1}　${nm}</b><span>${ix.map(i=>rb(p.steps[i].t)).join(' → ')}</span><em style="color:${L.col}">${L.t}</em></li>`}).join('')}</ol>
-  <div class="pdem"><p><b>ボス＝デメリット</b>${rb(b.d)}</p><p><b>立ち向かう工夫</b>${rb(b.fix)}</p></div>
+  ${gbHTML(id)}<div class="pdem"><p><b>ボス＝わるいところ</b>${rb(b.d)}</p><p><b>立ち向かう工夫</b>${rb(b.fix)}</p></div>
   <div class="pally"><canvas id="purAva" width="150" height="104" aria-hidden="true"></canvas><p><b>${b.n}</b>が仲間になった！<br>「${rb(ALLY[id].a)}」</p></div>
   <div class="btnrow">${nx?`<button class="btn pri" data-pur="next">次のダンジョンへ ▶ ${pName(nx)}</button>`:''}<button class="btn${nx?'':' pri'}" data-pur="map">地図にもどる</button><button class="btn" data-pur="look">この発電所をくわしく見る</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pur]');if(!b)return;const act=b.dataset.pur,ov=$('pur'),v=$('purVid');
