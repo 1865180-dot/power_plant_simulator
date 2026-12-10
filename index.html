@@ -1099,7 +1099,14 @@ const SFXL={
  whoosh:()=>nz(.4,{ft:'bandpass',f:300,fto:3000,v:.3})};
 function sfx(n){if(!SFX.on||!SFXL[n])return;const c=sfxCtx();if(!c)return;try{SFXL[n]()}catch(e){}}
 function sndLbl(){document.querySelectorAll('.sndBtn').forEach(b=>{b.textContent=SFX.on?'音：ON':'音：OFF';b.setAttribute('aria-pressed',String(SFX.on))})}
-function sndToggle(){SFX.on=!SFX.on;try{localStorage.setItem('eq-sfx',SFX.on?'on':'off')}catch(e){}sndLbl();if(SFX.on)sfx('good')}
+function sndToggle(){SFX.on=!SFX.on;try{localStorage.setItem('eq-sfx',SFX.on?'on':'off')}catch(e){}sndLbl();if(SFX.on)sfx('good');bgmSync()}
+/* ボス戦BGM（オリジナル・ループ）。音OFFなら鳴らさない */
+const BGM={a:null,want:false,fd:0};
+function bgmEl(){if(!BGM.a){const a=new Audio('bgm/boss.mp3');a.loop=true;a.preload='auto';BGM.a=a}return BGM.a}
+function bgmPlay(last){const a=bgmEl();clearInterval(BGM.fd);BGM.want=true;a.playbackRate=last?1.08:1;try{a.preservesPitch=false;a.mozPreservesPitch=false;a.webkitPreservesPitch=false}catch(e){}a.currentTime=0;a.volume=.35;bgmSync()}
+function bgmSync(){const a=BGM.a;if(!a)return;if(BGM.want&&SFX.on){const p=a.play();p&&p.catch&&p.catch(()=>{})}else a.pause()}
+function bgmStop(fade){const a=BGM.a;BGM.want=false;clearInterval(BGM.fd);if(!a||a.paused)return;if(!fade){a.pause();return}
+  BGM.fd=setInterval(()=>{a.volume=Math.max(0,a.volume-.035);if(a.volume<=0){clearInterval(BGM.fd);a.pause()}},40)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.classList.contains('sndBtn')){sndToggle();return}if(!b.matches('[data-qa],[data-qok]'))sfx('pi')},true);
 document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||'')))sndToggle()});
 const TAU=Math.PI*2,FONT='"Zen Kaku Gothic New",sans-serif';
@@ -1925,7 +1932,7 @@ function battle(kind,si,onWin){
   const last=kind==='last',boss=kind==='boss'||last,e=last?LAST:boss?BOSS[cur.id]:EQ[cur.id][si];
   const qs=last?shuffle(e.q).map(q=>Object.assign({t:'c'},q,{o:null})):(boss?e.q.map(q=>Object.assign({t:'c'},q)):e.q.map(q=>Object.assign({},q)));
   const pm=last?3:PHP;Object.assign(BT,{on:true,kind,si,e,b:e,qs,qi:0,hp:last?8:boss?3:1,max:last?8:boss?3:1,php:pm,pmax:pm,st:{mini:!boss},onWin,sel:[],hint:0});
-  const bt=$('battle');bt.hidden=false;bt.classList.toggle('isboss',boss);
+  const bt=$('battle');bt.hidden=false;bt.classList.toggle('isboss',boss);if(boss)bgmPlay(last);else bgmStop();
   $('bName').textContent=e.n;$('bDem').textContent=last?'総まとめ：これまでの冒険のすべてが問われる':boss?'デメリット：'+e.d:`STAGE ${si+1}「${stg()[si][0]}」をふさぐ闇の敵`;
   $('bHpL').textContent=boss?'ボスHP':'てきHP';
   $('bTeam').textContent=inStory()&&ST.plants.length?`きみと仲間たち（仲間 ${ST.plants.length}体）`:'きみ（指令員見習い）';hearts();
@@ -1983,16 +1990,16 @@ function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';if
   else{BT.php--;bt.classList.remove('hurt');void bt.offsetWidth;bt.classList.add('hurt');hearts();
     if(BT.php<=0)typeMsg(`ざんねん… 正解は「${ans}」\n${BT.e.n}の こうげき！\nチームは 全滅してしまった…`,()=>cmds([{t:'つぎへ',go:wipe}]));
     else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
-function win(){sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
+function win(){bgmStop(true);sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
   if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();showMatome(()=>{if(inStory())talk(TALK.lastwin,()=>playSoden())})}}]));return}
   if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
   const dropMsg=()=>{const id=cur.id,dr=DROP[id];if(!dr||ST.drop[id])return'';ST.drop[id]=1;dr.forEach(k=>ST.inv[k]++);saveST();sfx('rank');return `\n${e.n}は 宝箱を 落とした！\n${dr.map(k=>ITEM[k].i+ITEM[k].n).join(' と ')} を 手に入れた！`};
   typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}${dropMsg()}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
     typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「九州を照らせ」で、この発電所を使えるよ）`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
-function wipe(){sfx('wipe');BT.st.dead=0;$('bHp').style.width='100%';
+function wipe(){bgmStop(true);sfx('wipe');BT.st.dead=0;$('bHp').style.width='100%';
   if(BT.kind==='last'){typeMsg(`目の前が まっくらに なった…\nクマドンの 力は あまりにも 強かった。\n解説を 読みなおして、もう一度 いどもう。`,()=>cmds([{t:'もう一度 いどむ',go:()=>{endBattle();battle('last',-1)}},{t:'地図にもどる',go:()=>{endBattle();goHome()}}]));return}
   typeMsg(`目の前が まっくらに なった…\n闇の力で、ダンジョンの 入口まで もどされてしまった。\nもう一度 STAGE 1から。読んだ解説は いつでも 読み返せるよ。`,()=>cmds([{t:'入口から やり直す',go:()=>{endBattle();const p=pg();p.g={};p.wipes=(p.wipes||0)+1;saveST();plantRefresh();enterDungeon()}}]))}
-function endBattle(){$('bMini').hidden=true;BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
+function endBattle(){bgmStop();$('bMini').hidden=true;BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
 
 /* ============ ダンジョンの進み方：敵とたたかう → 解説 → 次へ ============ */
 const stg=()=>STG[cur.id];
