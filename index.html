@@ -713,7 +713,7 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 .vidBtn{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid #ffbf3c;background:linear-gradient(90deg,rgba(255,191,60,.18),rgba(255,191,60,.04));color:#ffe2a6;font-weight:700;font-size:15px;text-align:left;cursor:pointer}
 .vidBtn:hover{background:rgba(255,191,60,.26)}
 .vidBtn b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffbf3c;color:#1a1200;font-size:14px;flex:none}
-.ovl{position:fixed;inset:0;z-index:70;background:rgba(1,6,12,.94);display:flex;align-items:center;justify-content:center;padding:12px}
+.ovl{position:fixed;inset:0;z-index:70;background:rgba(1,6,12,.985);display:flex;align-items:center;justify-content:center;padding:12px}
 .ovl[hidden]{display:none}
 .ovl .ovBox{width:min(1180px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}
 .ovl .ovHead{display:flex;align-items:center;gap:10px;color:#ffe2a6}
@@ -2455,7 +2455,7 @@ function tvFrame(c,T){c.save();c.fillStyle='#071521';c.fillRect(0,0,1280,720);
     c.fillStyle=lit>.1?mix('#555555','#fff3b0',lit):'#555';c.beginPath();c.arc(bx,by-10,34,0,TAU);c.fill();c.fillStyle='#888';c.fillRect(bx-18,by+22,36,18);
     c.fillStyle='rgba(0,0,0,.5)';c.fillRect(860,430,380,170);c.strokeStyle='#2f4b5c';c.strokeRect(860,430,380,170);lbl('生まれた電気（交流）',1050,462,'#9db6c2',18);
     c.strokeStyle='#ffd34d';c.lineWidth=3;c.beginPath();for(let x=0;x<=360;x+=4){const y=525-Math.sin(ang-x*.035)*55*lit;x?c.lineTo(870+x,y):c.moveTo(870,y)}c.stroke();
-    for(let i=0;i<12;i++){const p=frac(T*.6+i/12),pts=0;const L1=980,L2=L1+cy-220,d=p*L2,[x,y]=d<L1?[gx+200+d,cy+60]:[1180,cy+60-(d-L1)];dot(c,x,y,4,`rgba(255,230,120,${lit})`)}
+    for(let i=0;i<12;i++){const p=frac(T*.6+i/12),L1=1180-gx-200,L2=L1+cy-220,d=p*L2,[x,y]=d<L1?[gx+200+d,cy+60]:[1180,cy+60-(d-L1)];dot(c,x,y,4,`rgba(255,230,120,${lit})`)}
     if(t>8.5){c.globalAlpha=ez((t-8.5)/.8);c.fillStyle='rgba(5,12,20,.78)';c.fillRect(140,40,1000,90);lbl('蒸気の力 → 回る力（運動エネルギー） → 電気',640,98,'#ffbf3c',34);c.globalAlpha=1}
     badge('スロー再生')}
   c.restore()}
