@@ -676,6 +676,38 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 .opBar{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
 .opBar[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){#ttl .ttlBg{animation:none}.tbtn::before{animation:none!important}}
+/* クリア演出 */
+#clearFx{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#3a2a05 0,#120c02 45%,#050302 100%)}
+#clearFx[hidden]{display:none}
+#clearFx .cfRays{position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(255,210,100,.13) 0 6deg,transparent 6deg 18deg);animation:cfSpin 24s linear infinite;opacity:0;animation-name:cfSpin,cfIn;animation-duration:24s,1.2s;animation-iteration-count:infinite,1;animation-fill-mode:none,forwards;animation-delay:0s,.3s}
+@keyframes cfSpin{to{transform:rotate(360deg)}}
+@keyframes cfIn{to{opacity:1}}
+#clearFx .cfBox{position:relative;text-align:center;padding:20px;max-width:min(760px,92vw)}
+#clearFx .cfSub{margin:0;font-family:'DotGothic16',var(--body);letter-spacing:.3em;color:#ffcf6a;font-size:clamp(13px,1.6vw,18px);opacity:0;animation:cfUp .6s .2s forwards}
+#clearFx h2{margin:4px 0 6px;font-family:var(--display);font-weight:400;font-size:clamp(46px,9vw,110px);line-height:1.05;color:#fff3c4;background:linear-gradient(180deg,#fffbe6 0,#ffd75e 45%,#ff9d1c 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 18px rgba(255,190,60,.75)) drop-shadow(0 4px 0 #6b3a00);transform:scale(2.6);opacity:0;animation:cfSlam .55s .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes cfSlam{to{transform:none;opacity:1}}
+@keyframes cfUp{from{transform:translateY(14px)}to{opacity:1;transform:none}}
+#clearFx .cfMsg{margin:6px 0 14px;font-size:clamp(17px,2.2vw,24px);font-weight:700;color:#fff;line-height:1.6;opacity:0;animation:cfUp .7s 1.2s forwards}
+#clearFx .cfIcons{display:flex;justify-content:center;gap:clamp(4px,1vw,12px);margin:0 0 6px}
+#clearFx .cfIcons figure{margin:0;width:clamp(56px,9vw,104px);opacity:0;transform:translateY(20px) scale(.6);animation:cfPop .5s cubic-bezier(.2,1.5,.4,1) forwards}
+#clearFx .cfIcons img{width:100%;display:block;filter:drop-shadow(0 0 10px rgba(255,210,120,.7))}
+#clearFx .cfIcons figcaption{font-size:12px;color:#ffe2a6;margin-top:2px}
+@keyframes cfPop{to{opacity:1;transform:none}}
+#clearFx .cfNote{margin:4px 0 14px;color:#ffe2a6;font-size:15px;opacity:0;animation:cfUp .6s 2.9s forwards}
+#clearFx #cfNext{font-size:18px;padding:10px 26px;opacity:0;animation:cfUp .5s 3.3s forwards}
+#clearFx .cf{position:absolute;top:-4vh;width:10px;height:16px;border-radius:2px;animation:cfFall linear forwards}
+@keyframes cfFall{to{transform:translateY(112vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){#clearFx *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* 感動ムービー */
+#movie{position:fixed;inset:0;z-index:61;background:#000}
+#movie[hidden]{display:none}
+#mvCv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mvCap{pointer-events:none;position:absolute;left:50%;bottom:clamp(14px,4vh,44px);transform:translateX(-50%);width:min(980px,92vw);margin:0;text-align:center;font-weight:700;font-size:clamp(17px,2.4vw,27px);line-height:1.6;color:#fff;text-shadow:0 0 6px #000,0 0 14px #000,0 2px 2px #000;transition:opacity .6s;word-break:keep-all;overflow-wrap:anywhere}
+#mvCap.off{opacity:0}
+#mvSkip{position:absolute;right:16px;top:14px;background:rgba(0,0,0,.45);color:#ddd;border-color:#555}
+#mvEnd{position:absolute;left:50%;bottom:clamp(16px,7vh,70px);transform:translateX(-50%);display:flex;gap:10px;opacity:0;pointer-events:none;transition:opacity .8s}
+#mvEnd.show{opacity:1;pointer-events:auto}
+#mvEnd .btn{font-size:18px;padding:10px 24px}
 </style>
 </head>
 <body>
@@ -1500,7 +1532,7 @@ function storyRender(){setTimeout(sndLbl,0);
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(!ST.free?`<div class="party inv"><b>もちもの</b>${invHTML()}</div>`:'')
     +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／ラスボス ${ST.last?'クマドン撃破':'—'}</span></div>`:'')
-    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button>${ST.last||ST.free?'<button class="btn sm" id="stMatome">よいところ・わるいところ まとめ</button>':''}<button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
+    +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button>${ST.last||ST.free?'<button class="btn sm" id="stMatome">よいところ・わるいところ まとめ</button>':''}${ST.last?'<button class="btn sm" id="stMovie">ムービー「ささえあう発電所」</button>':''}<button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
   const nx=inStory()?nextPlant():null;
   document.querySelectorAll('#map .mk').forEach(g=>{const id=g.dataset.id;g.classList.toggle('sleep',inStory()&&!ST.plants.includes(id));g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx)});
   document.querySelectorAll('#plist .pbtn').forEach(g=>{const id=g.dataset.id,on=ST.plants.includes(id);g.classList.toggle('sleep',inStory()&&!on);g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx);const st=g.querySelector('.stt');if(st)st.textContent=inStory()?(on?'運転中':id===nx?'つぎはここ！':'ロック中'):''});
@@ -1514,7 +1546,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#stMatome')){showMatome();return}
   if(e.target.closest('#stReset')){ST={started:false,free:false,plants:[],pg:{},lab:false,labTalk:false,game:null,quiz:null,ended:false,team:null,tm:null,inv:{potion:0,weapon:0,book:0},drop:{},last:false};saveST();storyRender();return}
 });
-function playSoden(then){GR.after=()=>{const first=!ST.lab;if(ST.started&&first){ST.lab=true;saveST()}storyRender();if(inStory()&&first&&!ST.labTalk){ST.labTalk=true;saveST();talk(TALK.ch2,()=>{storyRender();if(then)then()})}else if(then)then()};grandOpen()}
+function playSoden(then,mid,fin){if(fin){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州に光がもどった！</h2><p>6つの発電所でつくった電気が、送電線と変電所を通って、九州じゅうの家や学校にとどいた。</p><div class="btnrow"><button class="btn pri" id="grandNext">つぎへ ▶</button></div>'}GR.after=()=>{if(mid){const m=mid;mid=null;m(()=>GR.rest());return}GR.rest()};GR.rest=()=>{const first=!ST.lab;if(ST.started&&first){ST.lab=true;saveST()}storyRender();if(inStory()&&first&&!ST.labTalk){ST.labTalk=true;saveST();talk(TALK.ch2,()=>{storyRender();if(then)then()})}else if(then)then()};grandOpen()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grandplay]');if(b&&!b.disabled)playSoden()});
 function storyGame(rank){if(!ST.started)return;const order='CBAS';if(!ST.game||order.indexOf(rank)>order.indexOf(ST.game))ST.game=rank;saveST();storyRender();if(inStory())setTimeout(()=>talk(rank==='C'?TALK.ch3ng:TALK.ch3ok,storyRender),1200)}
 function storyQuiz(score){if(!ST.started)return;if(ST.quiz==null||score>ST.quiz)ST.quiz=score;const pass=score>=9,first=pass&&!ST.ended;if(pass)ST.ended=true;saveST();storyRender();if(inStory())setTimeout(()=>talk(pass?TALK.end:TALK.fail,first?()=>{openMode('team')}:null),600)}
@@ -1991,7 +2023,7 @@ function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';if
     if(BT.php<=0)typeMsg(`ざんねん… 正解は「${ans}」\n${BT.e.n}の こうげき！\nチームは 全滅してしまった…`,()=>cmds([{t:'つぎへ',go:wipe}]));
     else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
 function win(){bgmStop(true);sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
-  if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();showMatome(()=>{if(inStory())talk(TALK.lastwin,()=>playSoden())})}}]));return}
+  if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();lastFinale()}}]));return}
   if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
   const dropMsg=()=>{const id=cur.id,dr=DROP[id];if(!dr||ST.drop[id])return'';ST.drop[id]=1;dr.forEach(k=>ST.inv[k]++);saveST();sfx('rank');return `\n${e.n}は 宝箱を 落とした！\n${dr.map(k=>ITEM[k].i+ITEM[k].n).join(' と ')} を 手に入れた！`};
   typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}${dropMsg()}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
@@ -2226,6 +2258,106 @@ function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML=
 
 /* ============ モードの切りかえ ============ */
 const MODES={shirei:['gameScreen',openGame],quiz:['quizScreen',qStart],team:['teamScreen',openTeam]};
+/* ===== クマドン撃破後：クリア演出 → 九州に光 → 感動ムービー → 次のミッション ===== */
+const FIN_IDS=['nanatsujima','kamishiiba','hibiki','matsuura','hatchobaru','genkai'];
+function clearShow(then){let o=$('clearFx');if(!o){o=document.createElement('div');o.id='clearFx';o.setAttribute('role','dialog');o.setAttribute('aria-label','クエストクリア');document.body.appendChild(o)}
+  const icons=FIN_IDS.map((id,i)=>`<figure style="animation-delay:${1.8+i*.15}s"><img src="img/boss/${id}.png" alt=""><figcaption>${BOSS[id].n.split(' ').pop()}</figcaption></figure>`).join('');
+  let conf='';const cols=['#ffd75e','#ff8a3c','#7fd6ff','#9dff8a','#ff7ab8','#fff'];for(let i=0;i<70;i++)conf+=`<i class="cf" style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};animation-duration:${(3+Math.random()*3).toFixed(2)}s;animation-delay:${(.4+Math.random()*2.5).toFixed(2)}s"></i>`;
+  o.innerHTML=`<div class="cfRays"></div>${conf}<div class="cfBox"><p class="cfSub">FINAL BOSS DEFEATED</p><h2>QUEST CLEAR!</h2><p class="cfMsg">阿蘇山の主 クマドンを たおした！<br>九州を おおっていた 闇が 晴れた！</p><div class="cfIcons">${icons}</div><p class="cfNote">6つの発電所の力が、ひとつに あつまった。</p><button class="btn pri" id="cfNext">つぎへ ▶</button></div>`;
+  o.hidden=false;sfx('clear');setTimeout(()=>sfx('rank'),1300);setTimeout(()=>sfx('purify'),2000);
+  const b=$('cfNext');b.onclick=()=>{o.hidden=true;o.innerHTML='';then&&then()};setTimeout(()=>b.focus(),3400)}
+function lastFinale(){clearShow(()=>{const lights=()=>playSoden(null,rest=>movieOpen(()=>showMatome(rest)),true);if(inStory())talk(TALK.lastwin,lights);else lights()})}
+
+/* --- 感動ムービー（キャンバスで描画・約66秒） --- */
+const MV={on:false,a:null,raf:0,stars:null,end:false};
+const MVCAP=[[.5,6.4,'闇が晴れた九州。でも、まちの明かりは まだ とぎれとぎれ……。'],[7,14.6,'昼。太陽の光を受けて、ヨルノヤミ（太陽光）が たくさん発電する。'],[15,19.4,'夕方。日がしずむと、太陽光の発電は へっていく。'],[19.4,24.2,'そこへ ミズガレ（水力）。ダムの水で、すぐに発電を始められる。'],[24.4,28.6,'カゼマカセ（風力）は、風がふけば 力強く発電する。でも――風が やんだ。'],[28.6,33.2,'カーボン（火力）が 出力を上げて おぎなう。CO₂を 出しすぎないよう 気をつけながら。'],[33.4,42,'オンセンチ（地熱）と ハイキブツ（原子力）は、昼も夜も かわらず 電気をつくり続ける。'],[42.4,48,'ひとつひとつの発電所に、よいところと わるいところがある。'],[48,54,'だから、よいところで 仲間の わるいところを おぎない合う。'],[54.4,61.4,'――ねむりから さめたクマドンは、明かりのともる九州を じっと見つめていた。']];
+const ez=x=>{x=clamp(x);return x*x*(3-2*x)};
+function mix(a,b,f){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(f))).join(',')})`}
+function mix3(a,b,c,f){return f<.5?mix(a,b,f*2):mix(b,c,f*2-1)}
+function mvSky(c,top,bot){const g=c.createLinearGradient(0,0,0,720);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,1280,720)}
+function mvBoss(c,id,x,y,h,o={}){const im=BIMG[id];if(!im)return;const a=o.a??1;if(a<=0)return;c.save();c.globalAlpha=a;
+  if(o.glow){const r=h*.62,g=c.createRadialGradient(x,y-h*.5,0,x,y-h*.5,r);g.addColorStop(0,o.glow);g.addColorStop(1,'rgba(0,0,0,0)');c.globalCompositeOperation='lighter';c.fillStyle=g;c.fillRect(x-r,y-h*.5-r,r*2,r*2);c.globalCompositeOperation='source-over'}
+  c.translate(x,y);if(o.rot)c.rotate(o.rot);if(o.dim!=null&&o.dim<1)c.filter=`brightness(${o.dim})`;c.drawImage(im,-h/2,-h,h,h);c.restore()}
+function mvBubble(c,x,y,txt,a){if(a<=0)return;c.save();c.globalAlpha=a;c.font='700 26px "Zen Kaku Gothic New",sans-serif';const w=c.measureText(txt).width+36,h=50,bx=x-w/2,by=y-h,sc=.85+.15*ez(a);
+  c.translate(x,y);c.scale(sc,sc);c.translate(-x,-y);c.fillStyle='rgba(255,255,255,.96)';c.strokeStyle='#1a2438';c.lineWidth=3;c.beginPath();c.roundRect(bx,by,w,h,18);c.moveTo(x-12,y-1);c.lineTo(x,y+16);c.lineTo(x+12,y-1);c.fill();c.stroke();
+  c.fillStyle='#fff';c.fillRect(x-10,y-4,20,4);c.fillStyle='#1a2438';c.textAlign='center';c.textBaseline='middle';c.fillText(txt,x,by+h/2+1);c.restore()}
+function mvMeter(c,x,y,lab,v,col,a){if(a<=0)return;c.save();c.globalAlpha=a;c.fillStyle='rgba(0,10,25,.6)';c.beginPath();c.roundRect(x,y,250,46,10);c.fill();
+  c.font='700 17px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.textBaseline='middle';c.fillText(lab,x+12,y+14);c.fillStyle='rgba(255,255,255,.15)';c.fillRect(x+12,y+28,226,10);c.fillStyle=col;c.fillRect(x+12,y+28,226*clamp(v),10);c.restore()}
+function mvMap(c,cx,top,s,lit,a,dimLand){if(!GR.built)grandBuild();c.save();c.globalAlpha=a;c.translate(cx-345*s,top);c.scale(s,s);c.fillStyle='#0b1a24';c.fill(GR.far);c.fillStyle=dimLand||'#0f2531';c.fill(GR.land);c.strokeStyle='#2f6577';c.lineWidth=1.4;c.stroke(GR.land);
+  c.globalCompositeOperation='lighter';const lim=lit*GR.end,T=performance.now()/1000;
+  if(lit>.35)GR.cities.forEach(n=>{const k=clamp((lim-n.t)/3);if(k<=0)return;const r=22+Math.sqrt(n.w)*20,g=c.createRadialGradient(n.x,n.y,0,n.x,n.y,r);g.addColorStop(0,`rgba(255,190,90,${.45*k})`);g.addColorStop(1,'rgba(255,190,90,0)');c.fillStyle=g;c.fillRect(n.x-r,n.y-r,r*2,r*2)});
+  GR.L.forEach(l=>{if(l.t>lim)return;const tw=.7+.3*Math.sin(T*3+l.ph);c.fillStyle=l.warm?`rgba(255,214,140,${tw})`:`rgba(210,232,255,${tw})`;c.fillRect(l.x-l.s/2,l.y-l.s/2,l.s,l.s)});c.restore()}
+function mvMapPt(id,cx,top,s){const n=GR.N['@'+id];return[cx-345*s+n.x*s,top+n.y*s]}
+function mvSun(c,x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,col);g.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g;c.fillRect(x-r*4,y-r*4,r*8,r*8);dot(c,x,y,r,'#fff6cf')}
+function mvHill(c,col,y0=560){c.fillStyle=col;c.beginPath();c.moveTo(0,720);c.lineTo(0,y0+20);c.bezierCurveTo(300,y0-40,600,y0+30,900,y0-10);c.bezierCurveTo(1060,y0-30,1180,y0,1280,y0-10);c.lineTo(1280,720);c.fill()}
+function mvPanels(c,dark){for(let r=0;r<3;r++)for(let k=0;k<9;k++){const x=40+k*140+r*30,y=600+r*36;c.fillStyle=dark?'#101a30':'#1d3a66';c.strokeStyle=dark?'#2a3a58':'#9fd0ff';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+110,y);c.lineTo(x+96,y+26);c.lineTo(x-14,y+26);c.closePath();c.fill();c.stroke()}}
+const MVS=[
+ {s:0,e:7,d(c,t){mvSky(c,'#02060f','#0a1630');MV.stars.forEach(p=>{c.fillStyle=`rgba(255,255,255,${.3+.5*Math.abs(Math.sin(p[2]+t*1.5))})`;c.fillRect(p[0],p[1],2,2)});
+   const z=1+t*.01;c.save();c.translate(640,360);c.scale(z,z);c.translate(-640,-360);mvMap(c,640,40,.75,.38,1);c.restore()}},
+ {s:6.2,e:15,d(c,t){const f=ez(t/3);mvSky(c,mix('#f08a5d','#4aa3e8',f),mix('#ffd29a','#d4f0ff',f));const u=ez(t/6);mvSun(c,180+460*u,610-470*u,38,'rgba(255,230,140,.75)');
+   mvHill(c,mix('#4f6f3a','#5fae4c',f));mvPanels(c,false);
+   for(let i=0;i<14;i++){const p=frac(t*.45+i/14),sx=180+460*u,sy=610-470*u;dot(c,sx+(640-sx)*p,sy+(420-sy)*p,4,`rgba(255,240,160,${.9*(1-p)})`)}
+   mvBoss(c,'nanatsujima',640,590+Math.sin(t*2)*4,330,{glow:`rgba(255,230,120,${.55*u})`});
+   mvMeter(c,970,40,'☀ 太陽光の発電',.15+.8*u,'#ffd34d',1);mvBubble(c,810,250,'昼は わたしに まかせて！',ez((t-3.2)/.5)*ez((8.6-t)/.4))}},
+ {s:14.2,e:24.2,d(c,t){const f=t/10;mvSky(c,mix3('#4aa3e8','#3a2f6a','#0c1430',f),mix3('#ffb36b','#ff7445','#1c2448',f));const u=ez(t/5);mvSun(c,900+220*u,200+470*u,40,'rgba(255,150,80,.7)');
+   mvHill(c,mix('#4c7a3c','#14202a',ez(t/6)));mvPanels(c,t>4);const nx=640-300*ez((t-1)/3),dim=1-.55*ez(t/5);
+   mvBoss(c,'nanatsujima',nx,590+Math.sin(t*2)*3,300,{dim});mvBubble(c,nx+20,270,'夜は 仲間に まかせてね',ez((t-2)/.5)*ez((5.2-t)/.4));
+   const kx=1500-560*ez((t-4.6)/1.8);if(t>4.4){mvBoss(c,'kamishiiba',kx,600+Math.sin(t*2.4)*5,330,{glow:'rgba(90,210,255,.5)'});for(let i=0;i<18;i++){const p=frac(t*.6+i/18);dot(c,kx-120+((i*67)%240),590-p*260,3,`rgba(140,230,255,${.8*(1-p)})`)}}
+   mvBubble(c,kx,250,'まかせておけ！ すぐに動ける！',ez((t-6.6)/.5)*ez((9.8-t)/.4));
+   mvMeter(c,40,40,'☀ 太陽光の発電',.95-.85*ez(t/6),'#ffd34d',1);mvMeter(c,40,96,'💧 水力の発電',.1+.8*ez((t-5)/2.5),'#59d4ff',ez((t-4.6)/.5))}},
+ {s:23.4,e:33.2,d(c,t){mvSky(c,'#0d1b3a','#24477a');mvSun(c,1090,120,26,'rgba(200,220,255,.35)');const w=1-ez((t-4.4)/1.2);
+   c.fillStyle='#0f3a5a';c.fillRect(0,560,1280,160);c.strokeStyle='rgba(140,200,240,.35)';c.lineWidth=2;for(let r=0;r<5;r++){c.beginPath();for(let x=0;x<=1280;x+=20)c.lineTo(x,585+r*28+Math.sin(x*.02+t*(1+2*w)+r)*(3+5*w));c.stroke()}
+   c.strokeStyle=`rgba(255,255,255,${.55*w})`;c.lineWidth=3;c.lineCap='round';for(let i=0;i<14;i++){const p=frac(t*.7+i/14),y=110+(i*53)%380,x=-200+p*1700;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+80,y-14,x+170,y);c.stroke()}
+   const hx=600-160*ez((t-5.6)/1.6);mvBoss(c,'hibiki',hx,620+Math.sin(t*3)*6*w,330,{rot:(1-w)*-.07,dim:.6+.4*w,glow:`rgba(200,230,255,${.45*w})`});
+   mvBubble(c,hx,260,'風が… やんでしもうた…',ez((t-5.2)/.5)*ez((8.4-t)/.4));
+   const mx=1500-520*ez((t-5.6)/1.6);if(t>5.4){mvBoss(c,'matsuura',mx,630,330,{glow:'rgba(255,140,60,.5)'});for(let i=0;i<6;i++){const p=frac(t*.25+i/6);dot(c,mx-30+Math.sin(p*6+i)*20,330-p*200,14+p*22,`rgba(150,150,160,${.28*(1-p)})`)}}
+   mvBubble(c,mx,265,'わしが 出力を 上げよう！',ez((t-7.4)/.5)*ez((9.6-t)/.4));
+   mvMeter(c,40,40,'🌀 風力の発電',.15+.75*w,'#cfe6ff',1);mvMeter(c,40,96,'🔥 火力の発電',.4+.5*ez((t-6.6)/2),'#ff9a4d',ez((t-5.6)/.5))}},
+ {s:32.4,e:42.2,d(c,t){const ph=t/9.8*2*TAU,day=.5+.5*Math.cos(ph);mvSky(c,mix('#0b1530','#4aa3e8',day),mix('#1d2850','#cdeeff',day));
+   const sx=640+Math.sin(ph)*520,sy=420-Math.cos(ph)*300;mvSun(c,sx,sy,36,'rgba(255,230,140,.7)');mvSun(c,640-Math.sin(ph)*520,420+Math.cos(ph)*300,24,'rgba(200,220,255,.4)');
+   mvHill(c,mix('#1a2a24','#5a8f44',day));
+   mvBoss(c,'hatchobaru',400,640,330,{glow:'rgba(255,120,60,.45)'});mvBoss(c,'genkai',880,640,320,{glow:'rgba(180,140,255,.45)'});
+   mvMeter(c,275,50,'♨ 地熱の発電',.8,'#ff8a5c',1);mvMeter(c,755,50,'⚛ 原子力の発電',.85,'#c3a6ff',1);
+   c.save();c.font='700 20px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.textAlign='center';c.shadowColor='#000';c.shadowBlur=6;c.fillText(day>.5?'昼':'夜',640,40);c.restore();
+   mvBubble(c,420,270,'地下の熱は とだえぬぞ',ez((t-1.4)/.5)*ez((4.6-t)/.4));mvBubble(c,880,270,'安全を守りながら ささえ続ける',ez((t-4.8)/.5)*ez((8-t)/.4))}},
+ {s:41.4,e:54.2,d(c,t){mvSky(c,'#030915','#0d1d3a');const cx=640,top=110,s=.6;mvMap(c,cx,top,s,ez((t-3)/8),1);
+   const ids=MV.ord||(MV.ord=(()=>{const o=FIN_IDS.slice().sort((a,b)=>GR.N['@'+a].x-GR.N['@'+b].x),y=k=>GR.N['@'+k].y;return o.slice(0,3).sort((a,b)=>y(a)-y(b)).concat(o.slice(3).sort((a,b)=>y(a)-y(b)))})()),P=[[200,300],[150,500],[250,700],[1080,300],[1130,500],[1030,700]];
+   ids.forEach((id,i)=>{const a=ez((t-.4-i*.45)/.6);if(a<=0)return;const[x,y]=P[i],[mx,my]=mvMapPt(id,cx,top,s),k=ez((t-3.4-i*.25)/1);
+     if(k>0){c.save();c.globalCompositeOperation='lighter';c.strokeStyle=`rgba(255,200,90,${.25*k})`;c.lineWidth=7;c.beginPath();c.moveTo(x,y-95);c.lineTo(x+(mx-x)*k,y-95+(my-y+95)*k);c.stroke();c.strokeStyle=`rgba(255,235,170,${.8*k})`;c.lineWidth=2;c.stroke();
+       if(k>=1)for(let j=0;j<3;j++){const p=frac(t*.6+j/3+i*.13);dot(c,x+(mx-x)*p,y-95+(my-y+95)*p,4,'rgba(255,255,230,.95)')}
+       dot(c,mx,my,6+3*Math.sin(t*4+i),'rgba(255,220,120,.8)');c.restore()}
+     mvBoss(c,id,x,y+(1-a)*30,190,{a,glow:`rgba(255,210,120,${.35+.25*k})`})});
+   const ring=ez((t-9)/2);if(ring>0){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cx,360,40,cx,360,420);g.addColorStop(0,`rgba(255,220,140,${.22*ring})`);g.addColorStop(1,'rgba(255,220,140,0)');c.fillStyle=g;c.fillRect(0,0,1280,720);c.restore()}}},
+ {s:53.4,e:62.2,d(c,t){mvSky(c,'#0a1430',mix('#1a2244','#5a3e5e',ez(t/8)));mvMap(c,640,10,.62,1,1);
+   for(let i=0;i<30;i++){const p=frac(t*.12+i/30);dot(c,(i*173)%1280,720-p*720,2,`rgba(255,230,160,${.7*Math.sin(p*Math.PI)})`)}
+   const up=ez(t/2.5);mvBoss(c,'kumadon',640,760+(1-up)*260,420,{dim:.55+.45*ez((t-2)/3),glow:`rgba(255,200,110,${.5*ez((t-2)/3)})`});
+   mvBubble(c,640,330,'……あたたかい 光じゃ',ez((t-4.2)/.5)*ez((7.6-t)/.4))}},
+ {s:61.4,e:999,d(c,t){mvSky(c,'#05070d','#141a2c');c.save();c.textAlign='center';c.textBaseline='middle';
+   c.globalAlpha=ez(t/1.2);c.font='400 86px "Dela Gothic One",sans-serif';const g=c.createLinearGradient(0,200,0,300);g.addColorStop(0,'#fff6cf');g.addColorStop(1,'#ffb52e');c.fillStyle=g;c.shadowColor='rgba(255,180,60,.7)';c.shadowBlur=24;c.fillText('第1章　完',640,180);c.shadowBlur=0;
+   c.font='700 26px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.fillText('6つの発電所が ささえ合い、九州に 光が もどった。',640,262);
+   c.globalAlpha=ez((t-1.6)/1);c.font='700 20px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#ffcf6a';c.fillText('― つぎのミッション ―',640,326);c.font='700 28px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.fillText('指令員として、使う電気と つくる電気を ぴったり合わせよう！',640,364);c.restore();
+   FIN_IDS.concat('kumadon').forEach((id,i)=>mvBoss(c,id,280+i*120,540+Math.sin(t*2+i)*3,110,{a:ez((t-2.2-i*.12)/.5)}))}}];
+function movieOpen(then){let o=$('movie');if(!o){o=document.createElement('div');o.id='movie';o.setAttribute('role','dialog');o.setAttribute('aria-label','ムービー：ささえあう発電所');
+    o.innerHTML='<canvas id="mvCv"></canvas><p id="mvCap" aria-live="polite"></p><button class="btn" id="mvSkip">スキップ ▶</button><div id="mvEnd"><button class="btn" id="mvAgain">もう一度見る</button><button class="btn pri" id="mvNext">つぎのミッションへ ▶</button></div>';document.body.appendChild(o)}
+  if(!GR.built)grandBuild();if(!MV.stars)MV.stars=Array.from({length:140},()=>[Math.random()*1280,Math.random()*560,Math.random()*6]);
+  MV.then=then;MV.on=true;MV.end=false;o.hidden=false;$('mvEnd').classList.remove('show');const cap=$('mvCap');cap.textContent='';cap.classList.remove('off');let ci=-1;
+  if(!MV.a){MV.a=new Audio('bgm/movie.mp3');MV.a.preload='auto'}const au=MV.a;au.volume=.6;au.currentTime=0;if(SFX.on){const p=au.play();p&&p.catch&&p.catch(()=>{})}
+  const cv=$('mvCv'),c=cv.getContext('2d');MV.t0=performance.now();if(reduce)MV.t0-=62000;
+  const fin=()=>{if(MV.end)return;MV.end=true;$('mvEnd').classList.add('show');$('mvNext').focus()};
+  function frame(now){if(!MV.on)return;const dpr=Math.min(2,window.devicePixelRatio||1),W=o.clientWidth,H=o.clientHeight;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+    const T=(now-MV.t0)/1000,s=Math.min(W/1280,H/720),ox=(W-1280*s)/2,oy=(H-720*s)/2;
+    c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#000';c.fillRect(0,0,W,H);c.setTransform(dpr*s,0,0,dpr*s,dpr*ox,dpr*oy);c.save();c.beginPath();c.rect(0,0,1280,720);c.clip();
+    MVS.forEach((sc,i)=>{if(T<sc.s||T>sc.e)return;const a=i===0?ez(T/1):ez((T-sc.s)/.8);if(a<=0)return;
+      if(a>=1){c.save();sc.d(c,T-sc.s);c.restore();return}
+      const off=MV.off||(MV.off=document.createElement('canvas'));if(off.width!==1280){off.width=1280;off.height=720}const oc=off.getContext('2d');oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,1280,720);oc.save();sc.d(oc,T-sc.s);oc.restore();
+      c.save();c.globalAlpha=a;c.drawImage(off,0,0);c.restore()});
+    c.restore();
+    const k=MVCAP.findIndex(([a,b])=>T>=a&&T<b);if(k!==ci){ci=k;cap.classList.add('off');setTimeout(()=>{if(ci===k){cap.textContent=k<0?'':MVCAP[k][2];cap.classList.toggle('off',k<0)}},380)}
+    if(T>63.2)fin();MV.raf=requestAnimationFrame(frame)}
+  MV.raf=requestAnimationFrame(frame);$('mvSkip').focus()}
+function movieClose(){MV.on=false;cancelAnimationFrame(MV.raf);$('movie').hidden=true;const a=MV.a;if(a&&!a.paused){const iv=setInterval(()=>{a.volume=Math.max(0,a.volume-.04);if(a.volume<=0){clearInterval(iv);a.pause()}},40)}const f=MV.then;MV.then=null;f&&f()}
+document.addEventListener('click',e=>{if(e.target.closest('#mvSkip')){if(MV.a)MV.a.pause();movieClose()}else if(e.target.closest('#mvNext'))movieClose();else if(e.target.closest('#mvAgain')){const f=MV.then;MV.on=false;cancelAnimationFrame(MV.raf);movieOpen(f)}else if(e.target.closest('#grandNext'))grandClose();else if(e.target.closest('#stMovie'))movieOpen()});
+
 function lastStart(){cur=null;goHome();const go=()=>fxPlay('boss',{name:LAST.n,dem:'九州の闇を生み出した、阿蘇山の主'},()=>battle('last',-1));if(inStory()&&!ST.lastTalk){ST.lastTalk=true;saveST();talk(TALK.last,go)}else go()}
 function show(scr){['mapScreen','plantScreen','gameScreen','quizScreen','teamScreen'].forEach(s=>$(s).hidden=s!==scr);window.scrollTo(0,0)}
 function openMode(m){cur=null;animTok++;CV.tok++;show(MODES[m][0]);try{history.replaceState(null,'','#'+m)}catch(e){}MODES[m][1]()}
