@@ -384,6 +384,9 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 .smk:not(.done) .smlab rect{fill:#e0c4ff}
 #bMini{position:absolute;left:50%;top:calc(50% + 22px);transform:translate(-50%,-50%);width:min(680px,84%);background:rgba(7,3,12,.78);border:2px solid #b98bff;border-radius:14px;padding:6px 8px 8px;box-shadow:0 10px 40px rgba(0,0,0,.6);z-index:2}
 #bMini[hidden]{display:none}
+#bMini.wph{width:min(980px,94%)}#bMini .mmrow{display:flex;gap:10px;align-items:center}#bMini .mph{flex:1.15;margin:0;position:relative}#bMini .mph img{width:100%;display:block;border-radius:8px;aspect-ratio:16/9;object-fit:cover}#bMini .mmap{flex:1}
+.mph figcaption,.sph figcaption{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;padding:1px 7px;border-radius:999px}
+.sph{position:relative;margin:0 0 10px}.sph img{width:100%;display:block;border-radius:10px;aspect-ratio:16/9;object-fit:cover}
 #bMini p{margin:0 0 4px;color:#e0c4ff;font:700 14px 'DotGothic16',var(--body)}
 #bMini svg{width:100%;height:auto;display:block;border-radius:8px;background:#0b1622}
 #battle.pre .bt-boss{z-index:3}
@@ -1299,7 +1302,8 @@ function showStep(i,quiet){
   if(!quiet){setPeek(true);scene.classList.add('has-sel');ptab('detail')}
   scene.querySelectorAll('.part').forEach(g=>g.classList.toggle('on',!quiet&&g.dataset.part===s.p));
   stepsRender();
-  $('detail').innerHTML=`<h3><span class="flr">STAGE ${stageOf(stepIdx)+1}-${stg()[stageOf(stepIdx)][1].indexOf(stepIdx)+1}</span>${rb(s.t)}</h3><p class="gist">${rb(s.g)}</p>${animHTML(s.a)}<p>${rb(s.d)}</p><ul class="facts" aria-label="実物のデータ"><li class="fl">実物のデータ</li>${s.f.map(f=>`<li>${rb(f)}</li>`).join('')}</ul>${cqHTML()}`;
+  const si0=stageOf(stepIdx),ph=stg()[si0][1][0]===stepIdx?photoOf(cur.id,si0):null;
+  $('detail').innerHTML=(ph?`<figure class="sph"><img src="${ph}" alt="STAGE ${si0+1}「${stg()[si0][0]}」のようす" loading="lazy"><figcaption>AIで生成したイメージです</figcaption></figure>`:'')+`<h3><span class="flr">STAGE ${stageOf(stepIdx)+1}-${stg()[stageOf(stepIdx)][1].indexOf(stepIdx)+1}</span>${rb(s.t)}</h3><p class="gist">${rb(s.g)}</p>${animHTML(s.a)}<p>${rb(s.d)}</p><ul class="facts" aria-label="実物のデータ"><li class="fl">実物のデータ</li>${s.f.map(f=>`<li>${rb(f)}</li>`).join('')}</ul>${cqHTML()}`;
   startAnim(s.a);
   $('chain').innerHTML=chainHTML(s.e);
   navRender();missionRender();if(!quiet)showDetail(false);
@@ -2054,10 +2058,13 @@ function sceneMarks(si){if(!cur||!scene)return;scene.querySelector('#stgMarks')?
   const h=stg().map((s,k)=>({s,k})).sort((a,b)=>(a.k===csi)-(b.k===csi)).map(({s,k})=>{const[x,y]=A[k],done=!gt||!!G[k],now=k===csi,lw=176,lx=Math.max(-x+4,Math.min(996-x-lw,-lw/2)),ly=y<70?24:-56;
     return `<g class="smk${done?' done':''}${now?' now':''}" data-rs="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><title>STAGE ${k+1} ${s[0]}</title>${now?'<circle class="smr" r="17"/>':''}<circle class="smc" r="17"/><text class="smt" y="7">${k+1}</text>${now?`<g class="smlab" transform="translate(${lx},${ly})"><rect rx="13" width="${lw}" height="30"/><text x="14" y="21">STAGE ${k+1}　いまここ</text></g>`:''}</g>`}).join('');
   scene.insertAdjacentHTML('beforeend',`<g id="stgMarks" class="smg">${h}</g>`)}
+const PHOTO=new Set(['matsuura_s1','matsuura_s2','matsuura_s3','matsuura_s4','matsuura_s5','genkai_s3','genkai_s4','genkai_s5','hatchobaru_s1','hatchobaru_s3','hatchobaru_s4','hatchobaru_s5','nanatsujima_s3','kamishiiba_s1','kamishiiba_s3','kamishiiba_s5']);
+const photoOf=(id,si)=>PHOTO.has(`${id}_s${si+1}`)?`img/photo/${id}_s${si+1}.jpg`:null;
 function miniMap(si){const mm=$('bMini');if(!mm||!cur)return;sceneMarks(si);const cl=scene.cloneNode(true);sceneMarks();
   cl.removeAttribute('id');cl.classList.add('peeking');cl.classList.remove('has-sel');cl.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));cl.querySelector('#stgMarks')?.removeAttribute('id');
   cl.querySelectorAll('[data-rs]').forEach(x=>x.removeAttribute('data-rs'));cl.setAttribute('aria-hidden','true');
-  mm.innerHTML=`<p>いまの場所：STAGE ${si+1}「${stg()[si][0]}」（光っているところ）</p>`;mm.appendChild(cl);mm.hidden=false;
+  const ph=photoOf(cur.id,si);mm.classList.toggle('wph',!!ph);
+  mm.innerHTML=`<p>いまの場所：STAGE ${si+1}「${stg()[si][0]}」（光っているところ）</p>`+(ph?`<div class="mmrow"><figure class="mph"><img src="${ph}" alt="STAGE ${si+1}「${stg()[si][0]}」のようす"><figcaption>AIで生成したイメージです</figcaption></figure><div class="mmap"></div></div>`:'');(ph?mm.querySelector('.mmap'):mm).appendChild(cl);mm.hidden=false;
   const st=mm.parentNode;if(st&&st.clientHeight)mm.style.width=Math.max(260,Math.min(720,st.clientWidth*.84,(st.clientHeight-92)*1000/560))+'px'}
 function plantRefresh(){if(!cur)return;$('plantScreen').classList.toggle('dark',gated());
   if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender();missionRender()}
