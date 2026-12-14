@@ -729,6 +729,7 @@ svg.dk.has-sel .part:not(.on){opacity:.65}
 #tvChap{display:flex;gap:6px;flex-wrap:wrap}
 #tvChap button{font-size:13px;padding:4px 10px}
 #tvChap button.on{border-color:#ffbf3c;color:#ffe2a6}
+#loss{z-index:72}
 #lossBody{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;min-height:0}
 @media (max-width:860px){#lossBody{grid-template-columns:1fr}}
 #lossSide{display:flex;flex-direction:column;gap:8px;overflow:auto}
@@ -1546,9 +1547,9 @@ const TALK={
  ch3ok:[['A','60Hzを守りきったね。おつかれさま！'],['A','昼は太陽光があまって、夕方は足りなくなる。発電所ごとの得意を組み合わせるのが、私たち指令員の仕事なんだ。'],['A','さあ、最後の仕事。きみがすくった発電所に、新大分のLNG火力も力を貸してくれる。「九州を照らせ」で、5年間の九州の電気を守ろう！']],
  ch3ng:[['A','あぶない場面もあったけど、なんとか1日を乗りきったね。'],['A','石炭火力は早めに動かす。急な変化はLNGや水力で合わせる。昼は揚水でくみ上げる。この3つを意識して、もう一度ちょうせんしてみるのもおすすめだよ。'],['A','準備ができたら、最後の「九州を照らせ」に進もう。']],
  end:[['A','合格！ おめでとう。きみは今日から、正式な指令員だ。'],['A','さいごの仕事が残っているよ。明日の九州の電気を、きみのチームでまかなってほしいんだ。'],['A','きみが闇からすくった発電所は、いま元気に動いている。その発電所を組み合わせて、1日じゅう九州全域を照らそう！']],
- fin:[['A','5年間、おつかれさま！'],['A','安さ、環境、安全、くらし…。全部を100点にできる発電所はない。どの発電所にも、よいところと悪いところがある。悪いところをおぎない合うように組み合わせることが大切なんだ。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
+ fin:[['A','おつかれさま！ 九州じゅうに明かりがもどったよ。'],['A','発電所でつくった電気は、電圧を上げて遠くへ送り、変電所で少しずつ下げて、家までとどく。変電所は、事故のときに道を切りかえる「電気の交差点」でもあるんだ。'],['A','それに、どの発電所にも、よいところとわるいところがある。わるいところをおぎない合うように組み合わせることが大切なんだね。'],['A','スイッチをおせば明かりがつく。その当たり前のうしろに、発電所と送電線と変電所、それを見守る人たちがいるんだ。'],['N','エナジークエスト　クリア！'],['N','今夜も九州に、明かりがともっている。']],
  last:[['N','九州のまん中、阿蘇山。火口の奥から、地ひびきのような声がひびく。'],['A','あれが九州の闇の主、クマドン……！ これまでのボスより、ずっと手ごわいよ。'],['A','ボスからもらった「もちもの」を使おう。回復薬はHPを1回復、武器はクマドンに1ダメージ、魔法の書はむずかしい問題を1回とばせる。使ったらなくなるから、ここぞというときに！']],
- lastwin:[['N','クマドンは大きな音をたてて火口にしずみ……やがて、まるくなって ねむりはじめた。'],['A','やったね！ ダンジョンで学んだことを、ぜんぶ使いこなせていた。九州の闇は晴れたよ。'],['A','でも、まちの明かりはまだ消えたまま。発電所でつくった電気は、送電線と変電所を通って、家までとどけられるんだ。'],['A','いまから送電線に電気を流すよ。電圧がどう変わっていくか、よく見ていてね！']],
+ lastwin:[['N','クマドンは大きな音をたてて火口にしずみ……やがて、まるくなって ねむりはじめた。'],['A','やったね！ ダンジョンで学んだことを、ぜんぶ使いこなせていた。九州の闇は晴れたよ。'],['A','でも、まちの明かりはまだ消えたまま。発電所でつくった電気は、送電線と変電所を通って、家までとどけられるんだ。'],['A','変電所にはどんな種類があるのか。もしも変電所がなかったら、どうなるのか。動画で見てみよう！']],
  fail:[['A','おしい！ あと少しだったね。'],['A','まちがえた問題を見直して、もう一度受けてみよう。発電所にもどったり、送電のアニメーションを見なおしたりしてもいいよ。']]};
 const AVA='<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="46" r="24" fill="#ffd9b3"/><path d="M14 40 Q14 12 40 12 Q66 12 66 40 Z" fill="#ffbf3c"/><rect x="10" y="38" width="60" height="7" rx="3.5" fill="#e09a12"/><rect x="36" y="12" width="8" height="26" fill="#e09a12"/><circle cx="31" cy="52" r="3" fill="#2b2b2b"/><circle cx="49" cy="52" r="3" fill="#2b2b2b"/><path d="M32 61 Q40 68 48 61" fill="none" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const TK={q:[],i:0,then:null};
@@ -1562,13 +1563,11 @@ function storyRender(){setTimeout(sndLbl,0);
   else{const rows=[
     {t:'第1章　発電所ダンジョン',s:ST.free?'地図から発電所をえらぶ':`ボス撃破 ${n} / ${ORDER.length} か所${c1?(n<ORDER.length?'(クリア。残りも起こせる)':'(全発電所が運転中)'):'(あと'+(CH1-n)+'か所で次へ)'}`,done:c1,open:true,go:''},
     {t:'決戦　阿蘇山の主 クマドン',s:ST.last?'クマドンをたおした！':'総まとめのラスボス戦。むずかしい問題に8回正解でたおせる',done:!!ST.last,open:c1,go:'last'},
-    {t:'幕間　電気が家にとどくまで',s:ST.lab?'九州に明かりがもどった（アニメーション）':'送電線と変電所を通って、電気がとどくようすを見る',done:ST.lab,open:!!ST.last,go:'@grand'},
-    {t:'第2章　60Hzを守れ',s:ST.game?'結果：'+ST.game+' ランク':'電力指令ゲームで、1日の電気を守る',done:!!ST.game,open:ST.lab,go:'shirei'},
-    {t:'エピローグ　九州を照らせ',s:ST.team&&ST.team.score!=null?`結果：総合 ${ST.team.score}点（社会${ST.team.r[0]}・環境${ST.team.r[1]}・経済${ST.team.r[2]}）`:ST.team&&ST.team.rank?`結果：${ST.team.rank}ランク`:'予算の中で発電所を選び、5年間の電気を守る',done:!!ST.team,open:!!ST.game,go:'team'}];
+    {t:'最終章　電気が家にとどくまで',s:ST.lab?'動画を見た。九州じゅうに明かりがもどった！':'動画で、変電所の種類や役わり、「もしも変電所がなかったら」を見る',done:ST.lab,open:!!ST.last,go:'@grand'}];
    b.innerHTML=rows.map(r=>{const op=r.open||ST.free;return `<div class="chap ${r.done?'done':''} ${op?'':'lock'}"><i>${r.done?'✓':op?'▶':'・'}</i><div><b>${r.t}</b><small>${r.s}</small></div>${r.go?`<button class="btn${op&&!r.done?' pri':''}" ${r.go==='@grand'?'data-grandplay="1"':`data-mode="${r.go}"`} ${op?'':'disabled'}>${op?(r.done?'もう一度':r.go==='@grand'?'見る':'進む'):'まだ'}</button>`:`<span class="chapnote">地図から</span>`}</div>`}).join('')
     +(n&&!ST.free?`<div class="party"><b>仲間</b>${ORDER.filter(id=>ST.plants.includes(id)).map(id=>`<span class="pm" style="--c:${PLANTS.find(p=>p.id===id).c}">${BOSS[id].n.split(' ').pop()}</span>`).join('')}</div>`:'')
     +(!ST.free?`<div class="party inv"><b>もちもの</b>${invHTML()}</div>`:'')
-    +(ST.team?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／電力指令 ${ST.game}ランク／ラスボス ${ST.last?'クマドン撃破':'—'}</span></div>`:'')
+    +(ST.lab&&ST.last?`<div class="cert"><b>エナジークエスト クリア</b><span>仲間 ${n}体／ラスボス クマドン撃破／電気がとどくまで 見た</span></div>`:'')
     +`<div class="btnrow" style="margin-top:8px"><button class="btn sm" id="stReset">物語を最初から</button><button class="btn sm" id="stOp">オープニング</button>${ST.last||ST.free?'<button class="btn sm" id="stMatome">よいところ・わるいところ まとめ</button>':''}<button class="btn sm" data-loss>⚡ 送電ロスの実験</button>${ST.last?'<button class="btn sm" id="stMovie">ムービー「ささえあう発電所」</button>':''}<button class="btn sm sndBtn" aria-pressed="true">音：ON</button>${ST.free?'<button class="btn sm" id="stStory">物語モードにもどす</button>':'<button class="btn sm" id="stFree">自由に使う(先生用)</button>'}</div>`}
   const nx=inStory()?nextPlant():null;
   document.querySelectorAll('#map .mk').forEach(g=>{const id=g.dataset.id;g.classList.toggle('sleep',inStory()&&!ST.plants.includes(id));g.classList.toggle('lock',!canOpen(id));g.classList.toggle('next',id===nx)});
@@ -1583,10 +1582,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#stMatome')){showMatome();return}
   if(e.target.closest('#stReset')){ST={started:false,free:false,plants:[],pg:{},lab:false,labTalk:false,game:null,quiz:null,ended:false,team:null,tm:null,inv:{potion:0,weapon:0,book:0},drop:{},last:false};saveST();storyRender();return}
 });
-function playSoden(then,mid,fin){if(fin){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州に光がもどった！</h2><p>6つの発電所でつくった電気が、送電線と変電所を通って、九州じゅうの家や学校にとどいた。</p><div class="btnrow"><button class="btn pri" id="grandNext">つぎへ ▶</button></div>'}GR.after=()=>{if(mid){const m=mid;mid=null;m(()=>GR.rest());return}GR.rest()};GR.rest=()=>{const first=!ST.lab;if(ST.started&&first){ST.lab=true;saveST()}storyRender();if(inStory()&&first&&!ST.labTalk){ST.labTalk=true;saveST();talk(TALK.ch2,()=>{storyRender();if(then)then()})}else if(then)then()};grandOpen()}
+function playSoden(then){tvOpen('soden',()=>{if(ST.started&&!ST.lab){ST.lab=true;saveST()}storyRender();then&&then()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-grandplay]');if(b&&!b.disabled)playSoden()});
 function storyGame(rank){if(!ST.started)return;const order='CBAS';if(!ST.game||order.indexOf(rank)>order.indexOf(ST.game))ST.game=rank;saveST();storyRender();if(inStory())setTimeout(()=>talk(rank==='C'?TALK.ch3ng:TALK.ch3ok,storyRender),1200)}
-function storyQuiz(score){if(!ST.started)return;if(ST.quiz==null||score>ST.quiz)ST.quiz=score;const pass=score>=9,first=pass&&!ST.ended;if(pass)ST.ended=true;saveST();storyRender();if(inStory())setTimeout(()=>talk(pass?TALK.end:TALK.fail,first?()=>{openMode('team')}:null),600)}
+function storyQuiz(score){if(!ST.started)return;if(ST.quiz==null||score>ST.quiz)ST.quiz=score;const pass=score>=9,first=pass&&!ST.ended;if(pass)ST.ended=true;saveST();storyRender();if(inStory())setTimeout(()=>talk(pass?TALK.end:TALK.fail,null),600)}
 
 /* ============ 順番に進む第1章：クイズ・変身アニメーション・いまやること ============ */
 if(!ST.pg)ST.pg={};
@@ -1609,10 +1608,8 @@ function missionRender(){
   else if(ST.free)setMission('mMission','自由モード','地図か下のリストから、見たい発電所をえらぼう。');
   else if(ST.plants.length<CH1)setMission('mMission','いまやること',`地図で光っている「${pName(nextPlant())}」のダンジョンに入ろう。（クリア ${ST.plants.length} / ${CH1}）`);
   else if(!ST.last)setMission('mMission','いまやること','決戦「阿蘇山の主 クマドン」の「進む」をおそう。もちものを使って、ラスボスに挑もう！'+(nextPlant()?`先に残りのダンジョン（「${pName(nextPlant())}」）で もちものを ふやしてもいいよ。`:''));
-  else if(!ST.lab)setMission('mMission','いまやること','幕間「電気が家にとどくまで」の「見る」をおして、電気が家にとどくようすを見よう。');
-  else if(!ST.game)setMission('mMission','いまやること','第2章「60Hzを守れ」の「進む」をおそう。');
-  else if(!ST.team)setMission('mMission','いまやること','エピローグ「九州を照らせ」の「進む」をおそう。予算の中で発電所を組み合わせて、5年間、九州の電気を守ろう。');
-  else setMission('mMission','完了','すべての章をクリアしました。発電所の探検や、ゲームのやり直しもできるよ。');
+  else if(!ST.lab)setMission('mMission','いまやること','最終章「電気が家にとどくまで」の「見る」をおして、動画を見よう。');
+  else setMission('mMission','完了','すべての章をクリア！ 発電所の探検や、動画・ムービーの見なおしもできるよ。');
   if(!cur)return;
   if(!gated()){if(inStory()){const nx=nextPlant();setMission('pMission','クリア！',nx?`ボスをたおした！右の「次のダンジョンへ」をおして「${pName(nx)}」に進もう。`:'すべてのダンジョンをクリア！地図にもどって次の章へ進もう。')}
     else setMission('pMission','自由に見よう','上の「発電までの行程」か右の一覧から、ステージをえらんでしくみを確かめよう。スライダーで出力なども変えられるよ。');return}
@@ -2294,7 +2291,7 @@ function esEnd(){sfx('rank');const v={s:Math.round(EG.sc.s),e:Math.round(EG.sc.e
 function grandFinal(then){const h=$('grandEnd');GR.save=h.innerHTML;h.innerHTML='<h2>九州全域を照らした！</h2><p>5年間、一度も停電させずに、九州の明かりを守りぬいた。発電所を組み合わせ、よいところで悪いところをおぎない合った。</p><div class="btnrow"><button class="btn" id="grandAgain">もう一度見る</button></div>';GR.after=then;grandOpen()}
 
 /* ============ モードの切りかえ ============ */
-const MODES={shirei:['gameScreen',openGame],quiz:['quizScreen',qStart],team:['teamScreen',openTeam]};
+const MODES={quiz:['quizScreen',qStart]};
 /* ===== クマドン撃破後：クリア演出 → 九州に光 → 感動ムービー → 次のミッション ===== */
 const FIN_IDS=['nanatsujima','kamishiiba','hibiki','matsuura','hatchobaru','genkai'];
 function clearShow(then){let o=$('clearFx');if(!o){o=document.createElement('div');o.id='clearFx';o.setAttribute('role','dialog');o.setAttribute('aria-label','クエストクリア');document.body.appendChild(o)}
@@ -2303,7 +2300,7 @@ function clearShow(then){let o=$('clearFx');if(!o){o=document.createElement('div
   o.innerHTML=`<div class="cfRays"></div>${conf}<div class="cfBox"><p class="cfSub">FINAL BOSS DEFEATED</p><h2>QUEST CLEAR!</h2><p class="cfMsg">阿蘇山の主 クマドンを たおした！<br>九州を おおっていた 闇が 晴れた！</p><div class="cfIcons">${icons}</div><p class="cfNote">6つの発電所の力が、ひとつに あつまった。</p><button class="btn pri" id="cfNext">つぎへ ▶</button></div>`;
   o.hidden=false;sfx('clear');setTimeout(()=>sfx('rank'),1300);setTimeout(()=>sfx('purify'),2000);
   const b=$('cfNext');b.onclick=()=>{o.hidden=true;o.innerHTML='';then&&then()};setTimeout(()=>b.focus(),3400)}
-function lastFinale(){clearShow(()=>{const lights=()=>playSoden(null,rest=>movieOpen(()=>showMatome(rest)),true);if(inStory())talk(TALK.lastwin,lights);else lights()})}
+function lastFinale(){clearShow(()=>{const fin=()=>{storyRender();if(inStory())talk(TALK.fin,storyRender)};const go=()=>playSoden(()=>movieOpen(()=>showMatome(fin)));if(inStory())talk(TALK.lastwin,go);else go()})}
 
 /* --- 感動ムービー（キャンバスで描画・約66秒） --- */
 const MV={on:false,a:null,raf:0,stars:null,end:false};
@@ -2372,10 +2369,10 @@ const MVS=[
  {s:61.4,e:999,d(c,t){mvSky(c,'#05070d','#141a2c');c.save();c.textAlign='center';c.textBaseline='middle';
    c.globalAlpha=ez(t/1.2);c.font='400 86px "Dela Gothic One",sans-serif';const g=c.createLinearGradient(0,200,0,300);g.addColorStop(0,'#fff6cf');g.addColorStop(1,'#ffb52e');c.fillStyle=g;c.shadowColor='rgba(255,180,60,.7)';c.shadowBlur=24;c.fillText('第1章　完',640,180);c.shadowBlur=0;
    c.font='700 26px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.fillText('6つの発電所が ささえ合い、九州に 光が もどった。',640,262);
-   c.globalAlpha=ez((t-1.6)/1);c.font='700 20px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#ffcf6a';c.fillText('― つぎのミッション ―',640,326);c.font='700 28px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.fillText('指令員として、使う電気と つくる電気を ぴったり合わせよう！',640,364);c.restore();
+   c.globalAlpha=ez((t-1.6)/1);c.font='700 20px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#ffcf6a';c.fillText('― スイッチをおせば、明かりがつく ―',640,326);c.font='700 26px "Zen Kaku Gothic New",sans-serif';c.fillStyle='#fff';c.fillText('その うしろには、発電所と 送電線と 変電所が ある。',640,364);c.restore();
    FIN_IDS.concat('kumadon').forEach((id,i)=>mvBoss(c,id,280+i*120,540+Math.sin(t*2+i)*3,110,{a:ez((t-2.2-i*.12)/.5)}))}}];
 function movieOpen(then){let o=$('movie');if(!o){o=document.createElement('div');o.id='movie';o.setAttribute('role','dialog');o.setAttribute('aria-label','ムービー：ささえあう発電所');
-    o.innerHTML='<canvas id="mvCv"></canvas><p id="mvCap" aria-live="polite"></p><button class="btn" id="mvSkip">スキップ ▶</button><div id="mvEnd"><button class="btn" id="mvAgain">もう一度見る</button><button class="btn pri" id="mvNext">つぎのミッションへ ▶</button></div>';document.body.appendChild(o)}
+    o.innerHTML='<canvas id="mvCv"></canvas><p id="mvCap" aria-live="polite"></p><button class="btn" id="mvSkip">スキップ ▶</button><div id="mvEnd"><button class="btn" id="mvAgain">もう一度見る</button><button class="btn pri" id="mvNext">つぎへ ▶</button></div>';document.body.appendChild(o)}
   if(!GR.built)grandBuild();if(!MV.stars)MV.stars=Array.from({length:140},()=>[Math.random()*1280,Math.random()*560,Math.random()*6]);
   MV.then=then;MV.on=true;MV.end=false;o.hidden=false;$('mvEnd').classList.remove('show');const cap=$('mvCap');cap.textContent='';cap.classList.remove('off');let ci=-1;
   if(!MV.a){MV.a=new Audio('bgm/movie.mp3');MV.a.preload='auto'}const au=MV.a;au.volume=.6;au.currentTime=0;if(SFX.on){const p=au.play();p&&p.catch&&p.catch(()=>{})}
@@ -2459,24 +2456,140 @@ function tvFrame(c,T){c.save();c.fillStyle='#071521';c.fillRect(0,0,1280,720);
     if(t>8.5){c.globalAlpha=ez((t-8.5)/.8);c.fillStyle='rgba(5,12,20,.78)';c.fillRect(140,40,1000,90);lbl('蒸気の力 → 回る力（運動エネルギー） → 電気',640,98,'#ffbf3c',34);c.globalAlpha=1}
     badge('スロー再生')}
   c.restore()}
-function tvOpen(){let o=$('tvid');if(!o){o=document.createElement('div');o.id='tvid';o.className='ovl';o.setAttribute('role','dialog');o.setAttribute('aria-label','イメージ動画：タービンが回るようす');
-    o.innerHTML=`<div class="ovBox"><div class="ovHead"><h2>イメージ動画：タービンが回るようす</h2><button class="btn" id="tvClose">とじる</button></div><div id="tvWrap"><canvas id="tvCv" width="1280" height="720" role="img" aria-label="タービンが蒸気で回り、発電機で電気が生まれるようすのアニメーション"></canvas><p id="tvCap" aria-live="polite"></p></div>
-    <div id="tvBar"><button class="btn" id="tvPlay">⏸ 一時停止</button><div id="tvSeek" role="slider" aria-label="再生位置" tabindex="0"><i></i></div><span id="tvTime"></span></div><div id="tvChap">${TVCH.map(([s,n],i)=>`<button class="btn" data-tvch="${s}">${i+1}. ${n}</button>`).join('')}</div><p class="lossNote">しくみが分かるように、形や速さを 分かりやすく かえています（イメージ）。</p></div>`;document.body.appendChild(o)}
+/* ===== 動画「電気が家にとどくまで」（約1分50秒） ===== */
+const SVCH=[[0,'発電所で電圧を上げる'],[18,'送電線で遠くへ'],[32,'変電所の種類'],[62,'変電所のもう1つの役わり'],[74,'もしも変電所がなかったら'],[100,'まとめ']];
+const SVCAP=[[0,7,'発電所の発電機で生まれる電気は、約1万〜2万V。このままでは、遠くまで送れない。'],[7,18,'発電所の中の変圧器で、電圧を50万Vまで上げてから送り出す。変圧器は、コイルの巻き数のちがいで電圧を変える。'],
+ [18,25,'50万Vの電気は、大きな鉄塔の送電線で、何十kmも先まで送られる。'],[25,32,'電圧を高くすると電流が小さくなり、電線で熱になってにげる電気（ロス）がへる。'],
+ [32,40,'送電線の先にあるのが変電所。電圧を少しずつ下げながら、電気を使う場所へ分けていく。'],[40,47,'超高圧変電所：50万V → 22万V。九州の各地へ電気を分ける、大きな分かれ道。'],[47,54,'一次変電所：22万V → 6万6千V。鉄道や大きな工場には、ここから電気を送る。'],[54,62,'配電用変電所：6万6千V → 6,600V。まちの中へ。電柱の変圧器で100V・200Vにして、家へとどける。'],
+ [62,74,'変電所は「電気の交差点」。かみなりなどで事故がおきると、遮断器で切りはなし、別の道に切りかえる。'],
+ [74,83,'もしも① 電圧を下げなかったら……50万Vのまま家に来て、家電はこわれ、近づくだけで危険！'],[83,91,'もしも② 電圧を上げずに送ったら……電気のほとんどが熱になってにげて、町までとどかない。'],[91,100,'もしも③ 電気の交差点がなかったら……1か所の事故で、広い地域が停電してしまう。'],
+ [100,112.5,'上げて送り、少しずつ下げて、安全にとどける。こうして、九州じゅうに明かりがともる。']];
+const svV=v=>v>=10000?(v/10000).toLocaleString(undefined,{maximumFractionDigits:1})+'万V':v.toLocaleString()+'V';
+function svBg(c,a='#0b1d2e',b='#06101a'){const g=c.createLinearGradient(0,0,0,720);g.addColorStop(0,a);g.addColorStop(1,b);c.fillStyle=g;c.fillRect(0,0,1280,720)}
+function svLbl(c,s,x,y,col='#e9f2f3',sz=20,al='center'){c.font=`700 ${sz}px ${FONT}`;c.textAlign=al;c.textBaseline='alphabetic';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
+function svBadge(c,s,x,y,col='#ffbf3c',sz=30){c.font=`900 ${sz}px ${FONT}`;const w=c.measureText(s).width+34,h=sz+20;c.fillStyle='rgba(0,0,0,.65)';c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.strokeStyle=col;c.lineWidth=3;c.stroke();c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y+1);c.textBaseline='alphabetic'}
+function svPylon(c,x,base,h,col='#8fa3b3'){const w=h*.22;c.strokeStyle=col;c.lineWidth=Math.max(1.5,h/90);c.beginPath();c.moveTo(x-w,base);c.lineTo(x-w*.18,base-h);c.lineTo(x+w*.18,base-h);c.lineTo(x+w,base);
+  for(let k=1;k<6;k++){const y=base-h*k/6,ww=w*(1-k/6*.82);c.moveTo(x-ww,y);c.lineTo(x+ww,y)}
+  for(let k=0;k<5;k++){const y1=base-h*k/6,y2=base-h*(k+1)/6,w1=w*(1-k/6*.82),w2=w*(1-(k+1)/6*.82);c.moveTo(x-w1,y1);c.lineTo(x+w2,y2);c.moveTo(x+w1,y1);c.lineTo(x-w2,y2)}
+  [.08,.26,.44].forEach(f=>{const y=base-h*(1-f),aw=w*(1.1-f*.6);c.moveTo(x-aw,y);c.lineTo(x+aw,y)});c.stroke();return[.08,.26,.44].map(f=>[base-h*(1-f),w*(1.1-f*.6)])}
+function svTrans(c,x,y,s=1,hot){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#55697a';c.fillRect(-28,-36,56,36);c.fillStyle='#3e4f5d';for(let i=-24;i<=20;i+=8)c.fillRect(i,-34,4,32);
+  c.fillStyle='#c8d4dc';for(const bx of[-16,0,16]){c.fillRect(bx-3,-58,6,22);for(let k=0;k<4;k++)c.fillRect(bx-6,-56+k*5,12,2)}if(hot){c.fillStyle='rgba(255,210,90,.9)';c.fillRect(-24,-30,48,4)}c.restore()}
+function svSub(c,x,y,w,name,on,sc=1){c.save();c.strokeStyle=on?'#ffbf3c':'#5d7f93';c.lineWidth=on?3:2;c.setLineDash([6,5]);c.strokeRect(x-w/2,y-110*sc,w,110*sc);c.setLineDash([]);
+  c.strokeStyle='#8fa3b3';c.lineWidth=2;c.beginPath();c.moveTo(x-w/2+10,y-92*sc);c.lineTo(x+w/2-10,y-92*sc);for(let gx=x-w/2+16;gx<x+w/2-6;gx+=w/3.3){c.moveTo(gx,y-92*sc);c.lineTo(gx,y-8)}c.stroke();
+  const n=Math.max(1,Math.round(w/70));for(let i=0;i<n;i++)svTrans(c,x-w/2+w*(i+.5)/n,y-6,.8*sc,on);if(on){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(x,y-55*sc,10,x,y-55*sc,w*.7);g.addColorStop(0,'rgba(255,190,60,.25)');g.addColorStop(1,'rgba(255,190,60,0)');c.fillStyle=g;c.fillRect(x-w,y-140*sc,w*2,160*sc)}c.restore();
+  svLbl(c,name,x,y+26,on?'#ffe2a6':'#9db6c2',on?19:16)}
+function svHouse(c,x,y,s,lit,tag){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#2c3e50';c.fillRect(-22,-30,44,30);c.fillStyle='#22313f';c.beginPath();c.moveTo(-27,-30);c.lineTo(0,-50);c.lineTo(27,-30);c.fill();c.fillStyle=lit?'#ffd977':'#1a2430';c.fillRect(-12,-22,11,10);c.fillRect(3,-22,11,10);c.restore()}
+function svFactory(c,x,y,lit){c.fillStyle='#34495e';c.fillRect(x-40,y-40,80,40);c.beginPath();c.moveTo(x-40,y-40);for(let i=0;i<3;i++){c.lineTo(x-40+i*27,y-58);c.lineTo(x-13+i*27,y-40)}c.fill();c.fillRect(x+22,y-80,10,40);c.fillStyle=lit?'#ffd977':'#1a2430';for(let i=0;i<3;i++)c.fillRect(x-32+i*24,y-26,14,10)}
+function svTrain(c,x,y,lit){c.fillStyle='#d9e2e8';c.beginPath();c.roundRect(x-55,y-30,110,28,8);c.fill();c.fillStyle=lit?'#ffd977':'#1a2430';for(let i=0;i<4;i++)c.fillRect(x-46+i*25,y-24,16,10);c.strokeStyle='#8fa3b3';c.lineWidth=2;c.beginPath();c.moveTo(x-70,y);c.lineTo(x+70,y);c.moveTo(x,y-30);c.lineTo(x-10,y-48);c.lineTo(x+10,y-56);c.stroke()}
+function svPole(c,x,y,lit){c.fillStyle='#7c858c';c.fillRect(x-4,y-120,8,120);c.fillRect(x-26,y-112,52,5);svTrans(c,x+18,y-62,.45,lit)}
+function svFlow(c,pts,T,n,col,sp=.25,r=3.5){let L=0;const seg=[];for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);seg.push(d);L+=d}
+  for(let k=0;k<n;k++){let d=frac(T*sp+k/n)*L,i=0;while(i<seg.length-1&&d>seg[i]){d-=seg[i];i++}const u=Math.min(1,d/seg[i]),a=pts[i],b=pts[i+1];dot(c,a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,r,col)}}
+function svStairs(c,x,y,w,h,act,T){const st=[['発電所',2,'約1〜2万V'],['送電',50,'50万V'],['超高圧',22,'22万V'],['一次',6.6,'6万6千V'],['配電用',.66,'6,600V'],['電柱',.01,'100・200V']],lg=v=>Math.log10(v*1e4)/Math.log10(5e5);
+  c.fillStyle='rgba(5,15,25,.8)';c.beginPath();c.roundRect(x,y,w,h,12);c.fill();c.strokeStyle='#2f4b5c';c.lineWidth=2;c.stroke();svLbl(c,'電圧の変化',x+w/2,y+26,'#9db6c2',16);
+  const bw=(w-30)/st.length,base=y+h-34,top=y+44;st.forEach(([n,v,s],i)=>{const bh=(base-top)*lg(v),on=i===act,bx=x+15+i*bw;c.fillStyle=on?'#ffbf3c':i<act?'#c9922c':'#35546a';c.fillRect(bx+4,base-bh,bw-8,bh);
+    svLbl(c,n,bx+bw/2,base+20,on?'#ffe2a6':'#9db6c2',13);if(on||act<0)svLbl(c,s,bx+bw/2,base-bh-8,'#fff',on?15:12)})}
+function svFrame(c,T){c.save();
+ if(T<18){const t=T;svBg(c);c.fillStyle='#132433';c.fillRect(0,560,1280,160);
+   c.fillStyle='#2b3d4c';c.fillRect(70,300,300,260);c.fillRect(250,150,40,150);svLbl(c,'発電所',220,600,'#ffe2a6',24);
+   c.fillStyle='#41586a';c.beginPath();c.roundRect(110,410,140,90,12);c.fill();c.save();c.translate(180,455);c.rotate(t*5);c.fillStyle='#e24b4b';c.fillRect(-22,-8,22,16);c.fillStyle='#3f7ae0';c.fillRect(0,-8,22,16);c.restore();svLbl(c,'発電機',180,395,'#fff',18);
+   const v=t<7?2e4:2e4+(5e5-2e4)*ez((t-9)/6);svBadge(c,t<7?'約1万〜2万V':svV(Math.round(v/1e4)*1e4),640,90,t<7?'#7fd6ff':'#ffbf3c',34);
+   const tf=ez((t-6)/1.2),cx=720,cy=420;if(tf>0){c.globalAlpha=tf;
+     c.strokeStyle='#8a96a0';c.lineWidth=26;c.strokeRect(cx-170,cy-120,340,240);
+     c.strokeStyle='#e0a060';c.lineWidth=7;for(let k=0;k<4;k++){const yy=cy-60+k*40;c.beginPath();c.ellipse(cx-170,yy,34,9,0,0,TAU);c.stroke()}
+     for(let k=0;k<13;k++){const yy=cy-96+k*16;c.beginPath();c.ellipse(cx+170,yy,34,7,0,0,TAU);c.stroke()}
+     svLbl(c,'巻き数が少ない',cx-170,cy+165,'#e0a060',18);svLbl(c,'巻き数が多い → 電圧が高い',cx+170,cy+165,'#e0a060',18);svLbl(c,'変圧器のしくみ',cx,cy-140,'#ffe2a6',22);c.globalAlpha=1}
+   const p1=[[250,455],[360,455],[360,cy],[cx-204,cy]];svFlow(c,p1,t,10,'rgba(127,214,255,.95)',.35,4.5);
+   if(t>9){const p2=[[cx+204,cy],[1080,cy],[1080,250],[1260,250]];line(c,p2,'#ffbf3c',4);svFlow(c,p2,t,14,'rgba(255,214,90,.95)',.35,3);svPylon(c,1180,560,330)}
+   else line(c,[[250,455],[360,455],[360,cy],[cx-204,cy]],'#7fd6ff',4);}
+ else if(T<32){const t=T-18,off=(t*90)%400;svBg(c,'#13263a','#0a1622');
+   c.fillStyle='#1b3326';c.beginPath();c.moveTo(0,720);c.lineTo(0,560);for(let x=0;x<=1280;x+=40)c.lineTo(x,560-30*Math.sin((x+t*40)*.006)-20*Math.sin((x+t*40)*.013));c.lineTo(1280,720);c.fill();
+   const tops=[];for(let k=-1;k<5;k++){const x=k*400-off+200;tops.push([x,svPylon(c,x,600,380)])}
+   for(let a=0;a<3;a++){c.strokeStyle=t>7?'#c9d6df':'#c9d6df';c.lineWidth=2.4;c.beginPath();for(let k=0;k<tops.length-1;k++){const[x1,ar1]=tops[k],[x2]=tops[k+1],y=ar1[a][0];c.moveTo(x1+ar1[a][1],y);c.quadraticCurveTo((x1+x2)/2,y+50,x2-ar1[a][1],y);
+     }c.stroke();for(const sd of[-1,1]){}}
+   for(let k=0;k<26;k++){const p=frac(t*.2+k/26),x=p*1280,y=tops[0][1][1][0]+50*Math.sin(Math.PI*frac((x+off-200)/400));dot(c,x,y+2,3,'rgba(255,214,90,.9)')}
+   svBadge(c,'50万V',640,70,'#ffbf3c',34);
+   if(t>7){const a=ez((t-7)/.8);c.globalAlpha=a;c.fillStyle='rgba(5,12,20,.88)';c.beginPath();c.roundRect(250,140,780,300,16);c.fill();c.strokeStyle='#2f4b5c';c.lineWidth=2;c.stroke();
+     svLbl(c,'同じ電気を送るとき',640,180,'#9db6c2',20);
+     [['電圧が低い','電流が大きい → 熱がたくさん出る（ロス大）',250,'#ff6a3c',30,1],['電圧が高い','電流が小さい → 熱が少ない（ロス小）',360,'#ffd34d',6,0]].forEach(([h,s,y,col,n,hot])=>{
+       if(hot){c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,80,30,.55)';c.lineWidth=18;c.beginPath();c.moveTo(300,y);c.lineTo(980,y);c.stroke();c.restore()}
+       c.strokeStyle=hot?'#ff7a4c':'#b8c6d0';c.lineWidth=5;c.beginPath();c.moveTo(300,y);c.lineTo(980,y);c.stroke();svFlow(c,[[300,y],[980,y]],t,n,col,.3,4);
+       svLbl(c,h,300,y-22,col,22,'left');svLbl(c,s,980,y-22,'#fff',18,'right');if(hot)for(let i=0;i<6;i++){const p=frac(t*.7+i/6);svLbl(c,'熱',360+i*110,y-10-p*40,`rgba(255,140,60,${1-p})`,18)}});
+     svLbl(c,'「⚡ 送電ロスの実験」で、たしかめられるよ',640,425,'#9fdcff',17);c.globalAlpha=1}}
+ else if(T<62){const t=T-32,act=t<8?-1:t<15?0:t<22?1:2,ap=i=>ez((t-.8-i*1.6)/.8),G=360;
+   svBg(c,'#0c1e2f','#07121c');c.fillStyle='#10202d';c.fillRect(0,G,1280,360);
+   const X=[40,220,410,600,800,960,1120];
+   const segs=[[[40,G-190],[175,G-60]],[[265,G-60],[380,G-130]],[[440,G-130],[555,G-60]],[[645,G-60],[760,G-60]],[[840,G-60],[955,G-100]],[[965,G-100],[1080,G-30]]];
+   const vcol=['#ff9f43','#ffbf3c','#ffd34d','#9be37b','#7fd6ff','#c6a8ff'];
+   svPylon(c,40,G,230,'#8fa3b3');if(ap(1)>0){c.globalAlpha=ap(1);svPylon(c,410,G,150)}c.globalAlpha=1;
+   segs.forEach((s,i)=>{const a=ap(i);if(a<=0)return;c.globalAlpha=a;line(c,s,vcol[i],3);svFlow(c,s,t,5,vcol[i],.5,3)});c.globalAlpha=1;
+   if(ap(0)>0){c.globalAlpha=ap(0);svSub(c,220,G,110,'超高圧変電所',act===0,1)}
+   if(ap(2)>0){c.globalAlpha=ap(2);svSub(c,600,G,90,'一次変電所',act===1,.85);svFactory(c,610,G-170,true);svTrain(c,520,G-200,true);line(c,[[600,G-100],[600,G-140]],'#ffd34d',2)}
+   if(ap(3)>0){c.globalAlpha=ap(3);svSub(c,800,G,80,'配電用変電所',act===2,.75)}
+   if(ap(4)>0){c.globalAlpha=ap(4);svPole(c,960,G,true);svLbl(c,'電柱の変圧器',960,G+26,act===2?'#ffe2a6':'#9db6c2',16);for(let i=0;i<3;i++)svHouse(c,1110+i*55,G,1,true);svLbl(c,'家・学校',1165,G+26,'#9db6c2',16)}
+   c.globalAlpha=1;
+   const V=[['50万V',150,G-210],['22万V',320,G-150],['22万V',500,G-150],['6万6千V',700,G-80],['6,600V',900,G-120],['100・200V',1040,G-120]];V.forEach(([s,x,y],i)=>{if(ap(i)>0)svLbl(c,s,x,y,vcol[i],15)});
+   const info=[['超高圧変電所','50万V → 22万V','送電線でとどいた電気を受けとり、九州の各地へ分ける。','大きな分かれ道'],['一次変電所','22万V → 6万6千V','鉄道や大きな工場には、ここから電気を送る。','鉄道・大工場へ'],['配電用変電所','6万6千V → 6,600V','まちの中の配電線へ。ビルや学校、電柱の変圧器へ送る。','まちの中へ']];
+   const box=(x,y,w,h)=>{c.fillStyle='rgba(5,15,25,.88)';c.beginPath();c.roundRect(x,y,w,h,14);c.fill();c.strokeStyle='#ffbf3c';c.lineWidth=2;c.stroke()};
+   if(act>=0){const[n,v,d,tag]=info[act],a=ez((t-[8,15,22][act])/.6);c.globalAlpha=a;box(40,410,700,200);svLbl(c,n,70,456,'#ffe2a6',30,'left');svBadge(c,tag,620,444,'#7fd6ff',18);svLbl(c,v,70,510,'#ffbf3c',34,'left');svLbl(c,d,70,560,'#fff',19,'left');
+     if(act===2&&t>26){svLbl(c,'電柱の変圧器：6,600V → 100V・200V',70,596,'#c6a8ff',18,'left')}c.globalAlpha=1}
+   else{const a=ez((t-1)/.6);c.globalAlpha=a;box(40,410,700,200);svLbl(c,'変電所の役わり',70,456,'#ffe2a6',30,'left');svLbl(c,'① 電圧を少しずつ下げる',70,510,'#fff',22,'left');svLbl(c,'② 電気を使う場所へ分ける',70,550,'#fff',22,'left');svLbl(c,'③ 事故のときに切りかえる（あとで）',70,590,'#9db6c2',20,'left');c.globalAlpha=1}
+   svStairs(c,770,410,470,200,act<0?-1:act+2,t);svLbl(c,'※電圧の段階は、代表的な例です',1240,640,'#6f8a97',13,'right')}
+ else if(T<74){const t=T-62,hit=t>3.2,cut=t>4.6,sw=t>6.2,H=[640,330];svBg(c,'#0f1f33','#07111c');
+   const A=[[140,160],[640,330]],B=[[140,520],[640,330]],out=[[640,330],[1100,330]];
+   svLbl(c,'発電所A',140,140,'#ffe2a6',20);svLbl(c,'発電所B',140,580,'#ffe2a6',20);c.fillStyle='#2b3d4c';c.fillRect(100,160,80,60);c.fillRect(100,480,80,60);
+   line(c,A,cut?'#5a3030':'#ffd34d',5);line(c,B,sw?'#ffd34d':'#4a5a66',5);line(c,out,'#ffd34d',5);
+   if(!cut)svFlow(c,A,t,8,'rgba(255,230,120,.95)',.4,5);if(sw)svFlow(c,B,t,8,'rgba(255,230,120,.95)',.4,5);if(!cut||sw)svFlow(c,out,t,10,'rgba(255,230,120,.95)',.4,5);
+   c.fillStyle='rgba(5,15,25,.9)';c.beginPath();c.arc(640,330,70,0,TAU);c.fill();c.strokeStyle='#ffbf3c';c.lineWidth=3;c.stroke();svLbl(c,'変電所',640,322,'#ffe2a6',22);svLbl(c,'電気の交差点',640,350,'#9db6c2',15);
+   if(hit&&t<5){const fl=Math.sin(t*40)>0;if(fl){c.fillStyle='rgba(255,255,255,.18)';c.fillRect(0,0,1280,720)}c.strokeStyle='#fff8b0';c.lineWidth=6;c.beginPath();c.moveTo(420,0);c.lineTo(380,120);c.lineTo(420,140);c.lineTo(390,245);c.stroke()}
+   if(hit){svLbl(c,'かみなり！ 事故',430,300,'#ff7a5c',22)}
+   if(cut){const bx=540,by=290;c.strokeStyle='#ff7a5c';c.lineWidth=6;c.beginPath();c.moveTo(bx-14,by-14);c.lineTo(bx+14,by+14);c.moveTo(bx+14,by-14);c.lineTo(bx-14,by+14);c.stroke();svLbl(c,'遮断器で切りはなす',540,250,'#ff9a7a',20)}
+   if(sw)svLbl(c,'別の道に切りかえ！',420,470,'#9be37b',22);
+   for(let i=0;i<8;i++)svHouse(c,1000+(i%4)*60,330+(i<4?-40:70),1,!(cut&&!sw));svLbl(c,cut&&!sw?'一瞬 暗く…':'まちの明かり',1090,470,cut&&!sw?'#ff9a7a':'#9db6c2',18)}
+ else if(T<83){const t=T-74,pulse=.5+.5*Math.sin(t*6);svBg(c,mix('#2a0d0d','#3a1010',pulse),'#120606');svBadge(c,'もしも①',150,60,'#ff7a5c',26);svLbl(c,'電圧を下げずに、50万Vのまま家へ来たら？',700,72,'#fff',26);
+   svPylon(c,330,620,520,'#b9c6cf');line(c,[[360,190],[640,330],[760,420]],'#ffbf3c',4);svBadge(c,'50万V',520,230,'#ff7a5c',24);
+   c.fillStyle='#2c3e50';c.fillRect(700,380,420,240);c.fillStyle='#22313f';c.beginPath();c.moveTo(680,380);c.lineTo(910,250);c.lineTo(1140,380);c.fill();
+   const boom=t>2.5;c.fillStyle='#111';c.fillRect(740,450,140,90);c.fillStyle=boom?'#fff':'#34495e';c.fillRect(750,460,120,70);c.fillStyle='#ddd';c.fillRect(950,430,110,170);
+   if(boom){for(let i=0;i<14;i++){const a=i/14*TAU+t,r=30+frac(t*2+i*.3)*60;c.strokeStyle=`rgba(255,${200+((i*37)%55)},80,.9)`;c.lineWidth=3;c.beginPath();c.moveTo(810+Math.cos(a)*20,495+Math.sin(a)*20);c.lineTo(810+Math.cos(a)*r,495+Math.sin(a)*r);c.stroke()}
+     for(let i=0;i<6;i++){const p=frac(t*.5+i/6);dot(c,1005+Math.sin(i*3+t)*20,420-p*140,16+p*30,`rgba(120,120,130,${.5*(1-p)})`)}svLbl(c,'バチッ！',810,430,'#ffe066',34);svLbl(c,'こわれた…',1005,410,'#ffb0a0',22)}
+   if(t>5){svBadge(c,'⚠ 近づくだけで危険',820,130,'#ffe066',22);svLbl(c,'家電は100V・200V用。高すぎる電圧では こわれてしまう',820,190,'#fff',19)}}
+ else if(T<91){const t=T-83;svBg(c,'#160d0a','#0a0606');svBadge(c,'もしも②',150,60,'#ff7a5c',26);svLbl(c,'電圧を上げずに、約2万Vのまま送ったら？',700,72,'#fff',26);
+   c.fillStyle='#2b3d4c';c.fillRect(40,400,160,200);svLbl(c,'発電所',120,640,'#ffe2a6',22);const w=[[200,420],[400,360],[640,380],[880,360],[1080,420]];
+   c.save();c.globalCompositeOperation='lighter';c.strokeStyle='rgba(255,70,20,.55)';c.lineWidth=26;c.beginPath();w.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.restore();line(c,w,'#ff8a5c',6);
+   svFlow(c,w,t,60,'rgba(255,230,120,.9)',.25,4);for(let i=0;i<14;i++){const p=frac(t*.6+i/14),x=230+i*62;svLbl(c,'熱',x,380-p*120,`rgba(255,140,60,${1-p})`,20)}
+   for(let i=0;i<12;i++)svHouse(c,1110+(i%4)*42,470+Math.floor(i/4)*50,.8,i<1);svLbl(c,'町に とどかない',1170,445,'#ff9a7a',20);svBadge(c,'ロスが大きすぎる',640,250,'#ff7a5c',24)}
+ else if(T<100){const t=T-91,a=t<4.5,lt=a?t:t-4.5;svBg(c,'#050b14','#0b1426');const cx=640,top=110,s=.6;mvMap(c,cx,top,s,1,1);svBadge(c,'もしも③',150,60,'#ff7a5c',26);
+   svLbl(c,a?'交差点（変電所）がなかったら……':'変電所があれば……',700,72,'#fff',26);
+   const P=mvMapPt('genkai',cx,top,s),R=a?ez((lt-1)/2.6)*700:Math.min(60,ez((lt-1)/.6)*60);
+   if(lt>.8&&lt<1.4){c.strokeStyle='#fff8b0';c.lineWidth=5;c.beginPath();c.moveTo(P[0]+40,P[1]-120);c.lineTo(P[0]+10,P[1]-50);c.lineTo(P[0]+30,P[1]-40);c.lineTo(P[0],P[1]);c.stroke()}
+   if(R>0){c.save();c.translate(cx-345*s,top);c.scale(s,s);c.clip(GR.land);c.setTransform(1,0,0,1,0,0);const sc=c.canvas.width/1280;c.setTransform(sc,0,0,c.canvas.height/720,0,0);c.fillStyle='rgba(2,4,8,.93)';c.beginPath();c.arc(P[0],P[1],R,0,TAU);c.fill();c.restore()}
+   svLbl(c,a?(lt>2.5?'九州の広い地域が 停電……':''):(lt>1.6?'切りはなして、停電を小さい範囲で止める':''),1000,620,a?'#ff9a7a':'#9be37b',22)}
+ else{const t=T-100;svBg(c,'#030915','#0d1d3a');if(t<6){svStairs(c,240,110,800,420,Math.min(5,Math.floor(t/.9)),t);svLbl(c,'上げて 送り、少しずつ 下げて、安全に とどける',640,590,'#ffe2a6',28)}
+   else{const lt=t-6;mvMap(c,640,60,.62,ez(lt/4.5),1);c.globalAlpha=ez((lt-3)/1);svBadge(c,'九州じゅうに 明かりが ともった！',640,610,'#ffbf3c',30);c.globalAlpha=1}}
+ c.restore()}
+/* ===== 動画プレーヤー（キャンバスで描くイメージ動画）===== */
+const VIDS={turbine:{title:'イメージ動画：タービンが回るようす',dur:44,frame:(c,T)=>tvFrame(c,T),caps:TVCAP,chaps:TVCH,aria:'タービンが蒸気で回り、発電機で電気が生まれるようすのアニメーション'},
+ soden:{title:'動画：電気が家にとどくまで',dur:112,frame:(c,T)=>svFrame(c,T),caps:SVCAP,chaps:SVCH,aria:'発電所から変電所を通って家まで電気がとどくようすと、変電所がなかったらどうなるかのアニメーション',loss:true}};
+function tvOpen(key='turbine',onEnd){const V=VIDS[key];TV.key=key;TV.dur=V.dur;TV.onEnd=onEnd||null;let o=$('tvid');if(!o){o=document.createElement('div');o.id='tvid';o.className='ovl';o.setAttribute('role','dialog');document.body.appendChild(o)}
+  o.setAttribute('aria-label',V.title);
+  o.innerHTML=`<div class="ovBox"><div class="ovHead"><h2>${V.title}</h2>${V.loss?'<button class="btn" data-loss>⚡ 送電ロスの実験</button>':''}<button class="btn" id="tvClose">${onEnd?'とじて次へ':'とじる'}</button></div><div id="tvWrap"><canvas id="tvCv" width="1280" height="720" role="img" aria-label="${V.aria}"></canvas><p id="tvCap" aria-live="polite"></p></div>
+    <div id="tvBar"><button class="btn" id="tvPlay">⏸ 一時停止</button><div id="tvSeek" role="slider" aria-label="再生位置" tabindex="0"><i></i></div><span id="tvTime"></span>${onEnd?'<button class="btn pri" id="tvNext" hidden>つぎへ ▶</button>':''}</div><div id="tvChap">${V.chaps.map(([s,n],i)=>`<button class="btn" data-tvch="${s}">${i+1}. ${n}</button>`).join('')}</div><p class="lossNote">しくみが分かるように、形や速さ、数を 分かりやすく かえています（イメージ）。</p></div>`;
   o.hidden=false;TV.on=true;TV.t=0;TV.play=!reduce;TV.last=performance.now();tvLbl();cancelAnimationFrame(TV.raf);const cv=$('tvCv'),c=cv.getContext('2d');let ci=-2;
   function loop(now){if(!TV.on)return;const dt=Math.min(.05,(now-TV.last)/1000);TV.last=now;if(TV.play){TV.t+=dt;if(TV.t>=TV.dur){TV.t=TV.dur;TV.play=false;tvLbl()}}
-    const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(W&&(cv.width!==W||cv.height!==H)){cv.width=W;cv.height=H}c.setTransform(cv.width/1280,0,0,cv.height/720,0,0);tvFrame(c,TV.t);
-    const k=TVCAP.findIndex(([a,b])=>TV.t>=a&&TV.t<b);if(k!==ci){ci=k;$('tvCap').textContent=k<0?'':TVCAP[k][2]}
+    const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(cv.clientHeight*dpr);if(W&&(cv.width!==W||cv.height!==H)){cv.width=W;cv.height=H}c.setTransform(cv.width/1280,0,0,cv.height/720,0,0);V.frame(c,Math.min(TV.t,TV.dur-.001));
+    const k=V.caps.findIndex(([a,b])=>TV.t>=a&&TV.t<b);if(k!==ci){ci=k;$('tvCap').textContent=k<0?'':V.caps[k][2]}
     $('tvSeek').firstChild.style.width=(TV.t/TV.dur*100)+'%';const f=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;$('tvTime').textContent=`${f(TV.t)} / ${f(TV.dur)}`;
-    document.querySelectorAll('#tvChap button').forEach((b,i)=>b.classList.toggle('on',TV.t>=TVCH[i][0]&&(i===TVCH.length-1||TV.t<TVCH[i+1][0])));
+    const nb=$('tvNext');if(nb&&nb.hidden&&TV.t>=TV.dur-.05){nb.hidden=false;nb.focus()}
+    document.querySelectorAll('#tvChap button').forEach((b,i)=>b.classList.toggle('on',TV.t>=V.chaps[i][0]&&(i===V.chaps.length-1||TV.t<V.chaps[i+1][0])));
     TV.raf=requestAnimationFrame(loop)}
   TV.raf=requestAnimationFrame(loop);$('tvPlay').focus()}
+function tvClose(){TV.on=false;cancelAnimationFrame(TV.raf);$('tvid').hidden=true;const f=TV.onEnd;TV.onEnd=null;f&&f()}
 function tvLbl(){const b=$('tvPlay');if(b)b.textContent=TV.play?'⏸ 一時停止':TV.t>=TV.dur?'↻ もう一度':'▶ 再生'}
-document.addEventListener('click',e=>{if(e.target.closest('[data-tvid]'))tvOpen();else if(e.target.closest('#tvClose')){TV.on=false;$('tvid').hidden=true}
+document.addEventListener('click',e=>{if(e.target.closest('[data-tvid]'))tvOpen(e.target.closest('[data-tvid]').dataset.tvid||'turbine');else if(e.target.closest('#tvClose')||e.target.closest('#tvNext'))tvClose();
   else if(e.target.closest('#tvPlay')){if(TV.t>=TV.dur)TV.t=0;TV.play=!TV.play;tvLbl()}
   else if(e.target.closest('[data-tvch]')){TV.t=+e.target.closest('[data-tvch]').dataset.tvch;TV.play=true;tvLbl()}
   else{const s=e.target.closest('#tvSeek');if(s){const r=s.getBoundingClientRect();TV.t=clamp((e.clientX-r.left)/r.width)*TV.dur;tvLbl()}}
   if(e.target.closest('[data-loss]'))lossOpen();else if(e.target.closest('#lossClose'))lossClose();else{const v=e.target.closest('[data-lv]');if(v){LS.i=+v.dataset.lv;lossUpd()}}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(TV.on){TV.on=false;$('tvid').hidden=true}if(LS.on)lossClose()}else if(TV.on&&e.key===' '&&e.target.id!=='tvPlay'){e.preventDefault();TV.play=!TV.play;tvLbl()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(LS.on)lossClose();else if(TV.on)tvClose()}else if(TV.on&&!LS.on&&e.key===' '&&e.target.id!=='tvPlay'){e.preventDefault();TV.play=!TV.play;tvLbl()}});
 
 /* ===== 送電ロスの実験 ===== */
 const LSV=[[100,'100V','家のコンセントと同じ'],[66000,'6.6万V',''],[154000,'15.4万V',''],[275000,'27.5万V',''],[500000,'50万V','九州のいちばん高い送電線']];
