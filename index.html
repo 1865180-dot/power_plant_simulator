@@ -1357,7 +1357,7 @@ function openPlant(id){sfx('whoosh');
   $('steps').innerHTML=stepsHTML();
   stepIdx=0;setPeek(false);update();
   $('plantScreen').classList.toggle('dark',gated());ptab('detail');
-  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender()}else showStep(gated()?pg().r:0,true);
+  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">ダンジョンの入口に来た。下の「STAGE 1の解説を読む」をおして、まずはしくみを学ぼう。読み終えたら、確認クイズで闇の敵とたたかう！</p>';stepsRender();navRender()}else showStep(gated()?pg().r:0,true);
   bootRender();missionRender();
   setTimeout(()=>{if(cur&&cur.id===id)setPeek(true)},reduce?0:900);
   window.scrollTo(0,0);
@@ -1541,7 +1541,7 @@ const BOOT={
 const TALK={
  pro:[['N','エナジークエスト'],['N','ある夜のこと。九州じゅうの明かりが、ふっと消えた。'],['N','ここは、九州の電気を見守る「中央給電指令所」。きみは今日配属されたばかりの、新人指令員だ。'],
   ['A','新人さん、来てくれて助かった！ 私はあかり。ここの指令員だよ。'],['A','大きなトラブルで、九州の発電所がぜんぶ止まってしまったの。安全のために自動で止まっただけだから、こわれてはいないはず。'],
-  ['A','でも、止まった発電所は闇にのまれて、まるでダンジョン。いちばん奥には、その発電所の「デメリット」がボスになって住みついているの。'],['A','どのダンジョンも、電気ができるまでの5つのステージに分かれている。ステージごとに、その工程をふさぐ闇の敵が出てくるよ。'],['A','敵はクイズでたおせる。たおしたら解説を読んで、しくみを確かめてから次へ進もう。でも、1回のバトルで2回まちがえるとチームは全滅。入口からやり直しになるから気をつけて！'],['A','最深部のボスは、その発電所のデメリット。たおせば発電所の闇がはれて動き出す。それに、たおしたボスは仲間になってくれるかもしれないよ。'],['A','まずは地図で光っている「松浦発電所」から。4つのダンジョンをクリアすれば、次の章に進める！']],
+  ['A','でも、止まった発電所は闇にのまれて、まるでダンジョン。いちばん奥には、その発電所の「デメリット」がボスになって住みついているの。'],['A','どのダンジョンも、電気ができるまでの5つのステージに分かれている。ステージごとに、その工程を守る闇の敵がいるよ。'],['A','ステージに入ったら、まず解説を読んで、しくみを学ぼう。読み終えたら、闇の敵と「確認クイズ」でたたかう。学んだことを使えば、きっとたおせる！'],['A','でも、1回のバトルで2回まちがえるとチームは全滅。そのステージの解説の最初にもどされるから、よく読んでからいどもう！'],['A','最深部のボスは、その発電所のデメリット。たおせば発電所の闇がはれて動き出す。それに、たおしたボスは仲間になってくれるかもしれないよ。'],['A','まずは地図で光っている「松浦発電所」から。4つのダンジョンをクリアすれば、次の章に進める！']],
  ch1:[['A','4体のボスをたおしたね！ 発電所が動き出して、指令所のメーターにも電気が出てきたよ。'],['A','どの発電方法にも、よいところと弱点（デメリット）がある。だから組み合わせて使うんだ。'],['A','……あれ？ でも、まちの明かりはまだ消えたままだね。'],['A','見て！ 九州のまん中、阿蘇山から黒い雲がわき出している。九州の闇を生み出した主がいるにちがいない！']],
  ch2:[['A','見て！ 九州じゅうに明かりがもどった！'],['A','発電所で電圧を50万Vまで上げて遠くへ送り、変電所で少しずつ下げて、最後は電柱の変圧器で100V・200Vにしてとどける。'],['A','電圧を高くすると電流が小さくなって、電線で熱になってにげる電気がへるんだ。でも人の近くでは危ないから、家に近づくほど電圧を下げているんだよ。'],['N','東の空が明るくなってきた。まちが動き出す。'],['A','ここからが指令員の本番。電気はためておけないから、使う量と発電する量を、1日じゅうぴったり合わせ続けなきゃいけない。'],['A','次は第2章「電力指令ゲーム」。24時間、60Hzを守りきろう！ 残りの発電所も、あとで起こしてあげてね。']],
  ch3ok:[['A','60Hzを守りきったね。おつかれさま！'],['A','昼は太陽光があまって、夕方は足りなくなる。発電所ごとの得意を組み合わせるのが、私たち指令員の仕事なんだ。'],['A','さあ、最後の仕事。きみがすくった発電所に、新大分のLNG火力も力を貸してくれる。「九州を照らせ」で、5年間の九州の電気を守ろう！']],
@@ -1614,9 +1614,9 @@ function missionRender(){
   if(!gated()){if(inStory()){const nx=nextPlant();setMission('pMission','クリア！',nx?`ボスをたおした！右の「次のダンジョンへ」をおして「${pName(nx)}」に進もう。`:'すべてのダンジョンをクリア！地図にもどって次の章へ進もう。')}
     else setMission('pMission','自由に見よう','上の「発電までの行程」か右の一覧から、ステージをえらんでしくみを確かめよう。スライダーで出力なども変えられるよ。');return}
   const p=pg(),n=stg().length,F=frontier();
-  if(p.r<0)setMission('pMission','ダンジョン入口',`「STAGE 1の敵とたたかう」をおして、クイズで敵をたおそう。1回のバトルで2回まちがえると全滅！`);
+  if(p.r<0)setMission('pMission','ダンジョン入口','「STAGE 1の解説を読む」をおそう。まず解説でしくみを学び、そのあと確認クイズで敵とたたかう！');
   else if(F>=n)setMission('pMission','ボスの部屋',`敵をすべてたおした！ 解説を読んだら「ボスの部屋へ」。デメリットのボス「${BOSS[cur.id].n}」が待っている。`);
-  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${n}`,`右の解説を読んだら「次へ」で進もう。（たおした敵 ${F} / ${n}）`)}
+  else{const cs=stageOf(stepIdx);setMission('pMission',`STAGE ${cs+1} / ${n}`,`${pgG()[cs]?'このステージはクリア！ 「次のステージへ」で進もう。':'右の解説を読んで、しくみを学ぼう。ステージの最後で「確認クイズ」にいどむ！'}（たおした敵 ${F} / ${n}）`)}
 }
 
 /* エネルギーの変身アニメーション */
@@ -1999,7 +1999,7 @@ function battle(kind,si,onWin){
   const qs=last?shuffle(e.q).map(q=>Object.assign({t:'c'},q,{o:null})):(boss?e.q.map(q=>Object.assign({t:'c'},q)):e.q.map(q=>Object.assign({},q)));
   const pm=last?3:PHP;Object.assign(BT,{on:true,kind,si,e,b:e,qs,qi:0,hp:last?8:boss?3:1,max:last?8:boss?3:1,php:pm,pmax:pm,st:{mini:!boss},onWin,sel:[],hint:0});
   const bt=$('battle');bt.hidden=false;bt.classList.toggle('isboss',boss);if(boss)bgmPlay(last);else bgmStop();
-  $('bName').textContent=e.n;$('bDem').textContent=last?'総まとめ：これまでの冒険のすべてが問われる':boss?'デメリット：'+e.d:`STAGE ${si+1}「${stg()[si][0]}」をふさぐ闇の敵`;
+  $('bName').textContent=e.n;$('bDem').textContent=last?'総まとめ：これまでの冒険のすべてが問われる':boss?'デメリット：'+e.d:`STAGE ${si+1}「${stg()[si][0]}」の確認クイズ`;
   $('bHpL').textContent=boss?'ボスHP':'てきHP';
   $('bTeam').textContent=inStory()&&ST.plants.length?`きみと仲間たち（仲間 ${ST.plants.length}体）`:'きみ（指令員見習い）';hearts();
   BT.tok++;const tok=BT.tok,cv=$('bossCv'),c=cv.getContext('2d'),t0=performance.now();
@@ -2016,7 +2016,7 @@ function battle(kind,si,onWin){
   typeMsg(last?`${e.n}が あらわれた！\n「${e.intro}」\n8回 ダメージを あたえれば たおせる。3回 まちがえると 全滅だ！${invNote()}`:boss?`${e.n}が あらわれた！\n「${e.intro}」\n3問 正解すれば たおせる。2回 まちがえると 全滅だ！${invNote()}`:`${e.n}が あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
 function invNote(){const s=Object.keys(ITEM).filter(k=>ST.inv[k]>0).map(k=>`${ITEM[k].n}×${ST.inv[k]}`);return s.length?`\n（もちもの：${s.join('、')}）`:''}
 function ambush(){sfx('enc');const e=BT.e,bt=$('battle');$('bMini').hidden=true;BT.st.hide=0;BT.st.appear=performance.now();bt.classList.remove('pre','ambush');void bt.offsetWidth;bt.classList.add('ambush');
-  $('bName').textContent=e.n;$('bDem').textContent=`STAGE ${BT.si+1}「${stg()[BT.si][0]}」をふさぐ闇の敵`;
+  $('bName').textContent=e.n;$('bDem').textContent=`STAGE ${BT.si+1}「${stg()[BT.si][0]}」の確認クイズ`;
   typeMsg(`！？ そのとき――\n${e.n}が とつぜん あらわれた！\n「${e.intro}」\nクイズに 正解すれば たおせる。2回 まちがえると 全滅だ！`,()=>cmds([{t:'たたかう（クイズに答える）',go:askQ}]))}
 function drawCorridor(c,W,H,t){c.clearRect(0,0,W,H);const cx=W/2,cy=H*.55;
   for(let k=0;k<10;k++){const z=frac(k/10+t*.1),s=Math.pow(z,2.2),w=W*1.7*s,h=H*1.7*s;c.globalAlpha=z*.75;c.strokeStyle='#8f5bd6';c.lineWidth=1+3*z;c.strokeRect(cx-w/2,cy-h/2,w,h);if(k%2===0){c.globalAlpha=z;dot(c,cx-w/2,cy,2+6*z,'#ff9d3c');dot(c,cx+w/2,cy,2+6*z,'#ff9d3c')}}
@@ -2058,13 +2058,14 @@ function judge(ok){const q=BT.qs[BT.qi],bt=$('battle');$('bCmd').innerHTML='';if
     else typeMsg(`ざんねん… 正解は「${ans}」\n${q.ex}\n${BT.e.n}の こうげき！ ダメージを うけた！`,()=>cmds([{t:'つぎの問題で反撃！',go:()=>{BT.qi++;askQ()}}]))}}
 function win(){bgmStop(true);sfx('defeat');setTimeout(()=>sfx('win'),520);const e=BT.e;let d=0;clearInterval(BT.deadIv);BT.deadIv=setInterval(()=>{d+=.05;BT.st.dead=Math.min(1,d*(BT.kind==='boss'?.7:1));if(d>=1)clearInterval(BT.deadIv)},40);
   if(BT.kind==='last'){ST.last=true;saveST();typeMsg(`${e.n}を たおした！\n九州を おおっていた 闇が 晴れていく……！`,()=>cmds([{t:'つぎへ',go:()=>{endBattle();storyRender();lastFinale()}}]));return}
-  if(BT.kind!=='boss'){const si=BT.si;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読む ▶',go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
+  if(BT.kind!=='boss'){const si=BT.si;const last=si>=stg().length-1;typeMsg(`${e.n}を たおした！\nSTAGE ${si+1}「${stg()[si][0]}」の 闇が はれた！\n${last?'すべてのステージをクリア！ いよいよ ボスの部屋だ。':`次は STAGE ${si+2}「${stg()[si+1][0]}」。解説を読んで、しくみを学ぼう。`}`,()=>cmds([{t:last?'つぎへ ▶':`STAGE ${si+2}の解説へ ▶`,go:()=>{const f=BT.onWin;endBattle();f&&f()}}]));return}
   const dropMsg=()=>{const id=cur.id,dr=DROP[id];if(!dr||ST.drop[id])return'';ST.drop[id]=1;dr.forEach(k=>ST.inv[k]++);saveST();sfx('rank');return `\n${e.n}は 宝箱を 落とした！\n${dr.map(k=>ITEM[k].i+ITEM[k].n).join(' と ')} を 手に入れた！`};
   typeMsg(`${e.n}を たおした！\nこの発電所のデメリット「${e.d}」を 知った！\n【立ち向かう工夫】${e.fix}${dropMsg()}`,()=>cmds([{t:'つぎへ',go:()=>{clearInterval(BT.deadIv);BT.st.dead=0;BT.st.friend=1;const id=cur.id;
-    typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」\n（最後の「九州を照らせ」で、この発電所を使えるよ）`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
+    typeMsg(`${e.n}が 起き上がった。\n${e.n}が 仲間に くわわった！\n「${ALLY[id].a}」`,()=>cmds([{t:'発電所の闇をはらう！',go:()=>{endBattle();purify()}}]))}}]))}
 function wipe(){bgmStop(true);sfx('wipe');BT.st.dead=0;$('bHp').style.width='100%';
   if(BT.kind==='last'){typeMsg(`目の前が まっくらに なった…\nクマドンの 力は あまりにも 強かった。\n解説を 読みなおして、もう一度 いどもう。`,()=>cmds([{t:'もう一度 いどむ',go:()=>{endBattle();battle('last',-1)}},{t:'地図にもどる',go:()=>{endBattle();goHome()}}]));return}
-  typeMsg(`目の前が まっくらに なった…\n闇の力で、ダンジョンの 入口まで もどされてしまった。\nもう一度 STAGE 1から。読んだ解説は いつでも 読み返せるよ。`,()=>cmds([{t:'入口から やり直す',go:()=>{endBattle();const p=pg();p.g={};p.wipes=(p.wipes||0)+1;saveST();plantRefresh();enterDungeon()}}]))}
+  if(BT.kind==='boss'){typeMsg(`目の前が まっくらに なった…\nボスの 力は 強かった。\n解説を 読みなおしてから、もう一度 いどもう。`,()=>cmds([{t:'もう一度 いどむ',go:()=>{endBattle();battle('boss',-1)}},{t:'解説を読みなおす',go:()=>{endBattle();showStep(0)}}]));return}
+  const si=BT.si;typeMsg(`目の前が まっくらに なった…\nSTAGE ${si+1}の 解説の はじめに もどされてしまった。\nもう一度 解説を読んで、しくみを たしかめよう。`,()=>cmds([{t:'解説を読みなおす',go:()=>{endBattle();const p=pg();p.wipes=(p.wipes||0)+1;saveST();showStep(stageFirst(si));showDetail(true)}}]))}
 function endBattle(){bgmStop();$('bMini').hidden=true;BT.on=false;BT.tok++;BT.typing&&clearInterval(BT.typing);clearInterval(BT.deadIv);$('battle').hidden=true;BT.st={};BT.cmds=null}
 
 /* ============ ダンジョンの進み方：敵とたたかう → 解説 → 次へ ============ */
@@ -2092,26 +2093,28 @@ function routeRender(){const el=$('route');if(!el||!cur)return;const g=gated(),p
 function navRender(){const pv=$('prev'),nx=$('next'),g=gated();nx.classList.remove('go','fight');
   if(!g){pv.disabled=false;nx.disabled=false;pv.textContent='← 前へ';nx.textContent='次へ →';return}
   const p=pg(),n=stg().length,F=frontier();pv.textContent='← 前へ';nx.disabled=false;
-  if(p.r<0){pv.disabled=true;nx.textContent='STAGE 1の敵とたたかう ⚔';nx.classList.add('go','fight');return}
+  if(p.r<0){pv.disabled=true;nx.textContent='STAGE 1の解説を読む ▶';nx.classList.add('go');return}
   pv.disabled=stepIdx===0;const si=stageOf(stepIdx);
   if(!stageEnd(stepIdx)){nx.textContent='次へ →';return}
-  if(stepIdx===cur.steps.length-1){nx.textContent=F>=n?'ボスの部屋へ ▶':`STAGE ${F+1}の敵とたたかう ⚔`;nx.classList.add('go','fight');return}
-  if(pgG()[si+1]){nx.textContent='次のステージへ ▶';nx.classList.add('go');return}
-  nx.textContent=`STAGE ${F+1}の敵とたたかう ⚔`;nx.classList.add('go','fight')}
+  if(!pgG()[si]){nx.textContent=`STAGE ${si+1}の確認クイズ ⚔`;nx.classList.add('go','fight');return}
+  if(si>=n-1){nx.textContent=F>=n?'ボスの部屋へ ▶':`STAGE ${F+1}の解説へ ▶`;nx.classList.add('go','fight');return}
+  nx.textContent='次のステージへ ▶';nx.classList.add('go')}
 function navNext(){if(!gated()){showStep(stepIdx+1);return}const p=pg(),n=stg().length,F=frontier();
-  if(p.r<0){stageStart(0);return}
+  if(p.r<0){stageOpen(0);return}
   const si=stageOf(stepIdx);if(!stageEnd(stepIdx)){showStep(stepIdx+1);return}
-  if(stepIdx===cur.steps.length-1){F>=n?bossStart():stageStart(F);return}
-  if(pgG()[si+1]){showStep(stageFirst(si+1));return}
-  stageStart(F)}
-function stageStart(si){if(!cur)return;const L=stageLab(si);fxPlay('stage',{n:si+1,all:stg().length,name:stg()[si][0],lab:L.t,col:L.col},()=>{if(cur&&gated())battle('enemy',si,()=>stageWon(si))})}
-function stageWon(si){const p=pg();pgG()[si]=1;p.r=Math.max(p.r,stageLast(si));saveST();showStep(stageFirst(si),true);
+  if(!pgG()[si]){stageStart(si);return}
+  if(si>=n-1){F>=n?bossStart():stageOpen(F);return}
+  stageOpen(si+1)}
+function stageOpen(si){if(!cur)return;const p=pg(),go=()=>{if(!cur||!gated())return;p.r=Math.max(p.r,stageLast(si));saveST();showStep(stageFirst(si));showDetail(true)};
+  if(stageFirst(si)<=p.r){go();return}const L=stageLab(si);fxPlay('stage',{n:si+1,all:stg().length,name:stg()[si][0],lab:L.t,col:L.col},go)}
+function stageStart(si){if(!cur)return;if(cur&&gated())battle('enemy',si,()=>stageWon(si))}
+function stageWon(si){const p=pg();pgG()[si]=1;p.r=Math.max(p.r,stageLast(si));saveST();if(si+1<stg().length){stageOpen(si+1)}else{showStep(stageLast(si),true)}
   stageParts(si).forEach(pp=>{const el=scene.querySelector(`.part[data-part="${pp}"]`);if(el){el.classList.remove('purge');void el.getBBox();el.classList.add('purge')}});
   const stEl=document.querySelector('#plantScreen .stage');if(stEl){stEl.classList.remove('boom');void stEl.offsetWidth;stEl.classList.add('boom')}
   const d=$('detail');if(d){d.classList.remove('fresh');void d.offsetWidth;d.classList.add('fresh');showDetail(true)}}
 function showDetail(force){const d=$('detail');if(!d||$('plantScreen').hidden)return;const r=d.getBoundingClientRect();if(force||r.top<60||r.top>innerHeight*.55)window.scrollTo({top:Math.max(0,r.top+scrollY-(innerWidth>900?140:70)),behavior:reduce?'auto':'smooth'})}
 function bossStart(){const b=BOSS[cur.id];fxPlay('boss',{name:b.n,dem:b.d},()=>{if(cur&&gated())battle('boss',-1)})}
-function enterDungeon(){if(!cur||!gated())return;fxPlay('gate',{name:cur.name,col:cur.c,boss:BOSS[cur.id].n},()=>{if(cur&&gated()&&frontier()===0)stageStart(0)})}
+function enterDungeon(){if(!cur||!gated())return;fxPlay('gate',{name:cur.name,col:cur.c,boss:BOSS[cur.id].n},()=>{if(cur&&gated()&&pg().r<0)stageOpen(0)})}
 /* ステージごとに闇がはれる。図の上に STAGE 番号と「いまここ」を出す */
 function stageParts(si){return [...new Set(stg()[si][1].map(i=>cur.steps[i].p))]}
 function stageAnchors(){if(cur._anc)return cur._anc;const m=scene.getScreenCTM();if(!m||scene.getBoundingClientRect().width<50)return null;
@@ -2140,7 +2143,7 @@ function miniMap(si){const mm=$('bMini');if(!mm||!cur)return;sceneMarks(si);cons
   mm.innerHTML=`<p>いまの場所：STAGE ${si+1}「${stg()[si][0]}」（光っているところ）</p>`+(ph?`<div class="mmrow"><figure class="mph"><img src="${ph}" alt="STAGE ${si+1}「${stg()[si][0]}」のようす"><figcaption>AIで生成したイメージです</figcaption></figure><div class="mmap"></div></div>`:'');(ph?mm.querySelector('.mmap'):mm).appendChild(cl);mm.hidden=false;
   const st=mm.parentNode;if(st&&st.clientHeight)mm.style.width=Math.max(260,Math.min(720,st.clientWidth*.84,(st.clientHeight-92)*1000/560))+'px'}
 function plantRefresh(){if(!cur)return;$('plantScreen').classList.toggle('dark',gated());
-  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">闇の敵が、STAGE 1への道をふさいでいる。下の「STAGE 1の敵とたたかう」をおして、クイズでたおそう。</p>';stepsRender();navRender();missionRender()}
+  if(gated()&&pg().r<0){$('detail').innerHTML='<p class="lockmsg">ダンジョンの入口に来た。下の「STAGE 1の解説を読む」をおして、まずはしくみを学ぼう。読み終えたら、確認クイズで闇の敵とたたかう！</p>';stepsRender();navRender();missionRender()}
   else showStep(gated()?Math.min(stepIdx,pg().r):stepIdx,true)}
 document.addEventListener('click',e=>{const r=e.target.closest('[data-rs]');if(r&&cur&&!r.disabled)showStep(stageFirst(+r.dataset.rs))});
 
